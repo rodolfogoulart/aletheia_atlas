@@ -9,8 +9,21 @@
       "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles/tile_{col}_{row}.webp",
       "tileCols": 4,
       "tileRows": 2,
-      "width": 8192,
-      "height": 4760,
+      "detailLayer": {
+        "id": "holy_land_detail",
+        "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles_detail/tile_{col}_{row}.webp",
+        "tileCols": 3,
+        "tileRows": 3,
+        "minZoomScale": 1.15,
+        "bounds": {
+          "minLon": 30.5,
+          "maxLon": 37.5,
+          "minLat": 28.0,
+          "maxLat": 34.5
+        }
+      },
+      "width": 10240,
+      "height": 5952,
       "bounds": {
         "minLon": 5.0,
         "maxLon": 56.0,

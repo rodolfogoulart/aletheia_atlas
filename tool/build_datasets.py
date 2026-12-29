@@ -160,6 +160,90 @@ def normalize_place_type(raw_types: list[str]) -> str:
     return "landmark"
 
 
+# Chronological era spans by OSIS book (used to infer [yearStart, yearEnd] per place)
+BOOK_YEAR_SPANS: dict[str, tuple[int, int]] = {
+    "Gen": (-2100, -1800),
+    "Job": (-2000, -1700),
+    "Exod": (-1800, -1406),
+    "Lev": (-1446, -1406),
+    "Num": (-1446, -1406),
+    "Deut": (-1446, -1406),
+    "Josh": (-1406, -1350),
+    "Judg": (-1350, -1050),
+    "Ruth": (-1200, -1050),
+    "1Sam": (-1050, -1010),
+    "2Sam": (-1010, -970),
+    "1Kgs": (-970, -850),
+    "2Kgs": (-850, -586),
+    "1Chr": (-1050, -970),
+    "2Chr": (-970, -539),
+    "Ezra": (-539, -450),
+    "Neh": (-450, -400),
+    "Esth": (-486, -465),
+    "Ps": (-1050, -500),
+    "Prov": (-970, -700),
+    "Eccl": (-970, -930),
+    "Song": (-970, -930),
+    "Isa": (-740, -680),
+    "Jer": (-627, -580),
+    "Lam": (-586, -580),
+    "Ezek": (-593, -571),
+    "Dan": (-605, -530),
+    "Hos": (-755, -715),
+    "Joel": (-835, -500),
+    "Amos": (-760, -750),
+    "Obad": (-586, -550),
+    "Jonah": (-780, -750),
+    "Mic": (-735, -700),
+    "Nah": (-660, -612),
+    "Hab": (-610, -600),
+    "Zeph": (-630, -620),
+    "Hag": (-520, -520),
+    "Zech": (-520, -480),
+    "Mal": (-450, -420),
+    "Matt": (-4, 33),
+    "Mark": (-4, 33),
+    "Luke": (-4, 33),
+    "John": (-4, 33),
+    "Acts": (33, 65),
+    "Rom": (55, 60),
+    "1Cor": (53, 56),
+    "2Cor": (55, 57),
+    "Gal": (48, 55),
+    "Eph": (60, 62),
+    "Phil": (60, 62),
+    "Col": (60, 62),
+    "1Thess": (50, 52),
+    "2Thess": (51, 53),
+    "1Tim": (62, 65),
+    "2Tim": (65, 67),
+    "Titus": (62, 65),
+    "Phlm": (60, 62),
+    "Heb": (60, 70),
+    "Jas": (45, 55),
+    "1Pet": (60, 65),
+    "2Pet": (65, 68),
+    "1John": (85, 95),
+    "2John": (85, 95),
+    "3John": (85, 95),
+    "Jude": (65, 80),
+    "Rev": (90, 100),
+}
+
+
+def infer_place_years(books: list[str]) -> tuple[int, int] | None:
+    starts = []
+    ends = []
+    for b in books:
+        span = BOOK_YEAR_SPANS.get(b)
+        if span:
+            starts.append(span[0])
+            ends.append(span[1])
+    if not starts:
+        return None
+    return min(starts), max(ends)
+
+
 def build_places() -> dict[str, dict]:
     src = RAW / "openbible" / "ancient.jsonl"
     places = []
@@ -215,6 +299,7 @@ def build_places() -> dict[str, dict]:
                 k for k in (d.get("translation_name_counts") or {}).keys() if k != name
             ][:4]
 
+            years = infer_place_years(books)
             entry = {
                 "id": d["id"],
                 "slug": d.get("url_slug", d["id"]),
@@ -228,6 +313,9 @@ def build_places() -> dict[str, dict]:
                 "books": books,
                 "verses": osis_list[:25],
             }
+            if years:
+                entry["yearStart"] = years[0]
+                entry["yearEnd"] = years[1]
             if alt_names:
                 entry["altNames"] = alt_names
             if modern_name and modern_name != name:
@@ -374,8 +462,16 @@ def build_curated_metadata(places_by_slug: dict[str, dict]):
                 "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles/tile_{col}_{row}.webp",
                 "tileCols": 4,
                 "tileRows": 2,
-                "width": 8192,
-                "height": 4760,
+                "detailLayer": {
+                    "id": "holy_land_detail",
+                    "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles_detail/tile_{col}_{row}.webp",
+                    "tileCols": 3,
+                    "tileRows": 3,
+                    "minZoomScale": 1.15,
+                    "bounds": {"minLon": 30.5, "maxLon": 37.5, "minLat": 28.0, "maxLat": 34.5},
+                },
+                "width": 10240,
+                "height": 5952,
                 "bounds": WORLD_BOUNDS,
                 "defaultCenter": {"lat": 31.8, "lon": 35.2},
                 "defaultZoom": 2.4,

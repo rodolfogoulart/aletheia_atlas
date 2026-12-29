@@ -16,6 +16,11 @@ abstract interface class AtlasDataSource {
   Future<ui.Image> loadBasemapImage(AtlasBasemap basemap);
   Future<ui.Image?> loadLandMaskImage(AtlasBasemap basemap);
   Future<ui.Image?> loadBasemapTile(AtlasBasemap basemap, int col, int row);
+  Future<ui.Image?> loadDetailTile(
+    AtlasDetailTileLayer layer,
+    int col,
+    int row,
+  );
   Future<List<AtlasPlace>> loadPlaces();
   Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale);
   Future<List<AtlasRiver>> loadRivers();
@@ -134,6 +139,20 @@ class AssetAtlasDataSource implements AtlasDataSource {
   }
 
   @override
+  Future<ui.Image?> loadDetailTile(
+    AtlasDetailTileLayer layer,
+    int col,
+    int row,
+  ) async {
+    final path = layer.tileAssetPath(col, row);
+    try {
+      return await _decodeAssetImage('detail_${layer.id}_${col}_$row', path);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
   Future<List<AtlasPlace>> loadPlaces() async {
     if (_placesCache != null) return _placesCache!;
     final raw = await _loadStringWithFallback('assets/data/places.json');
@@ -246,6 +265,14 @@ class DelegatingAtlasDataSource implements AtlasDataSource {
   @override
   Future<ui.Image?> loadBasemapTile(AtlasBasemap basemap, int col, int row) =>
       delegate.loadBasemapTile(basemap, col, row);
+
+  @override
+  Future<ui.Image?> loadDetailTile(
+    AtlasDetailTileLayer layer,
+    int col,
+    int row,
+  ) =>
+      delegate.loadDetailTile(layer, col, row);
 
   @override
   Future<List<AtlasPlace>> loadPlaces() => delegate.loadPlaces();

@@ -40,6 +40,44 @@ enum PlaceConfidence {
   }
 }
 
+/// Optional higher-resolution tile pyramid layer covering a sub-region
+/// (e.g., SRTM z=10 Holy Land detail overlaid automatically at deep zoom).
+@immutable
+class AtlasDetailTileLayer {
+  const AtlasDetailTileLayer({
+    required this.id,
+    required this.tileAssetTemplate,
+    required this.tileCols,
+    required this.tileRows,
+    required this.minZoomScale,
+    required this.bounds,
+  });
+
+  final String id;
+  final String tileAssetTemplate;
+  final int tileCols;
+  final int tileRows;
+  final double minZoomScale;
+  final GeoBounds bounds;
+
+  String tileAssetPath(int col, int row) {
+    return tileAssetTemplate
+        .replaceAll('{col}', '$col')
+        .replaceAll('{row}', '$row');
+  }
+
+  factory AtlasDetailTileLayer.fromJson(Map<String, dynamic> json) {
+    return AtlasDetailTileLayer(
+      id: json['id'] as String,
+      tileAssetTemplate: json['tileAssetTemplate'] as String,
+      tileCols: (json['tileCols'] as num).toInt(),
+      tileRows: (json['tileRows'] as num).toInt(),
+      minZoomScale: (json['minZoomScale'] as num?)?.toDouble() ?? 1.15,
+      bounds: GeoBounds.fromJson(json['bounds'] as Map<String, dynamic>),
+    );
+  }
+}
+
 /// Metadata for a unified or tiled regional WebP basemap.
 @immutable
 class AtlasBasemap {
@@ -52,6 +90,7 @@ class AtlasBasemap {
     this.tileAssetTemplate,
     this.tileCols = 0,
     this.tileRows = 0,
+    this.detailLayer,
     required this.width,
     required this.height,
     required this.bounds,
@@ -67,6 +106,7 @@ class AtlasBasemap {
   final String? tileAssetTemplate;
   final int tileCols;
   final int tileRows;
+  final AtlasDetailTileLayer? detailLayer;
   final double width;
   final double height;
   final GeoBounds bounds;
@@ -96,6 +136,11 @@ class AtlasBasemap {
       tileAssetTemplate: json['tileAssetTemplate'] as String?,
       tileCols: (json['tileCols'] as num?)?.toInt() ?? 0,
       tileRows: (json['tileRows'] as num?)?.toInt() ?? 0,
+      detailLayer: json['detailLayer'] != null
+          ? AtlasDetailTileLayer.fromJson(
+              json['detailLayer'] as Map<String, dynamic>,
+            )
+          : null,
       width: (json['width'] as num).toDouble(),
       height: (json['height'] as num).toDouble(),
       bounds: GeoBounds.fromJson(json['bounds'] as Map<String, dynamic>),
@@ -123,6 +168,8 @@ class AtlasPlace {
     this.altNames = const [],
     this.modernName,
     this.wikidataId,
+    this.yearStart,
+    this.yearEnd,
   });
 
   final String id;
@@ -138,6 +185,19 @@ class AtlasPlace {
   final List<String> altNames;
   final String? modernName;
   final String? wikidataId;
+  final int? yearStart;
+  final int? yearEnd;
+
+  /// Returns whether this place is historically attested during [era].
+  bool isActiveInEra(AtlasEra era) {
+    if (era.books.isNotEmpty && books.any(era.books.contains)) {
+      return true;
+    }
+    if (yearStart != null && yearEnd != null) {
+      return yearStart! <= era.yearEnd && yearEnd! >= era.yearStart;
+    }
+    return false;
+  }
 
   factory AtlasPlace.fromJson(Map<String, dynamic> json) {
     return AtlasPlace(
@@ -157,6 +217,8 @@ class AtlasPlace {
       altNames: (json['altNames'] as List<dynamic>?)?.cast<String>() ?? const [],
       modernName: json['modernName'] as String?,
       wikidataId: json['wikidataId'] as String?,
+      yearStart: (json['yearStart'] as num?)?.toInt(),
+      yearEnd: (json['yearEnd'] as num?)?.toInt(),
     );
   }
 
@@ -179,6 +241,8 @@ class AtlasPlace {
       altNames: altNames ?? this.altNames,
       modernName: modernName ?? this.modernName,
       wikidataId: wikidataId,
+      yearStart: yearStart,
+      yearEnd: yearEnd,
     );
   }
 }

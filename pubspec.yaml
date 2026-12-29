@@ -20,4 +20,5 @@ flutter:
   assets:
     - assets/basemaps/
     - assets/basemaps/tiles/
+    - assets/basemaps/tiles_detail/
     - assets/data/

@@ -102,7 +102,7 @@ class AtlasZoomControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = controller.strings;
-    final isRotated = controller.rotation.abs() > 0.02;
+    final isTiltedOrRotated = controller.isTiltedOrRotated;
     return Container(
       decoration: _hudDecoration(theme),
       child: Column(
@@ -112,13 +112,13 @@ class AtlasZoomControls extends StatelessWidget {
             IconButton(
               tooltip: s.resetNorth,
               visualDensity: VisualDensity.compact,
-              onPressed: isRotated ? controller.resetNorth : null,
+              onPressed: isTiltedOrRotated ? controller.resetNorth : null,
               icon: Transform.rotate(
                 angle: controller.rotation,
                 child: Icon(
                   Icons.explore_outlined,
                   size: 20,
-                  color: isRotated
+                  color: isTiltedOrRotated
                       ? theme.accentColor
                       : theme.hudForegroundColor.withValues(alpha: 0.45),
                 ),

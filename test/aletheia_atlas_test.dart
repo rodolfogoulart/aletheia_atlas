@@ -15,24 +15,24 @@ void main() {
         minLon: 5.0,
         maxLon: 56.0,
       ),
-      mapSize: const Size(8192, 4760),
+      mapSize: const Size(10240, 5952),
     );
 
-    test('project and unproject round-trip accurately on 8192x4760 map', () {
+    test('project and unproject round-trip accurately on 10240x5952 map', () {
       const jerusalem = GeoPoint(31.7767, 35.2345);
       final px = projection.project(jerusalem);
-      expect(px.dx, inInclusiveRange(0, 8192));
-      expect(px.dy, inInclusiveRange(0, 4760));
+      expect(px.dx, inInclusiveRange(0, 10240));
+      expect(px.dy, inInclusiveRange(0, 5952));
 
       final back = projection.unproject(px);
       expect(back.lat, closeTo(jerusalem.lat, 1e-5));
       expect(back.lon, closeTo(jerusalem.lon, 1e-5));
     });
 
-    test('metersPerMapPixel returns realistic scale for 8192px Biblical World', () {
+    test('metersPerMapPixel returns realistic scale for 10240px Biblical World', () {
       final mPerPx = projection.metersPerMapPixel(34.0);
-      // 51 deg lon at 34N ≈ 4700 km across 8192 px ≈ 574 m/px
-      expect(mPerPx, inInclusiveRange(530, 620));
+      // 51 deg lon at 34N ≈ 4700 km across 10240 px ≈ 459 m/px
+      expect(mPerPx, inInclusiveRange(420, 500));
     });
   });
 
@@ -77,11 +77,14 @@ void main() {
       final journeys = await dataSource.loadJourneys();
 
       expect(basemaps.length, 1);
-      expect(basemaps.first.width, 8192);
-      expect(basemaps.first.height, 4760);
+      expect(basemaps.first.width, 10240);
+      expect(basemaps.first.height, 5952);
       expect(basemaps.first.hasTiles, isTrue);
       expect(basemaps.first.tileCols, 4);
       expect(basemaps.first.tileRows, 2);
+      expect(basemaps.first.detailLayer, isNotNull);
+      expect(basemaps.first.detailLayer!.tileCols, 3);
+      expect(basemaps.first.detailLayer!.tileRows, 3);
       expect(basemaps.first.landMaskAssetPath, isNotNull);
 
       expect(places.length, greaterThan(1000));
@@ -91,9 +94,11 @@ void main() {
       expect(eras.length, 14);
       expect(journeys.length, 13);
 
-      // Verify Portuguese localization on places, eras, and journeys
+      // Verify Portuguese localization and chronological year ranges
       final jerusalem = places.firstWhere((p) => p.slug == 'jerusalem');
       expect(ptLabels[jerusalem.id], 'Jerusalém');
+      expect(jerusalem.yearStart, isNotNull);
+      expect(jerusalem.yearEnd, isNotNull);
       expect(eras.first.localizedName(const Locale('pt')), 'Os Patriarcas');
       expect(journeys.last.localizedName(const Locale('pt')), 'Viagem a Roma');
     });
@@ -136,14 +141,26 @@ void main() {
         isTrue,
       );
 
-      // Camera round-trip with rotation
+      // Selecting a journey automatically syncs its historical era
+      final exodusJourney =
+          controller.journeys.firstWhere((j) => j.id == 'the_exodus');
+      await controller.setActiveJourney(exodusJourney);
+      expect(controller.activeEra?.id, exodusJourney.eraId);
+      expect(controller.shouldRenderRoads, isFalse);
+
+      // Camera round-trip with rotation AND 2.5D perspective tilt (pitch)
       controller.setRotation(math.pi / 6);
+      controller.setPitch(0.65);
       controller.zoomIn();
-      const sampleMapPt = Offset(4800, 2900);
+      const sampleMapPt = Offset(5800, 3400);
       final screenPt = controller.mapToScreen(sampleMapPt);
       final back = controller.screenToMap(screenPt);
-      expect(back.dx, closeTo(sampleMapPt.dx, 1e-5));
-      expect(back.dy, closeTo(sampleMapPt.dy, 1e-5));
+      expect(back.dx, closeTo(sampleMapPt.dx, 1e-4));
+      expect(back.dy, closeTo(sampleMapPt.dy, 1e-4));
+
+      controller.resetNorth(animate: false);
+      expect(controller.pitch, 0.0);
+      expect(controller.rotation, 0.0);
 
       controller.dispose();
     });
