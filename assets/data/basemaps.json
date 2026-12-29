@@ -1,0 +1,27 @@
+{
+  "basemaps": [
+    {
+      "id": "biblical_world",
+      "name": "The Biblical World",
+      "namePt": "O Mundo Bíblico",
+      "assetPath": "packages/aletheia_atlas/assets/basemaps/world_overview.webp",
+      "landMaskAssetPath": "packages/aletheia_atlas/assets/basemaps/world_land_mask.png",
+      "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles/tile_{col}_{row}.webp",
+      "tileCols": 4,
+      "tileRows": 2,
+      "width": 8192,
+      "height": 4760,
+      "bounds": {
+        "minLon": 5.0,
+        "maxLon": 56.0,
+        "minLat": 22.0,
+        "maxLat": 46.0
+      },
+      "defaultCenter": {
+        "lat": 31.8,
+        "lon": 35.2
+      },
+      "defaultZoom": 2.4
+    }
+  ]
+}

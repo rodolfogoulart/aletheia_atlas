@@ -1,0 +1,13 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+pubspec.lock
+*.iml
+
+# Raw downloaded GIS datasets (regenerated into assets/ via tool/ scripts)
+# tool/raw_data/
+example/windows/
+example/android/
+example/ios/
+example/web/

@@ -1,0 +1,1135 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../controller/atlas_controller.dart';
+import '../l10n/atlas_strings.dart';
+import '../models/atlas_models.dart';
+import '../theme/atlas_theme.dart';
+import 'atlas_ui_config.dart';
+
+/// Dynamic metric + imperial scale bar calibrated to the current latitude & zoom.
+class AtlasScaleBar extends StatelessWidget {
+  const AtlasScaleBar({
+    super.key,
+    required this.controller,
+    required this.theme,
+  });
+
+  final AtlasController controller;
+  final AtlasThemeData theme;
+
+  static const _niceKm = [
+    1.0,
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    25.0,
+    50.0,
+    100.0,
+    200.0,
+    250.0,
+    500.0,
+    1000.0,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final mPerPx = controller.metersPerScreenPixel();
+    if (mPerPx == null || mPerPx <= 0) return const SizedBox.shrink();
+
+    const targetPx = 96.0;
+    final rawKm = (mPerPx * targetPx) / 1000.0;
+    double chosenKm = _niceKm.first;
+    for (final k in _niceKm) {
+      if (k <= rawKm * 1.35) chosenKm = k;
+    }
+    final barWidth = ((chosenKm * 1000.0) / mPerPx).clamp(44.0, 140.0);
+    final miles = chosenKm * 0.621371;
+    final kmLabel = chosenKm >= 10
+        ? '${chosenKm.round()} km'
+        : '${chosenKm.toStringAsFixed(0)} km';
+    final miLabel =
+        miles >= 10 ? '${miles.round()} mi' : '${miles.toStringAsFixed(1)} mi';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: _hudDecoration(theme),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$kmLabel · $miLabel',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: theme.hudForegroundColor,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Container(
+            width: barWidth,
+            height: 4,
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(color: theme.hudForegroundColor, width: 1.5),
+                right: BorderSide(color: theme.hudForegroundColor, width: 1.5),
+                bottom: BorderSide(color: theme.hudForegroundColor, width: 1.5),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Floating zoom `+/-` and North reset buttons.
+class AtlasZoomControls extends StatelessWidget {
+  const AtlasZoomControls({
+    super.key,
+    required this.controller,
+    required this.theme,
+    required this.showNorthReset,
+  });
+
+  final AtlasController controller;
+  final AtlasThemeData theme;
+  final bool showNorthReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.strings;
+    final isRotated = controller.rotation.abs() > 0.02;
+    return Container(
+      decoration: _hudDecoration(theme),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showNorthReset) ...[
+            IconButton(
+              tooltip: s.resetNorth,
+              visualDensity: VisualDensity.compact,
+              onPressed: isRotated ? controller.resetNorth : null,
+              icon: Transform.rotate(
+                angle: controller.rotation,
+                child: Icon(
+                  Icons.explore_outlined,
+                  size: 20,
+                  color: isRotated
+                      ? theme.accentColor
+                      : theme.hudForegroundColor.withValues(alpha: 0.45),
+                ),
+              ),
+            ),
+            Divider(height: 1, thickness: 1, color: theme.hudBorderColor),
+          ],
+          IconButton(
+            tooltip: s.zoomIn,
+            visualDensity: VisualDensity.compact,
+            onPressed: controller.zoomIn,
+            icon: Icon(Icons.add, size: 20, color: theme.hudForegroundColor),
+          ),
+          Divider(height: 1, thickness: 1, color: theme.hudBorderColor),
+          IconButton(
+            tooltip: s.zoomOut,
+            visualDensity: VisualDensity.compact,
+            onPressed: controller.zoomOut,
+            icon: Icon(Icons.remove, size: 20, color: theme.hudForegroundColor),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Floating search bar with accent-insensitive localized autocomplete.
+class AtlasSearchOverlay extends StatefulWidget {
+  const AtlasSearchOverlay({
+    super.key,
+    required this.controller,
+    required this.theme,
+  });
+
+  final AtlasController controller;
+  final AtlasThemeData theme;
+
+  @override
+  State<AtlasSearchOverlay> createState() => _AtlasSearchOverlayState();
+}
+
+class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
+  final _textController = TextEditingController();
+  final _focusNode = FocusNode();
+  bool _showSuggestions = false;
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.controller.strings;
+    final query = normalizeForSearch(_textController.text);
+    final matches = query.isEmpty
+        ? const <AtlasPlace>[]
+        : widget.controller.allPlaces
+            .where((p) {
+              final locName =
+                  normalizeForSearch(widget.controller.placeName(p));
+              final orig = normalizeForSearch(p.name);
+              final mod = normalizeForSearch(p.modernName ?? '');
+              return locName.contains(query) ||
+                  orig.contains(query) ||
+                  mod.contains(query) ||
+                  p.altNames.any((a) => normalizeForSearch(a).contains(query));
+            })
+            .take(7)
+            .toList(growable: false);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 310),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            decoration: _hudDecoration(widget.theme),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.search,
+                  size: 18,
+                  color: widget.theme.hudForegroundColor.withValues(alpha: 0.7),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _textController,
+                    focusNode: _focusNode,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: widget.theme.hudForegroundColor,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: s.searchHint,
+                      hintStyle: TextStyle(
+                        fontSize: 13,
+                        color: widget.theme.hudForegroundColor
+                            .withValues(alpha: 0.5),
+                      ),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    onChanged: (value) {
+                      widget.controller.setSearchQuery(value);
+                      setState(() => _showSuggestions = value.trim().isNotEmpty);
+                    },
+                  ),
+                ),
+                if (query.isNotEmpty)
+                  IconButton(
+                    iconSize: 16,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () {
+                      _textController.clear();
+                      widget.controller.setSearchQuery('');
+                      setState(() => _showSuggestions = false);
+                    },
+                    icon: Icon(
+                      Icons.close,
+                      color: widget.theme.hudForegroundColor,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (_showSuggestions && matches.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Container(
+              decoration: _hudDecoration(widget.theme),
+              child: ListView.separated(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                itemCount: matches.length,
+                separatorBuilder: (_, __) => Divider(
+                  height: 1,
+                  color: widget.theme.hudBorderColor.withValues(alpha: 0.6),
+                ),
+                itemBuilder: (context, i) {
+                  final p = matches[i];
+                  return ListTile(
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    title: Text(
+                      widget.controller.placeName(p),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: widget.theme.hudForegroundColor,
+                      ),
+                    ),
+                    subtitle: Text(
+                      [
+                        s.placeTypeLabel(p.type),
+                        if (p.modernName != null) p.modernName!,
+                        '${p.verseCount} ${s.refsSuffix}',
+                      ].join(' · '),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: widget.theme.hudForegroundColor
+                            .withValues(alpha: 0.65),
+                      ),
+                    ),
+                    onTap: () {
+                      _focusNode.unfocus();
+                      setState(() => _showSuggestions = false);
+                      widget.controller.selectPlace(p, fly: true);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Interactive 14-era historical timeline slider with live year/era readout
+/// and "Show all" toggle.
+class AtlasTimelineBar extends StatelessWidget {
+  const AtlasTimelineBar({
+    super.key,
+    required this.controller,
+    required this.theme,
+    this.onEraSelected,
+  });
+
+  final AtlasController controller;
+  final AtlasThemeData theme;
+  final ValueChanged<AtlasEra?>? onEraSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final eras = controller.eras;
+    if (eras.isEmpty) return const SizedBox.shrink();
+
+    final s = controller.strings;
+    final activeEra = controller.activeEra;
+    final activeYear = controller.activeYear;
+    final pos = controller.timelinePosition ?? 0.0;
+    final isShowAll = activeEra == null;
+
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 720),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: _hudDecoration(theme),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              // Show all toggle
+              _ToggleChip(
+                label: s.showEverything,
+                icon: Icons.public,
+                selected: isShowAll,
+                theme: theme,
+                onTap: () {
+                  controller.showAllEras();
+                  onEraSelected?.call(null);
+                },
+              ),
+              const SizedBox(width: 10),
+              // Active era & year readout
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      isShowAll
+                          ? s.allEras
+                          : activeEra.localizedName(controller.locale),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: theme.hudForegroundColor,
+                      ),
+                    ),
+                    Text(
+                      isShowAll
+                          ? s.formatYearRange(
+                              eras.first.yearStart,
+                              eras.last.yearEnd,
+                            )
+                          : '${s.formatYear(activeYear ?? activeEra.yearStart)} · ${s.formatYearRange(activeEra.yearStart, activeEra.yearEnd)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: theme.hudForegroundColor.withValues(alpha: 0.68),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Quick era menu selector for jumping directly to any of the 14 eras
+              PopupMenuButton<String>(
+                tooltip: s.allEras,
+                icon: Icon(
+                  Icons.list_alt,
+                  size: 18,
+                  color: theme.hudForegroundColor,
+                ),
+                onSelected: (id) {
+                  if (id == '__all__') {
+                    controller.showAllEras();
+                    onEraSelected?.call(null);
+                  } else {
+                    final era = eras.where((e) => e.id == id).firstOrNull;
+                    controller.setActiveEra(era);
+                    onEraSelected?.call(era);
+                  }
+                },
+                itemBuilder: (context) => [
+                  PopupMenuItem(value: '__all__', child: Text(s.showEverything)),
+                  const PopupMenuDivider(),
+                  ...eras.map(
+                    (era) => PopupMenuItem(
+                      value: era.id,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            era.localizedName(controller.locale),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            s.formatYearRange(era.yearStart, era.yearEnd),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          // 14 equal era segment ticks + continuous scrubber
+          SizedBox(
+            height: 26,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // 14 era ticks bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    children: List.generate(eras.length, (i) {
+                      final isSelected = activeEra?.id == eras[i].id;
+                      return Expanded(
+                        child: Container(
+                          height: 6,
+                          margin: const EdgeInsets.symmetric(horizontal: 0.8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? theme.accentColor.withValues(alpha: 0.55)
+                                : theme.hudBorderColor.withValues(alpha: 0.55),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+                SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 2,
+                    activeTrackColor: Colors.transparent,
+                    inactiveTrackColor: Colors.transparent,
+                    thumbColor: isShowAll
+                        ? theme.hudForegroundColor.withValues(alpha: 0.45)
+                        : theme.accentColor,
+                    overlayColor: theme.accentColor.withValues(alpha: 0.14),
+                    thumbShape: const RoundSliderThumbShape(
+                      enabledThumbRadius: 7,
+                    ),
+                    overlayShape: const RoundSliderOverlayShape(
+                      overlayRadius: 14,
+                    ),
+                  ),
+                  child: Slider(
+                    value: pos,
+                    onChanged: (v) {
+                      controller.setTimelinePosition(v);
+                      onEraSelected?.call(controller.activeEra);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bottom control bar with layer toggles, era-aware roads, 13 journeys, and ruler.
+class AtlasBottomBar extends StatelessWidget {
+  const AtlasBottomBar({
+    super.key,
+    required this.controller,
+    required this.theme,
+    required this.uiConfig,
+    this.onJourneySelected,
+  });
+
+  final AtlasController controller;
+  final AtlasThemeData theme;
+  final AtlasUiConfig uiConfig;
+  final ValueChanged<AtlasJourney?>? onJourneySelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.strings;
+    final roadsWaiting =
+        controller.showRoads && !controller.roadsAvailableForActiveEra;
+    final roadsLabel = controller.isLoadingRoads
+        ? s.roadsLoading
+        : roadsWaiting
+            ? s.roadsFrom63Bc
+            : s.roads;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: _hudDecoration(theme),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (uiConfig.showLayerToggles) ...[
+              _ToggleChip(
+                label: s.places,
+                icon: Icons.place_outlined,
+                selected: controller.showPlaces,
+                theme: theme,
+                onTap: () => controller.setShowPlaces(!controller.showPlaces),
+              ),
+              const SizedBox(width: 6),
+              _ToggleChip(
+                label: s.rivers,
+                icon: Icons.water_outlined,
+                selected: controller.showRivers,
+                theme: theme,
+                onTap: () => controller.setShowRivers(!controller.showRivers),
+              ),
+              const SizedBox(width: 6),
+              _ToggleChip(
+                label: roadsLabel,
+                icon: Icons.alt_route,
+                selected: controller.showRoads,
+                muted: roadsWaiting,
+                theme: theme,
+                onTap: () => controller.setShowRoads(!controller.showRoads),
+              ),
+              const SizedBox(width: 8),
+            ],
+            if (uiConfig.showJourneySelector &&
+                controller.journeys.isNotEmpty) ...[
+              _JourneyMenuButton(
+                controller: controller,
+                theme: theme,
+                onSelected: onJourneySelected,
+              ),
+              const SizedBox(width: 6),
+            ],
+            if (uiConfig.showMeasureTool)
+              _ToggleChip(
+                label: controller.measureMode
+                    ? '${controller.measureDistanceKm.toStringAsFixed(1)} km'
+                    : s.measure,
+                icon: Icons.straighten,
+                selected: controller.measureMode,
+                theme: theme,
+                onTap: () => controller.setMeasureMode(!controller.measureMode),
+              ),
+            if (controller.measureMode &&
+                controller.measurePoints.isNotEmpty) ...[
+              const SizedBox(width: 4),
+              IconButton(
+                tooltip: s.undoPoint,
+                visualDensity: VisualDensity.compact,
+                iconSize: 18,
+                onPressed: controller.undoMeasurePoint,
+                icon: Icon(Icons.undo, color: theme.hudForegroundColor),
+              ),
+              IconButton(
+                tooltip: s.clearMeasurement,
+                visualDensity: VisualDensity.compact,
+                iconSize: 18,
+                onPressed: controller.clearMeasurePoints,
+                icon: Icon(
+                  Icons.delete_outline,
+                  color: theme.hudForegroundColor,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ToggleChip extends StatelessWidget {
+  const _ToggleChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.theme,
+    required this.onTap,
+    this.muted = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final bool muted;
+  final AtlasThemeData theme;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = muted
+        ? theme.hudForegroundColor.withValues(alpha: 0.52)
+        : (selected ? theme.accentColor : theme.hudForegroundColor);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected && !muted
+              ? theme.accentColor.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected && !muted ? theme.accentColor : theme.hudBorderColor,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: fg),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                fontStyle: muted ? FontStyle.italic : FontStyle.normal,
+                color: fg,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JourneyMenuButton extends StatelessWidget {
+  const _JourneyMenuButton({
+    required this.controller,
+    required this.theme,
+    this.onSelected,
+  });
+
+  final AtlasController controller;
+  final AtlasThemeData theme;
+  final ValueChanged<AtlasJourney?>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.strings;
+    final active = controller.activeJourney;
+    final eraById = {for (final e in controller.eras) e.id: e};
+
+    return PopupMenuButton<String>(
+      tooltip: s.selectJourneyTooltip,
+      onSelected: (id) {
+        final journey = id == '__none__'
+            ? null
+            : controller.journeys.where((j) => j.id == id).firstOrNull;
+        controller.setActiveJourney(journey);
+        onSelected?.call(journey);
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(value: '__none__', child: Text(s.hideJourney)),
+        const PopupMenuDivider(),
+        ...controller.journeys.map((j) {
+          final era = eraById[j.eraId];
+          return PopupMenuItem(
+            value: j.id,
+            child: Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: j.color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      j.localizedName(controller.locale),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    if (era != null)
+                      Text(
+                        era.localizedName(controller.locale),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+        decoration: BoxDecoration(
+          color: active != null
+              ? theme.accentColor.withValues(alpha: 0.14)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: active != null ? theme.accentColor : theme.hudBorderColor,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.route,
+              size: 15,
+              color:
+                  active != null ? theme.accentColor : theme.hudForegroundColor,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              active == null
+                  ? s.journeys
+                  : active.localizedName(controller.locale),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: active != null
+                    ? theme.accentColor
+                    : theme.hudForegroundColor,
+              ),
+            ),
+            Icon(
+              Icons.arrow_drop_down,
+              size: 16,
+              color:
+                  active != null ? theme.accentColor : theme.hudForegroundColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Default place detail card shown when a place is selected.
+class AtlasPlaceDetailCard extends StatelessWidget {
+  const AtlasPlaceDetailCard({
+    super.key,
+    required this.controller,
+    required this.place,
+    required this.detail,
+    required this.isLoading,
+    required this.theme,
+    required this.onClose,
+    this.onVerseReferenceTap,
+  });
+
+  final AtlasController controller;
+  final AtlasPlace place;
+  final AtlasPlaceDetail? detail;
+  final bool isLoading;
+  final AtlasThemeData theme;
+  final VoidCallback onClose;
+  final ValueChanged<String>? onVerseReferenceTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.strings;
+    final refs = place.verses.take(12).toList(growable: false);
+    final localizedName = controller.placeName(place);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340, maxHeight: 280),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: _hudDecoration(theme),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          localizedName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: theme.hudForegroundColor,
+                          ),
+                        ),
+                        if (place.modernName != null)
+                          Text(
+                            '${s.modernPrefix}: ${place.modernName}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: theme.hudForegroundColor
+                                  .withValues(alpha: 0.7),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    iconSize: 18,
+                    onPressed: onClose,
+                    icon: Icon(Icons.close, color: theme.hudForegroundColor),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  _MetaPill(label: s.placeTypeLabel(place.type), theme: theme),
+                  _MetaPill(
+                    label:
+                        '${s.confidenceLabel(place.confidence)} (${place.score})',
+                    theme: theme,
+                  ),
+                  _MetaPill(
+                    label: '${place.verseCount} ${s.versesSuffix}',
+                    theme: theme,
+                  ),
+                ],
+              ),
+              if (detail?.description != null &&
+                  detail!.description!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  detail!.description!,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: theme.hudForegroundColor,
+                  ),
+                ),
+              ],
+              if (isLoading)
+                const Padding(
+                  padding: EdgeInsets.only(top: 10),
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
+              if (refs.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  s.scriptureReferences,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: refs
+                      .map(
+                        (ref) => ActionChip(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          label: Text(
+                            ref.replaceAll('.', ' '),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: theme.hudForegroundColor,
+                            ),
+                          ),
+                          onPressed: onVerseReferenceTap == null
+                              ? null
+                              : () => onVerseReferenceTap!(ref),
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({required this.label, required this.theme});
+
+  final String label;
+  final AtlasThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: theme.hudBorderColor.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+          color: theme.hudForegroundColor,
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact certainty legend (`Secure · Probable · Proposed`).
+class AtlasConfidenceLegend extends StatelessWidget {
+  const AtlasConfidenceLegend({
+    super.key,
+    required this.strings,
+    required this.theme,
+  });
+
+  final AtlasStrings strings;
+  final AtlasThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(String label, Widget dot) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            dot,
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                color: theme.hudForegroundColor.withValues(alpha: 0.8),
+              ),
+            ),
+          ],
+        );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: _hudDecoration(theme),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          item(
+            strings.secure,
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: theme.placeDotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          item(
+            strings.probable,
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: theme.labelHaloColor,
+                border: Border.all(color: theme.placeDotColor, width: 1.4),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          item(
+            strings.proposed,
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: theme.placeDotColor.withValues(alpha: 0.35),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Interactive stop-by-stop strip shown when a biblical journey is active.
+class AtlasJourneyStrip extends StatelessWidget {
+  const AtlasJourneyStrip({
+    super.key,
+    required this.journey,
+    required this.controller,
+    required this.theme,
+  });
+
+  final AtlasJourney journey;
+  final AtlasController controller;
+  final AtlasThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 480),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: _hudDecoration(theme),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: journey.color,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  journey.localizedName(controller.locale),
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hudForegroundColor,
+                  ),
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                iconSize: 16,
+                onPressed: () => controller.setActiveJourney(null),
+                icon: Icon(Icons.close, color: theme.hudForegroundColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 30,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: journey.stops.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 6),
+              itemBuilder: (context, i) {
+                final stop = journey.stops[i];
+                return Tooltip(
+                  message: stop.localizedNote(controller.locale),
+                  child: ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    avatar: CircleAvatar(
+                      backgroundColor: journey.color,
+                      radius: 9,
+                      child: Text(
+                        '${i + 1}',
+                        style:
+                            const TextStyle(fontSize: 10, color: Colors.white),
+                      ),
+                    ),
+                    label: Text(
+                      stop.localizedName(controller.locale),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: theme.hudForegroundColor,
+                      ),
+                    ),
+                    onPressed: () => controller.flyTo(
+                      stop.location,
+                      zoomScale:
+                          math.max(controller.scale, controller.minScale * 3.5),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+BoxDecoration _hudDecoration(AtlasThemeData theme) {
+  return BoxDecoration(
+    color: theme.hudSurfaceColor,
+    borderRadius: BorderRadius.circular(10),
+    border: Border.all(color: theme.hudBorderColor),
+    boxShadow: const [
+      BoxShadow(
+        color: Color(0x1F000000),
+        blurRadius: 10,
+        offset: Offset(0, 3),
+      ),
+    ],
+  );
+}

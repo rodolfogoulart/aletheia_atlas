@@ -1,0 +1,987 @@
+{
+  "journeys": [
+    {
+      "id": "abraham_call",
+      "name": "Abraham's Journey",
+      "namePt": "Jornada de Abraão",
+      "eraId": "patriarchs",
+      "color": "#9C4A2F",
+      "description": "From Ur of the Chaldeans through Haran to Canaan and Egypt.",
+      "descriptionPt": "De Ur dos Caldeus passando por Harã até Canaã e o Egito.",
+      "stops": [
+        {
+          "placeId": "ur",
+          "name": "Ur",
+          "namePt": "Ur",
+          "lat": 30.9628,
+          "lon": 46.1031,
+          "note": "Departure from Ur",
+          "notePt": "Partida de Ur dos Caldeus",
+          "ref": "Gen.11.31"
+        },
+        {
+          "placeId": "a6d9af3",
+          "name": "Haran",
+          "namePt": "Harã",
+          "lat": 36.86444,
+          "lon": 39.03278,
+          "note": "Call of Abraham",
+          "notePt": "Chamado de Abraão",
+          "ref": "Gen.12.1"
+        },
+        {
+          "placeId": "adf74d4",
+          "name": "Shechem",
+          "namePt": "Siquém",
+          "lat": 32.21361,
+          "lon": 35.28194,
+          "note": "First altar in Canaan",
+          "notePt": "Primeiro altar em Canaã",
+          "ref": "Gen.12.6"
+        },
+        {
+          "placeId": "bethel",
+          "name": "Bethel",
+          "namePt": "Betel",
+          "lat": 31.9306,
+          "lon": 35.2219,
+          "note": "Altar between Bethel and Ai",
+          "notePt": "Altar entre Betel e Ai",
+          "ref": "Gen.12.8"
+        },
+        {
+          "placeId": "a8ec269",
+          "name": "Memphis",
+          "namePt": "Mênfis",
+          "lat": 29.8488,
+          "lon": 31.253,
+          "note": "Sojourn in Egypt",
+          "notePt": "Estadia no Egito",
+          "ref": "Gen.12.10"
+        },
+        {
+          "placeId": "a85151a",
+          "name": "Hebron",
+          "namePt": "Hebrom",
+          "lat": 31.52509,
+          "lon": 35.10222,
+          "note": "Oaks of Mamre",
+          "notePt": "Carvalhos de Manre",
+          "ref": "Gen.13.18"
+        }
+      ]
+    },
+    {
+      "id": "the_exodus",
+      "name": "The Exodus",
+      "namePt": "O Êxodo",
+      "eraId": "exodus_wilderness",
+      "color": "#B86B25",
+      "description": "Israel's deliverance from Egypt through Sinai to the Jordan.",
+      "descriptionPt": "Libertação de Israel do Egito pelo Sinai até o Jordão.",
+      "stops": [
+        {
+          "placeId": "a079b21",
+          "name": "Rameses",
+          "namePt": "Ramessés",
+          "lat": 30.79937,
+          "lon": 31.83422,
+          "note": "Departure from Egypt",
+          "notePt": "Partida do Egito",
+          "ref": "Exod.12.37"
+        },
+        {
+          "placeId": "ad3970d",
+          "name": "Marah",
+          "namePt": "Mara",
+          "lat": 29.34604,
+          "lon": 32.94284,
+          "note": "Bitter waters made sweet",
+          "notePt": "Águas amargas tornadas doces",
+          "ref": "Exod.15.23"
+        },
+        {
+          "placeId": "abfba2a",
+          "name": "Mount Sinai",
+          "namePt": "Monte Sinai",
+          "lat": 28.53972,
+          "lon": 33.97333,
+          "note": "Giving of the Law",
+          "notePt": "Entrega da Lei",
+          "ref": "Exod.19.1"
+        },
+        {
+          "placeId": "ac2cef0",
+          "name": "Kadesh-barnea",
+          "namePt": "Cades-Barneia",
+          "lat": 30.64833,
+          "lon": 34.42222,
+          "note": "Twelve spies sent",
+          "notePt": "Envio dos doze espias",
+          "ref": "Num.13.26"
+        },
+        {
+          "placeId": "aefaa2d",
+          "name": "Mount Nebo",
+          "namePt": "Monte Nebo",
+          "lat": 31.76667,
+          "lon": 35.75,
+          "note": "Moses views the Promised Land",
+          "notePt": "Moisés contempla a Terra Prometida",
+          "ref": "Deut.34.1"
+        },
+        {
+          "placeId": "jericho",
+          "name": "Jericho",
+          "namePt": "Jericó",
+          "lat": 31.8711,
+          "lon": 35.4444,
+          "note": "Crossing into Canaan",
+          "notePt": "Entrada em Canaã",
+          "ref": "Josh.3.16"
+        }
+      ]
+    },
+    {
+      "id": "davids_rise",
+      "name": "David's Rise",
+      "namePt": "Ascensão de Davi",
+      "eraId": "united_kingdom",
+      "color": "#3C6E71",
+      "description": "From Bethlehem through wilderness exile to kingship in Hebron and Jerusalem.",
+      "descriptionPt": "De Belém pelo deserto até o reinado em Hebrom e Jerusalém.",
+      "stops": [
+        {
+          "placeId": "bethlehem",
+          "name": "Bethlehem",
+          "namePt": "Belém",
+          "lat": 31.7044,
+          "lon": 35.2075,
+          "note": "Anointed by Samuel",
+          "notePt": "Ungido por Samuel",
+          "ref": "1Sam.16.13"
+        },
+        {
+          "placeId": "ab183f8",
+          "name": "Valley of Elah",
+          "namePt": "Vale de Elá",
+          "lat": 31.67542,
+          "lon": 34.99802,
+          "note": "Victory over Goliath",
+          "notePt": "Vitória sobre Golias",
+          "ref": "1Sam.17.2"
+        },
+        {
+          "placeId": "af82614",
+          "name": "Adullam",
+          "namePt": "Adulão",
+          "lat": 31.65167,
+          "lon": 35.00167,
+          "note": "Cave of Adullam",
+          "notePt": "Caverna de Adulão",
+          "ref": "1Sam.22.1"
+        },
+        {
+          "placeId": "en-gedi",
+          "name": "En-gedi",
+          "namePt": "En-Gedi",
+          "lat": 31.4622,
+          "lon": 35.3881,
+          "note": "Spares Saul's life",
+          "notePt": "Poupa a vida de Saul",
+          "ref": "1Sam.24.1"
+        },
+        {
+          "placeId": "a0ed7ff",
+          "name": "Ziklag",
+          "namePt": "Ziclague",
+          "lat": 31.3912,
+          "lon": 34.6816,
+          "note": "Base in Philistine territory",
+          "notePt": "Base em território filisteu",
+          "ref": "1Sam.27.6"
+        },
+        {
+          "placeId": "a85151a",
+          "name": "Hebron",
+          "namePt": "Hebrom",
+          "lat": 31.52509,
+          "lon": 35.10222,
+          "note": "Crowned king over Judah",
+          "notePt": "Coroado rei sobre Judá",
+          "ref": "2Sam.2.4"
+        },
+        {
+          "placeId": "a15257a",
+          "name": "Jerusalem",
+          "namePt": "Jerusalém",
+          "lat": 31.77667,
+          "lon": 35.23417,
+          "note": "City of David",
+          "notePt": "Cidade de Davi",
+          "ref": "2Sam.5.7"
+        }
+      ]
+    },
+    {
+      "id": "elijahs_flight",
+      "name": "Elijah's Flight",
+      "namePt": "Fuga de Elias",
+      "eraId": "divided_kingdom",
+      "color": "#7D5BA6",
+      "description": "From the brook Cherith and Mount Carmel to Mount Horeb (Sinai).",
+      "descriptionPt": "Do riacho de Querite e Monte Carmelo até o Monte Horebe (Sinai).",
+      "stops": [
+        {
+          "placeId": "aa7bee8",
+          "name": "Cherith",
+          "namePt": "Riacho de Querite",
+          "lat": 32.39472,
+          "lon": 35.59139,
+          "note": "Fed by ravens",
+          "notePt": "Alimentado por corvos",
+          "ref": "1Kgs.17.3"
+        },
+        {
+          "placeId": "a6fa2d3",
+          "name": "Zarephath",
+          "namePt": "Sarepta",
+          "lat": 33.46423,
+          "lon": 35.29514,
+          "note": "Widow of Zarephath",
+          "notePt": "Viúva de Sarepta",
+          "ref": "1Kgs.17.9"
+        },
+        {
+          "placeId": "a3e21c6",
+          "name": "Mount Carmel",
+          "namePt": "Monte Carmelo",
+          "lat": 32.6725,
+          "lon": 35.02333,
+          "note": "Contest with prophets of Baal",
+          "notePt": "Desafio aos profetas de Baal",
+          "ref": "1Kgs.18.19"
+        },
+        {
+          "placeId": "jezreel",
+          "name": "Jezreel",
+          "namePt": "Jezreel",
+          "lat": 32.5578,
+          "lon": 35.3278,
+          "note": "Flees Jezebel's threat",
+          "notePt": "Foge da ameaça de Jezabel",
+          "ref": "1Kgs.19.1"
+        },
+        {
+          "placeId": "beersheba",
+          "name": "Beersheba",
+          "namePt": "Berseba",
+          "lat": 31.245,
+          "lon": 34.8408,
+          "note": "Leaves his servant",
+          "notePt": "Deixa seu servo",
+          "ref": "1Kgs.19.3"
+        },
+        {
+          "placeId": "abfba2a",
+          "name": "Mount Sinai",
+          "namePt": "Horebe (Sinai)",
+          "lat": 28.53972,
+          "lon": 33.97333,
+          "note": "Still small voice",
+          "notePt": "Voz mansa e delicada",
+          "ref": "1Kgs.19.8"
+        }
+      ]
+    },
+    {
+      "id": "exile_to_babylon",
+      "name": "Exile to Babylon",
+      "namePt": "Exílio para a Babilônia",
+      "eraId": "babylonian_empire",
+      "color": "#8E3B46",
+      "description": "Deportation of Judah along the Fertile Crescent to Babylon.",
+      "descriptionPt": "Deportação de Judá pelo Crescente Fértil até a Babilônia.",
+      "stops": [
+        {
+          "placeId": "a15257a",
+          "name": "Jerusalem",
+          "namePt": "Jerusalém",
+          "lat": 31.77667,
+          "lon": 35.23417,
+          "note": "Fall of Jerusalem (586 BC)",
+          "notePt": "Queda de Jerusalém (586 a.C.)",
+          "ref": "2Kgs.25.8"
+        },
+        {
+          "placeId": "riblah",
+          "name": "Riblah",
+          "namePt": "Ribla",
+          "lat": 34.45,
+          "lon": 36.55,
+          "note": "Nebuchadnezzar's headquarters",
+          "notePt": "Quartel de Nabucodonosor",
+          "ref": "2Kgs.25.6"
+        },
+        {
+          "placeId": "af6c730",
+          "name": "Carchemish",
+          "namePt": "Carquemis",
+          "lat": 36.82972,
+          "lon": 38.015,
+          "note": "Crossing the Euphrates",
+          "notePt": "Travessia do Eufrates",
+          "ref": "Jer.46.2"
+        },
+        {
+          "placeId": "babylon",
+          "name": "Babylon",
+          "namePt": "Babilônia",
+          "lat": 32.5422,
+          "lon": 44.4211,
+          "note": "By the rivers of Babylon",
+          "notePt": "Junto aos rios da Babilônia",
+          "ref": "Ps.137.1"
+        }
+      ]
+    },
+    {
+      "id": "return_from_exile",
+      "name": "Return from Exile",
+      "namePt": "Retorno do Exílio",
+      "eraId": "persian_empire",
+      "color": "#4F7D63",
+      "description": "Return of Zerubbabel, Ezra, and Nehemiah from Persia and Babylon to Jerusalem.",
+      "descriptionPt": "Retorno de Zorobabel, Esdras e Neemias da Pérsia e Babilônia a Jerusalém.",
+      "stops": [
+        {
+          "placeId": "a033b84",
+          "name": "Susa",
+          "namePt": "Susã",
+          "lat": 32.18922,
+          "lon": 48.25778,
+          "note": "Nehemiah sent by Artaxerxes",
+          "notePt": "Neemias enviado por Artaxerxes",
+          "ref": "Neh.2.1"
+        },
+        {
+          "placeId": "babylon",
+          "name": "Babylon",
+          "namePt": "Babilônia",
+          "lat": 32.5422,
+          "lon": 44.4211,
+          "note": "Gathering of exiles",
+          "notePt": "Reunião dos exilados",
+          "ref": "Ezra.2.1"
+        },
+        {
+          "placeId": "af6c730",
+          "name": "Carchemish",
+          "namePt": "Carquemis",
+          "lat": 36.82972,
+          "lon": 38.015,
+          "note": "Northern river route",
+          "notePt": "Rota norte do Eufrates",
+          "ref": "Ezra.8.31"
+        },
+        {
+          "placeId": "a69c1d4",
+          "name": "Damascus",
+          "namePt": "Damasco",
+          "lat": 33.51111,
+          "lon": 36.30639,
+          "note": "Southward through Syria",
+          "notePt": "Rumo ao sul pela Síria",
+          "ref": "Neh.2.9"
+        },
+        {
+          "placeId": "a15257a",
+          "name": "Jerusalem",
+          "namePt": "Jerusalém",
+          "lat": 31.77667,
+          "lon": 35.23417,
+          "note": "Rebuilding Temple and walls",
+          "notePt": "Reconstrução do Templo e muros",
+          "ref": "Ezra.3.8"
+        }
+      ]
+    },
+    {
+      "id": "flight_to_egypt",
+      "name": "Flight to Egypt & Return",
+      "namePt": "Fuga para o Egito e Retorno",
+      "eraId": "rome_and_herod",
+      "color": "#B57F35",
+      "description": "Joseph and Mary flee Herod's decree from Bethlehem to Egypt and settle in Nazareth.",
+      "descriptionPt": "José e Maria fogem do decreto de Herodes de Belém ao Egito e se estabelecem em Nazaré.",
+      "stops": [
+        {
+          "placeId": "bethlehem",
+          "name": "Bethlehem",
+          "namePt": "Belém",
+          "lat": 31.7044,
+          "lon": 35.2075,
+          "note": "Birth of Jesus; warning in a dream",
+          "notePt": "Nascimento de Jesus; aviso em sonho",
+          "ref": "Matt.2.13"
+        },
+        {
+          "placeId": "aa8edd2",
+          "name": "Gaza",
+          "namePt": "Gaza",
+          "lat": 31.504,
+          "lon": 34.4644,
+          "note": "Coastal road to Egypt",
+          "notePt": "Estrada costeira ao Egito",
+          "ref": "Matt.2.14"
+        },
+        {
+          "placeId": "a8ec269",
+          "name": "Memphis",
+          "namePt": "Egito",
+          "lat": 29.8488,
+          "lon": 31.253,
+          "note": "Refuge until Herod's death",
+          "notePt": "Refúgio até a morte de Herodes",
+          "ref": "Matt.2.15"
+        },
+        {
+          "placeId": "af5884f",
+          "name": "Nazareth",
+          "namePt": "Nazaré",
+          "lat": 32.70214,
+          "lon": 35.29769,
+          "note": "Settled in Galilee",
+          "notePt": "Estabelecidos na Galileia",
+          "ref": "Matt.2.23"
+        }
+      ]
+    },
+    {
+      "id": "jesus_ministry",
+      "name": "Ministry of Jesus",
+      "namePt": "Ministério de Jesus",
+      "eraId": "time_of_jesus",
+      "color": "#2C6B7C",
+      "description": "Key locations in the Galilean, Samaritan, and Judean ministry of Jesus.",
+      "descriptionPt": "Locais centrais do ministério de Jesus na Galileia, Samaria e Judeia.",
+      "stops": [
+        {
+          "placeId": "af5884f",
+          "name": "Nazareth",
+          "namePt": "Nazaré",
+          "lat": 32.70214,
+          "lon": 35.29769,
+          "note": "Early years and synagogue reading",
+          "notePt": "Infância e leitura na sinagoga",
+          "ref": "Luke.4.16"
+        },
+        {
+          "placeId": "a031bda",
+          "name": "Cana",
+          "namePt": "Caná",
+          "lat": 32.8222,
+          "lon": 35.30269,
+          "note": "First sign at the wedding",
+          "notePt": "Primeiro sinal nas bodas",
+          "ref": "John.2.1"
+        },
+        {
+          "placeId": "af2161c",
+          "name": "Capernaum",
+          "namePt": "Cafarnaum",
+          "lat": 32.88111,
+          "lon": 35.575,
+          "note": "Center of Galilean ministry",
+          "notePt": "Centro do ministério na Galileia",
+          "ref": "Matt.4.13"
+        },
+        {
+          "placeId": "ab7bf48",
+          "name": "Caesarea Philippi",
+          "namePt": "Cesareia de Filipe",
+          "lat": 33.24611,
+          "lon": 35.69333,
+          "note": "Peter's confession",
+          "notePt": "Confissão de Pedro",
+          "ref": "Matt.16.13"
+        },
+        {
+          "placeId": "a27b472",
+          "name": "Sychar",
+          "namePt": "Sicar",
+          "lat": 32.21776,
+          "lon": 35.28897,
+          "note": "Woman at Jacob's well",
+          "notePt": "Mulher junto ao poço de Jacó",
+          "ref": "John.4.5"
+        },
+        {
+          "placeId": "jericho",
+          "name": "Jericho",
+          "namePt": "Jericó",
+          "lat": 31.8711,
+          "lon": 35.4444,
+          "note": "Zacchaeus and Bartimaeus",
+          "notePt": "Zaqueu e Bartimeu",
+          "ref": "Luke.19.1"
+        },
+        {
+          "placeId": "a15257a",
+          "name": "Jerusalem",
+          "namePt": "Jerusalém",
+          "lat": 31.77667,
+          "lon": 35.23417,
+          "note": "Triumphal entry",
+          "notePt": "Entrada triunfal",
+          "ref": "Luke.19.28"
+        }
+      ]
+    },
+    {
+      "id": "passion_week",
+      "name": "Passion Week",
+      "namePt": "Semana da Paixão",
+      "eraId": "time_of_jesus",
+      "color": "#9B2938",
+      "description": "Jesus' final week from Bethany across the Mount of Olives to Jerusalem and Emmaus.",
+      "descriptionPt": "Última semana de Jesus, de Betânia pelo Monte das Oliveiras a Jerusalém e Emaús.",
+      "stops": [
+        {
+          "placeId": "bethany",
+          "name": "Bethany",
+          "namePt": "Betânia",
+          "lat": 31.7717,
+          "lon": 35.2614,
+          "note": "Anointing at Bethany",
+          "notePt": "Unção em Betânia",
+          "ref": "John.12.1"
+        },
+        {
+          "placeId": "abff59d",
+          "name": "Bethphage",
+          "namePt": "Betfagé",
+          "lat": 31.77762,
+          "lon": 35.25084,
+          "note": "Colt brought for Triumphal Entry",
+          "notePt": "Jumentinho para a entrada triunfal",
+          "ref": "Matt.21.1"
+        },
+        {
+          "placeId": "ac2c4c5",
+          "name": "Mount of Olives",
+          "namePt": "Monte das Oliveiras",
+          "lat": 31.77795,
+          "lon": 35.24569,
+          "note": "Olivet Discourse & Gethsemane",
+          "notePt": "Sermão profético e Getsêmani",
+          "ref": "Luke.22.39"
+        },
+        {
+          "placeId": "a15257a",
+          "name": "Jerusalem",
+          "namePt": "Jerusalém",
+          "lat": 31.77667,
+          "lon": 35.23417,
+          "note": "Crucifixion and Resurrection",
+          "notePt": "Crucificação e Ressurreição",
+          "ref": "Luke.23.33"
+        },
+        {
+          "placeId": "ae7274b",
+          "name": "Emmaus",
+          "namePt": "Emaús",
+          "lat": 31.79289,
+          "lon": 35.16419,
+          "note": "Risen Lord revealed on the road",
+          "notePt": "Cristo ressurreto no caminho",
+          "ref": "Luke.24.13"
+        }
+      ]
+    },
+    {
+      "id": "paul_first_journey",
+      "name": "Paul's First Journey",
+      "namePt": "1ª Viagem de Paulo",
+      "eraId": "apostles_world",
+      "color": "#6E3F7E",
+      "description": "Paul and Barnabas sent from Antioch to Cyprus and Galatia (Acts 13–14).",
+      "descriptionPt": "Paulo e Barnabé enviados de Antioquia a Chipre e Galácia (Atos 13–14).",
+      "stops": [
+        {
+          "placeId": "antioch",
+          "name": "Antioch",
+          "namePt": "Antioquia",
+          "lat": 36.2025,
+          "lon": 36.1606,
+          "note": "Commissioned by the church",
+          "notePt": "Enviados pela igreja",
+          "ref": "Acts.13.1"
+        },
+        {
+          "placeId": "afa863b",
+          "name": "Salamis",
+          "namePt": "Salamina",
+          "lat": 35.18494,
+          "lon": 33.90194,
+          "note": "Preaching in Cyprus",
+          "notePt": "Pregação em Chipre",
+          "ref": "Acts.13.5"
+        },
+        {
+          "placeId": "a314765",
+          "name": "Paphos",
+          "namePt": "Pafos",
+          "lat": 34.75567,
+          "lon": 32.40417,
+          "note": "Sergius Paulus believes",
+          "notePt": "Sérgio Paulo crê",
+          "ref": "Acts.13.6"
+        },
+        {
+          "placeId": "aff04b8",
+          "name": "Perga",
+          "namePt": "Perge",
+          "lat": 36.96035,
+          "lon": 30.85369,
+          "note": "Arrival in Pamphylia",
+          "notePt": "Chegada à Panfília",
+          "ref": "Acts.13.13"
+        },
+        {
+          "placeId": "pisidian-antioch",
+          "name": "Pisidian Antioch",
+          "namePt": "Antioquia da Pisídia",
+          "lat": 38.3056,
+          "lon": 31.1897,
+          "note": "Synagogue sermon",
+          "notePt": "Sermão na sinagoga",
+          "ref": "Acts.13.14"
+        },
+        {
+          "placeId": "ae425aa",
+          "name": "Iconium",
+          "namePt": "Icônio",
+          "lat": 37.8722,
+          "lon": 32.49233,
+          "note": "Ministry in Iconium",
+          "notePt": "Ministério em Icônio",
+          "ref": "Acts.14.1"
+        },
+        {
+          "placeId": "af0719d",
+          "name": "Lystra",
+          "namePt": "Listra",
+          "lat": 37.6017,
+          "lon": 32.3384,
+          "note": "Healing of the lame man",
+          "notePt": "Cura do paralítico",
+          "ref": "Acts.14.8"
+        },
+        {
+          "placeId": "aa401a9",
+          "name": "Derbe",
+          "namePt": "Derbe",
+          "lat": 37.34857,
+          "lon": 33.36145,
+          "note": "Turning point of journey",
+          "notePt": "Ponto mais distante",
+          "ref": "Acts.14.20"
+        }
+      ]
+    },
+    {
+      "id": "paul_second_journey",
+      "name": "Paul's Second Journey",
+      "namePt": "2ª Viagem de Paulo",
+      "eraId": "apostles_world",
+      "color": "#2E7D6F",
+      "description": "Gospel enters Europe: Philippi, Thessalonica, Athens, and Corinth (Acts 15–18).",
+      "descriptionPt": "O Evangelho chega à Europa: Filipos, Tessalônica, Atenas e Corinto (Atos 15–18).",
+      "stops": [
+        {
+          "placeId": "antioch",
+          "name": "Antioch",
+          "namePt": "Antioquia",
+          "lat": 36.2025,
+          "lon": 36.1606,
+          "note": "Departure with Silas",
+          "notePt": "Partida com Silas",
+          "ref": "Acts.15.40"
+        },
+        {
+          "placeId": "af0719d",
+          "name": "Lystra",
+          "namePt": "Listra",
+          "lat": 37.6017,
+          "lon": 32.3384,
+          "note": "Timothy joins the mission",
+          "notePt": "Timóteo une-se à missão",
+          "ref": "Acts.16.1"
+        },
+        {
+          "placeId": "a91c509",
+          "name": "Troas",
+          "namePt": "Trôade",
+          "lat": 39.75194,
+          "lon": 26.15861,
+          "note": "Macedonian call vision",
+          "notePt": "Visão do varão macedônio",
+          "ref": "Acts.16.9"
+        },
+        {
+          "placeId": "a49e1d0",
+          "name": "Philippi",
+          "namePt": "Filipos",
+          "lat": 41.01207,
+          "lon": 24.28458,
+          "note": "Lydia and the jailer",
+          "notePt": "Lídia e o carcereiro",
+          "ref": "Acts.16.12"
+        },
+        {
+          "placeId": "afa9d8e",
+          "name": "Thessalonica",
+          "namePt": "Tessalônica",
+          "lat": 40.63777,
+          "lon": 22.94577,
+          "note": "Three Sabbaths in synagogue",
+          "notePt": "Três sábados na sinagoga",
+          "ref": "Acts.17.1"
+        },
+        {
+          "placeId": "a62fe31",
+          "name": "Berea",
+          "namePt": "Bereia",
+          "lat": 40.51833,
+          "lon": 22.2,
+          "note": "Noble Bereans examine Scripture",
+          "notePt": "Bereianos examinam as Escrituras",
+          "ref": "Acts.17.10"
+        },
+        {
+          "placeId": "a1fe6e7",
+          "name": "Athens",
+          "namePt": "Atenas",
+          "lat": 37.97185,
+          "lon": 23.72674,
+          "note": "Areopagus address",
+          "notePt": "Discurso no Areópago",
+          "ref": "Acts.17.22"
+        },
+        {
+          "placeId": "a6f437a",
+          "name": "Corinth",
+          "namePt": "Corinto",
+          "lat": 37.90579,
+          "lon": 22.87874,
+          "note": "18 months with Aquila & Priscilla",
+          "notePt": "18 meses com Áquila e Priscila",
+          "ref": "Acts.18.1"
+        },
+        {
+          "placeId": "a5feb15",
+          "name": "Ephesus",
+          "namePt": "Éfeso",
+          "lat": 37.93912,
+          "lon": 27.3407,
+          "note": "Brief stop on return",
+          "notePt": "Breve parada no retorno",
+          "ref": "Acts.18.19"
+        }
+      ]
+    },
+    {
+      "id": "paul_third_journey",
+      "name": "Paul's Third Journey",
+      "namePt": "3ª Viagem de Paulo",
+      "eraId": "apostles_world",
+      "color": "#A35A2A",
+      "description": "Three years in Ephesus, revisiting Macedonia and Greece before Jerusalem (Acts 18–21).",
+      "descriptionPt": "Três anos em Éfeso, revisita à Macedônia e Grécia antes de Jerusalém (Atos 18–21).",
+      "stops": [
+        {
+          "placeId": "antioch",
+          "name": "Antioch",
+          "namePt": "Antioquia",
+          "lat": 36.2025,
+          "lon": 36.1606,
+          "note": "Strengthening disciples",
+          "notePt": "Fortalecendo discípulos",
+          "ref": "Acts.18.23"
+        },
+        {
+          "placeId": "a5feb15",
+          "name": "Ephesus",
+          "namePt": "Éfeso",
+          "lat": 37.93912,
+          "lon": 27.3407,
+          "note": "Hall of Tyrannus; 3 years",
+          "notePt": "Escola de Tirano; 3 anos",
+          "ref": "Acts.19.1"
+        },
+        {
+          "placeId": "a49e1d0",
+          "name": "Philippi",
+          "namePt": "Filipos",
+          "lat": 41.01207,
+          "lon": 24.28458,
+          "note": "Encouraging Macedonia",
+          "notePt": "Encorajando a Macedônia",
+          "ref": "Acts.20.1"
+        },
+        {
+          "placeId": "a6f437a",
+          "name": "Corinth",
+          "namePt": "Corinto",
+          "lat": 37.90579,
+          "lon": 22.87874,
+          "note": "Writes letter to the Romans",
+          "notePt": "Escreve a carta aos Romanos",
+          "ref": "Acts.20.2"
+        },
+        {
+          "placeId": "a91c509",
+          "name": "Troas",
+          "namePt": "Trôade",
+          "lat": 39.75194,
+          "lon": 26.15861,
+          "note": "Eutychus raised",
+          "notePt": "Êutico restaurado",
+          "ref": "Acts.20.6"
+        },
+        {
+          "placeId": "a55027d",
+          "name": "Miletus",
+          "namePt": "Mileto",
+          "lat": 37.53111,
+          "lon": 27.27556,
+          "note": "Farewell to Ephesian elders",
+          "notePt": "Despedida aos presbíteros de Éfeso",
+          "ref": "Acts.20.17"
+        },
+        {
+          "placeId": "a160272",
+          "name": "Tyre",
+          "namePt": "Tiro",
+          "lat": 33.27083,
+          "lon": 35.19611,
+          "note": "Seven days with believers",
+          "notePt": "Sete dias com os irmãos",
+          "ref": "Acts.21.3"
+        },
+        {
+          "placeId": "a58735e",
+          "name": "Caesarea",
+          "namePt": "Cesareia",
+          "lat": 32.5,
+          "lon": 34.89167,
+          "note": "Prophecy of Agabus",
+          "notePt": "Profecia de Ágabo",
+          "ref": "Acts.21.8"
+        },
+        {
+          "placeId": "a15257a",
+          "name": "Jerusalem",
+          "namePt": "Jerusalém",
+          "lat": 31.77667,
+          "lon": 35.23417,
+          "note": "Arrest at the Temple",
+          "notePt": "Prisão no Templo",
+          "ref": "Acts.21.17"
+        }
+      ]
+    },
+    {
+      "id": "paul_voyage_rome",
+      "name": "Journey to Rome",
+      "namePt": "Viagem a Roma",
+      "eraId": "apostles_world",
+      "color": "#395D8F",
+      "description": "Sea voyage from Caesarea via Crete and Malta to Rome (Acts 27–28).",
+      "descriptionPt": "Viagem marítima de Cesareia via Creta e Malta até Roma (Atos 27–28).",
+      "stops": [
+        {
+          "placeId": "a58735e",
+          "name": "Caesarea",
+          "namePt": "Cesareia",
+          "lat": 32.5,
+          "lon": 34.89167,
+          "note": "Sets sail as prisoner",
+          "notePt": "Parte como prisioneiro",
+          "ref": "Acts.27.1"
+        },
+        {
+          "placeId": "a98e4d7",
+          "name": "Sidon",
+          "namePt": "Sidom",
+          "lat": 33.56099,
+          "lon": 35.37194,
+          "note": "Allowed to visit friends",
+          "notePt": "Permissão para visitar amigos",
+          "ref": "Acts.27.3"
+        },
+        {
+          "placeId": "aa4b3e2",
+          "name": "Myra",
+          "namePt": "Mirra",
+          "lat": 36.25917,
+          "lon": 29.98528,
+          "note": "Boarded Alexandrian ship",
+          "notePt": "Embarca em navio alexandrino",
+          "ref": "Acts.27.5"
+        },
+        {
+          "placeId": "aae626a",
+          "name": "Fair Havens",
+          "namePt": "Bons Portos",
+          "lat": 34.92969,
+          "lon": 24.80031,
+          "note": "Warning of winter storm",
+          "notePt": "Aviso sobre a tempestade",
+          "ref": "Acts.27.8"
+        },
+        {
+          "placeId": "a57835d",
+          "name": "Malta",
+          "namePt": "Malta",
+          "lat": 35.93346,
+          "lon": 14.41173,
+          "note": "Shipwrecked and wintered",
+          "notePt": "Naufrágio e inverno",
+          "ref": "Acts.28.1"
+        },
+        {
+          "placeId": "a1e3697",
+          "name": "Syracuse",
+          "namePt": "Siracusa",
+          "lat": 37.06389,
+          "lon": 15.29306,
+          "note": "Three days in Sicily",
+          "notePt": "Três dias na Sicília",
+          "ref": "Acts.28.12"
+        },
+        {
+          "placeId": "a4488e9",
+          "name": "Puteoli",
+          "namePt": "Putéoli",
+          "lat": 40.82611,
+          "lon": 14.12056,
+          "note": "Met by believers in Italy",
+          "notePt": "Recebido por irmãos na Itália",
+          "ref": "Acts.28.13"
+        },
+        {
+          "placeId": "afc8e7a",
+          "name": "Rome",
+          "namePt": "Roma",
+          "lat": 41.8922,
+          "lon": 12.4852,
+          "note": "Proclaiming the kingdom",
+          "notePt": "Pregando o Reino de Deus",
+          "ref": "Acts.28.16"
+        }
+      ]
+    }
+  ]
+}
