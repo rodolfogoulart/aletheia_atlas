@@ -10,29 +10,29 @@ void main() {
   group('AtlasProjection', () {
     final projection = AtlasProjection(
       bounds: const GeoBounds(
-        minLat: 22.0,
-        maxLat: 46.0,
-        minLon: 5.0,
-        maxLon: 56.0,
+        minLat: 10.0,
+        maxLat: 54.0,
+        minLon: -11.0,
+        maxLon: 74.0,
       ),
-      mapSize: const Size(10240, 5952),
+      mapSize: const Size(15360, 9728),
     );
 
-    test('project and unproject round-trip accurately on 10240x5952 map', () {
+    test('project and unproject round-trip accurately on 15360x9728 map', () {
       const jerusalem = GeoPoint(31.7767, 35.2345);
       final px = projection.project(jerusalem);
-      expect(px.dx, inInclusiveRange(0, 10240));
-      expect(px.dy, inInclusiveRange(0, 5952));
+      expect(px.dx, inInclusiveRange(0, 15360));
+      expect(px.dy, inInclusiveRange(0, 9728));
 
       final back = projection.unproject(px);
       expect(back.lat, closeTo(jerusalem.lat, 1e-5));
       expect(back.lon, closeTo(jerusalem.lon, 1e-5));
     });
 
-    test('metersPerMapPixel returns realistic scale for 10240px Biblical World', () {
+    test('metersPerMapPixel returns realistic scale for 15360px Biblical World', () {
       final mPerPx = projection.metersPerMapPixel(34.0);
-      // 51 deg lon at 34N ≈ 4700 km across 10240 px ≈ 459 m/px
-      expect(mPerPx, inInclusiveRange(420, 500));
+      // 85 deg lon at 34N ≈ 7840 km across 15360 px ≈ 510 m/px
+      expect(mPerPx, inInclusiveRange(470, 550));
     });
   });
 
@@ -77,17 +77,23 @@ void main() {
       final journeys = await dataSource.loadJourneys();
 
       expect(basemaps.length, 1);
-      expect(basemaps.first.width, 10240);
-      expect(basemaps.first.height, 5952);
+      expect(basemaps.first.width, 15360);
+      expect(basemaps.first.height, 9728);
       expect(basemaps.first.hasTiles, isTrue);
-      expect(basemaps.first.tileCols, 4);
-      expect(basemaps.first.tileRows, 2);
+      expect(basemaps.first.tileCols, 6);
+      expect(basemaps.first.tileRows, 4);
       expect(basemaps.first.detailLayer, isNotNull);
       expect(basemaps.first.detailLayer!.tileCols, 3);
       expect(basemaps.first.detailLayer!.tileRows, 3);
       expect(basemaps.first.landMaskAssetPath, isNotNull);
 
-      expect(places.length, greaterThan(1000));
+      // 100% of all 1,309 OpenBible places with coordinates are now included!
+      expect(places.length, greaterThanOrEqualTo(1300));
+      expect(places.any((p) => p.slug.startsWith('tarshish')), isTrue);
+      expect(places.any((p) => p.slug == 'ophir'), isTrue);
+      expect(places.any((p) => p.slug.startsWith('sheba')), isTrue);
+      expect(places.any((p) => p.slug == 'india'), isTrue);
+      expect(places.any((p) => p.slug == 'spain'), isTrue);
       expect(ptLabels.length, greaterThan(200));
       expect(rivers.length, greaterThan(50));
       expect(roads.length, greaterThan(5000));

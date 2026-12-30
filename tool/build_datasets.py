@@ -18,7 +18,7 @@ RAW = ROOT / "tool" / "raw_data"
 OUT = ROOT / "assets" / "data"
 OUT.mkdir(parents=True, exist_ok=True)
 
-WORLD_BOUNDS = {"minLon": 5.0, "maxLon": 56.0, "minLat": 22.0, "maxLat": 46.0}
+WORLD_BOUNDS = {"minLon": -11.0, "maxLon": 74.0, "minLat": 10.0, "maxLat": 54.0}
 HOLY_BOUNDS = {"minLon": 31.0, "maxLon": 38.0, "minLat": 28.0, "maxLat": 34.5}
 
 WGS84_A = 6378137.0
@@ -490,21 +490,21 @@ def build_curated_metadata(places_by_slug: dict[str, dict]):
                 "assetPath": "packages/aletheia_atlas/assets/basemaps/world_overview.webp",
                 "landMaskAssetPath": "packages/aletheia_atlas/assets/basemaps/world_land_mask.png",
                 "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles/tile_{col}_{row}.webp",
-                "tileCols": 4,
-                "tileRows": 2,
+                "tileCols": 6,
+                "tileRows": 4,
                 "detailLayer": {
                     "id": "holy_land_detail",
                     "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles_detail/tile_{col}_{row}.webp",
                     "tileCols": 3,
                     "tileRows": 3,
-                    "minZoomScale": 1.15,
+                    "minZoomScale": 1.0,
                     "bounds": {"minLon": 30.5, "maxLon": 37.5, "minLat": 28.0, "maxLat": 34.5},
                 },
-                "width": 10240,
-                "height": 5952,
+                "width": 15360,
+                "height": 9728,
                 "bounds": WORLD_BOUNDS,
                 "defaultCenter": {"lat": 31.8, "lon": 35.2},
-                "defaultZoom": 2.4,
+                "defaultZoom": 3.4,
             }
         ]
     }
@@ -542,33 +542,40 @@ def build_curated_metadata(places_by_slug: dict[str, dict]):
     ]
     media_poly = [[40.0, 44.5], [39.5, 55.5], [32.5, 55.5], [33.5, 46.0]]
     persian_empire = [
-        [43.0, 22.0], [43.0, 56.0], [22.0, 56.0], [22.0, 47.0],
-        [29.0, 42.0], [22.0, 35.0], [22.0, 24.0], [34.0, 23.0], [40.0, 21.0],
+        [43.0, 21.0], [43.5, 68.0], [36.0, 73.0], [23.0, 70.0],
+        [25.0, 56.0], [29.0, 48.0], [28.0, 35.0], [16.0, 36.0],
+        [16.0, 24.0], [34.0, 22.0], [40.0, 20.0],
     ]
     seleucid_empire = [
-        [41.5, 26.5], [40.5, 56.0], [26.0, 56.0], [29.5, 46.0],
-        [33.0, 36.2], [36.0, 35.5], [36.2, 26.5],
+        [41.5, 26.5], [40.5, 69.0], [25.0, 70.0], [25.0, 56.0],
+        [29.5, 46.0], [33.0, 36.2], [36.0, 35.5], [36.2, 26.5],
     ]
     ptolemaic_empire = [
-        [33.2, 20.0], [33.5, 36.2], [29.5, 35.8], [22.0, 36.8], [22.0, 20.0],
+        [33.2, 20.0], [33.5, 36.2], [29.5, 35.8], [16.0, 38.0], [16.0, 20.0],
     ]
     macedon_greece = [
-        [42.5, 19.0], [42.0, 26.5], [36.0, 26.0], [36.0, 19.5],
+        [43.0, 19.0], [42.0, 26.5], [36.0, 26.0], [36.0, 19.5],
     ]
     parthia_empire = [
-        [41.0, 45.0], [41.0, 56.0], [25.0, 56.0], [29.0, 47.0], [35.0, 43.0],
+        [41.0, 45.0], [41.0, 68.0], [25.0, 66.0], [25.0, 56.0], [29.0, 47.0], [35.0, 43.0],
     ]
     nabataea_poly = [
         [32.2, 35.7], [31.5, 38.2], [27.5, 38.2], [28.0, 34.4], [30.8, 34.5],
     ]
+    cush_poly = [
+        [22.5, 28.0], [22.5, 39.0], [11.0, 40.0], [11.0, 28.0],
+    ]
+    sheba_poly = [
+        [20.5, 40.5], [20.5, 49.0], [12.0, 48.0], [12.5, 41.0],
+    ]
     roman_west = [
-        [46.0, 5.0], [46.0, 28.0], [34.0, 28.0], [34.0, 5.0],
+        [53.5, -10.0], [51.0, 8.0], [47.5, 28.0], [31.0, 28.0], [31.0, -10.0],
     ]
     roman_asia_syria = [
         [42.5, 26.0], [42.0, 40.5], [33.2, 38.5], [33.0, 35.0], [36.0, 26.0],
     ]
     roman_egypt = [
-        [32.0, 20.0], [31.8, 34.4], [22.0, 36.8], [22.0, 20.0],
+        [32.0, 20.0], [31.8, 34.4], [21.5, 36.8], [21.5, 20.0],
     ]
     herod_kingdom = [
         [33.4, 34.9], [33.2, 36.3], [31.0, 35.8], [30.8, 34.2], [32.2, 34.5],
@@ -666,6 +673,7 @@ def build_curated_metadata(places_by_slug: dict[str, dict]):
                     poly("Tyre & Sidon", "Tiro e Sidom", "#886D96", phoenicia_poly),
                     poly("Aram", "Arã", "#7B8C68", aram_poly),
                     poly("Egypt", "Egito", "#C49A52", egypt_poly),
+                    poly("Sheba & Ophir", "Sabá e Ofir", "#C98D4F", sheba_poly),
                 ],
             },
             {
@@ -686,6 +694,7 @@ def build_curated_metadata(places_by_slug: dict[str, dict]):
                     poly("Moab", "Moabe", "#9B7B56", moab_poly),
                     poly("Edom", "Edom", "#B06D52", edom_poly),
                     poly("Egypt", "Egito", "#C49A52", egypt_poly),
+                    poly("Sheba & Ophir", "Sabá e Ofir", "#C98D4F", sheba_poly),
                 ],
             },
             {
@@ -734,6 +743,7 @@ def build_curated_metadata(places_by_slug: dict[str, dict]):
                     poly("Persian Empire", "Império Persa", "#5A858C", persian_empire),
                     poly("Judah (Yehud)", "Judá (Yehud)", "#B56A48", [[32.0, 34.8], [32.0, 35.5], [31.2, 35.4], [31.2, 34.8]]),
                     poly("Greece & Macedon", "Grécia e Macedônia", "#96765C", macedon_greece),
+                    poly("Cush (Ethiopia)", "Cuxe (Etiópia)", "#B88450", cush_poly),
                 ],
             },
             {

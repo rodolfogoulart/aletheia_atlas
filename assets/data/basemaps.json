@@ -7,14 +7,14 @@
       "assetPath": "packages/aletheia_atlas/assets/basemaps/world_overview.webp",
       "landMaskAssetPath": "packages/aletheia_atlas/assets/basemaps/world_land_mask.png",
       "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles/tile_{col}_{row}.webp",
-      "tileCols": 4,
-      "tileRows": 2,
+      "tileCols": 6,
+      "tileRows": 4,
       "detailLayer": {
         "id": "holy_land_detail",
         "tileAssetTemplate": "packages/aletheia_atlas/assets/basemaps/tiles_detail/tile_{col}_{row}.webp",
         "tileCols": 3,
         "tileRows": 3,
-        "minZoomScale": 1.15,
+        "minZoomScale": 1.0,
         "bounds": {
           "minLon": 30.5,
           "maxLon": 37.5,
@@ -22,19 +22,19 @@
           "maxLat": 34.5
         }
       },
-      "width": 10240,
-      "height": 5952,
+      "width": 15360,
+      "height": 9728,
       "bounds": {
-        "minLon": 5.0,
-        "maxLon": 56.0,
-        "minLat": 22.0,
-        "maxLat": 46.0
+        "minLon": -11.0,
+        "maxLon": 74.0,
+        "minLat": 10.0,
+        "maxLat": 54.0
       },
       "defaultCenter": {
         "lat": 31.8,
         "lon": 35.2
       },
-      "defaultZoom": 2.4
+      "defaultZoom": 3.4
     }
   ]
 }

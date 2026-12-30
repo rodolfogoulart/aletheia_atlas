@@ -391,8 +391,8 @@ class AtlasController extends ChangeNotifier {
   void _requestVisibleTiles() {
     final bm = _activeBasemap;
     if (bm == null || !bm.hasTiles || _viewportSize.isEmpty) return;
-    // Overview is 2048px wide vs 10240px full width (ratio 0.20).
-    if (_camera.scale < 0.20) return;
+    // Overview is 2048px wide vs 15360px full width (ratio ~0.133).
+    if (_camera.scale < 0.13) return;
 
     final corners = [
       screenToMap(Offset.zero),

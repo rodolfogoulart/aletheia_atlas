@@ -1,5 +1,5 @@
 import 'package:aletheia_atlas/aletheia_atlas.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const AtlasExampleApp());

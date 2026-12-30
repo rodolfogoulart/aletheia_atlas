@@ -152,8 +152,8 @@ class AtlasMapPainter extends CustomPainter {
       filterQuality: FilterQuality.medium,
     );
 
-    // Level-1 high-resolution tiles (10240x5952 SRTM z=8)
-    if (basemap.hasTiles && cam.scale >= 0.19 && controller.loadedTiles.isNotEmpty) {
+    // Level-1 high-resolution tiles (15360x9728 SRTM z=8)
+    if (basemap.hasTiles && cam.scale >= 0.13 && controller.loadedTiles.isNotEmpty) {
       final tileW = basemap.width / basemap.tileCols;
       final tileH = basemap.height / basemap.tileRows;
       for (var r = 0; r < basemap.tileRows; r++) {
