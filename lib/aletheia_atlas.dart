@@ -4,6 +4,7 @@ library;
 export 'src/controller/atlas_controller.dart';
 export 'src/data/atlas_data_source.dart';
 export 'src/geo/atlas_projection.dart';
+export 'src/geo/scripture_ref.dart';
 export 'src/l10n/atlas_strings.dart';
 export 'src/models/atlas_models.dart';
 export 'src/models/geo.dart';

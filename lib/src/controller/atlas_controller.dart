@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../data/atlas_data_source.dart';
 import '../geo/atlas_projection.dart';
+import '../geo/scripture_ref.dart';
 import '../l10n/atlas_strings.dart';
 import '../models/atlas_models.dart';
 import '../models/geo.dart';
@@ -71,6 +72,17 @@ class AtlasController extends ChangeNotifier {
   final double minScaleFactor;
   final double maxScale;
   final double maxPitchRadians;
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
+  void _safeNotify() {
+    if (!_disposed) notifyListeners();
+  }
 
   // --- Localization ---
   Locale _locale;
@@ -90,6 +102,8 @@ class AtlasController extends ChangeNotifier {
   AtlasProjection? _projection;
 
   List<AtlasPlace> _places = const [];
+  Map<String, AtlasPlace> _placesById = const {};
+  Map<String, Map<String, Map<String, List<String>>>> _verseIndex = const {};
   List<AtlasRiver> _rivers = const [];
   List<AtlasRoad> _roads = const [];
   bool _isLoadingRoads = false;
@@ -113,6 +127,8 @@ class AtlasController extends ChangeNotifier {
   AtlasEra? _activeEra;
   int? _activeYear;
   AtlasJourney? _activeJourney;
+  AtlasScriptureRef? _activeReference;
+  Set<String> _activeReferencePlaceIds = const {};
   String? _bookFilter;
   String _searchQuery = '';
   AtlasPlace? _selectedPlace;
@@ -167,6 +183,8 @@ class AtlasController extends ChangeNotifier {
   AtlasEra? get activeEra => _activeEra;
   int? get activeYear => _activeYear;
   AtlasJourney? get activeJourney => _activeJourney;
+  AtlasScriptureRef? get activeReference => _activeReference;
+  Set<String> get activeReferencePlaceIds => _activeReferencePlaceIds;
   Set<String> get activeJourneyPlaceIds =>
       _activeJourney?.stops.map((s) => s.placeId).toSet() ?? const {};
   String? get bookFilter => _bookFilter;
@@ -211,28 +229,33 @@ class AtlasController extends ChangeNotifier {
     return math.max(sx, sy) * minScaleFactor;
   }
 
-  /// Places filtered by active basemap bounds, active era chronological range,
-  /// book filter, and accent-insensitive search.
+  /// Places filtered by active basemap bounds, active scripture reference
+  /// (verse/chapter/book), active era chronological range, and search.
   List<AtlasPlace> get visiblePlaces {
     final bm = _activeBasemap;
     if (bm == null) return const [];
     final q = normalizeForSearch(_searchQuery);
     final era = _activeEra;
     final journeyIds = activeJourneyPlaceIds;
+    final refFilter = _activeReference;
 
     return _places.where((p) {
       if (!bm.bounds.contains(p.location)) return false;
 
-      final isJourneyStop = journeyIds.contains(p.id);
-      if (!isJourneyStop) {
-        if (_bookFilter != null && _bookFilter!.isNotEmpty) {
-          if (!p.books.contains(_bookFilter)) return false;
-        } else if (era != null) {
-          if (!p.isActiveInEra(era)) return false;
+      if (refFilter != null) {
+        if (!_activeReferencePlaceIds.contains(p.id)) return false;
+      } else {
+        final isJourneyStop = journeyIds.contains(p.id);
+        if (!isJourneyStop) {
+          if (_bookFilter != null && _bookFilter!.isNotEmpty) {
+            if (!p.books.contains(_bookFilter)) return false;
+          } else if (era != null) {
+            if (!p.isActiveInEra(era)) return false;
+          }
         }
       }
 
-      if (q.isNotEmpty) {
+      if (q.isNotEmpty && AtlasScriptureRef.tryParse(_searchQuery) == null) {
         final localized = normalizeForSearch(placeName(p));
         final orig = normalizeForSearch(p.name);
         final matchAlt =
@@ -273,13 +296,17 @@ class AtlasController extends ChangeNotifier {
         dataSource.loadEras(),
         dataSource.loadJourneys(),
         dataSource.loadPlaceTranslations(_locale),
+        dataSource.loadVerseIndex(),
       ]);
       _basemaps = results[0] as List<AtlasBasemap>;
       _places = results[1] as List<AtlasPlace>;
+      _placesById = {for (final p in _places) p.id: p};
       _rivers = results[2] as List<AtlasRiver>;
       _eras = results[3] as List<AtlasEra>;
       _journeys = results[4] as List<AtlasJourney>;
       _placeTranslations = results[5] as Map<String, String>;
+      _verseIndex =
+          results[6] as Map<String, Map<String, Map<String, List<String>>>>;
 
       final initial = _basemaps.firstWhere(
         (b) => b.id == initialBasemapId,
@@ -398,9 +425,9 @@ class AtlasController extends ChangeNotifier {
         _loadingTiles.add(key);
         dataSource.loadBasemapTile(bm, c, r).then((img) {
           _loadingTiles.remove(key);
-          if (img != null && _activeBasemap?.id == bm.id) {
+          if (!_disposed && img != null && _activeBasemap?.id == bm.id) {
             _loadedTiles[key] = img;
-            notifyListeners();
+            _safeNotify();
           }
         });
       }
@@ -444,9 +471,9 @@ class AtlasController extends ChangeNotifier {
             _loadingDetailTiles.add(key);
             dataSource.loadDetailTile(detail, c, r).then((img) {
               _loadingDetailTiles.remove(key);
-              if (img != null && _activeBasemap?.id == bm.id) {
+              if (!_disposed && img != null && _activeBasemap?.id == bm.id) {
                 _loadedDetailTiles[key] = img;
-                notifyListeners();
+                _safeNotify();
               }
             });
           }
@@ -816,6 +843,120 @@ class AtlasController extends ChangeNotifier {
     if (_bookFilter == osisBook) return;
     _bookFilter = osisBook;
     notifyListeners();
+  }
+
+  // --- Scripture reference (Verse / Chapter / Book) lookup & visualization ---
+
+  /// Returns all places attested in an exact verse (accepts USFM `'GEN'`, OSIS `'Gen'`, etc.).
+  List<AtlasPlace> placesForVerse(String bookCode, int chapter, int verse) {
+    final usfm = AtlasScriptureRef.normalizeBookToUsfm(bookCode);
+    if (usfm == null) return const [];
+    final ids = _verseIndex[usfm]?['$chapter']?['$verse'];
+    if (ids == null || ids.isEmpty) return const [];
+    return _resolvePlaceIds(ids);
+  }
+
+  /// Returns all places attested anywhere in a chapter (accepts USFM `'GEN'`, OSIS `'Gen'`, etc.).
+  List<AtlasPlace> placesForChapter(String bookCode, int chapter) {
+    final usfm = AtlasScriptureRef.normalizeBookToUsfm(bookCode);
+    if (usfm == null) return const [];
+    final chMap = _verseIndex[usfm]?['$chapter'];
+    if (chMap == null || chMap.isEmpty) return const [];
+    final ids = <String>{};
+    for (final list in chMap.values) {
+      ids.addAll(list);
+    }
+    return _resolvePlaceIds(ids);
+  }
+
+  /// Returns all places attested in a parsed [AtlasScriptureRef] (book, chapter, or verse).
+  List<AtlasPlace> placesForRef(AtlasScriptureRef ref) {
+    if (ref.chapter != null && ref.verse != null) {
+      return placesForVerse(ref.bookUsfm, ref.chapter!, ref.verse!);
+    }
+    if (ref.chapter != null) {
+      return placesForChapter(ref.bookUsfm, ref.chapter!);
+    }
+    final bookMap = _verseIndex[ref.bookUsfm];
+    if (bookMap == null) return const [];
+    final ids = <String>{};
+    for (final ch in bookMap.values) {
+      for (final list in ch.values) {
+        ids.addAll(list);
+      }
+    }
+    return _resolvePlaceIds(ids);
+  }
+
+  /// Parses a USFM or OSIS string (e.g. `'GEN 12:10'`, `'Gen.12'`, `'ACT 16'`)
+  /// and returns all matching biblical places.
+  List<AtlasPlace> placesForReference(String reference) {
+    final ref = AtlasScriptureRef.tryParse(reference);
+    if (ref == null) return const [];
+    return placesForRef(ref);
+  }
+
+  /// Filters the map to show only places attested in [reference] (USFM or OSIS),
+  /// selects the matching era if applicable, and frames all matching places.
+  Future<List<AtlasPlace>> focusOnReference(
+    String reference, {
+    bool syncEra = true,
+    bool animate = true,
+  }) async {
+    final ref = AtlasScriptureRef.tryParse(reference);
+    if (ref == null) return const [];
+    return focusOnRef(ref, syncEra: syncEra, animate: animate);
+  }
+
+  /// Filters the map to [ref] and frames all matching places on screen.
+  Future<List<AtlasPlace>> focusOnRef(
+    AtlasScriptureRef ref, {
+    bool syncEra = true,
+    bool animate = true,
+  }) async {
+    final matches = placesForRef(ref);
+    _activeReference = ref;
+    _activeReferencePlaceIds = matches.map((p) => p.id).toSet();
+
+    if (syncEra) {
+      final osisBook = ref.bookOsis;
+      final era = _eras.where((e) => e.books.contains(osisBook)).firstOrNull;
+      if (era != null) {
+        _activeEra = era;
+        _activeYear = (era.yearStart + era.yearEnd) ~/ 2;
+      }
+    }
+
+    if (matches.length == 1) {
+      await selectPlace(matches.first, fly: true);
+    } else if (matches.length > 1) {
+      _selectedPlace = null;
+      _selectedPlaceDetail = null;
+      fitPoints(
+        matches.map((p) => p.location).toList(growable: false),
+        animate: animate,
+      );
+    }
+    notifyListeners();
+    return matches;
+  }
+
+  /// Clears any active verse/chapter/book reference filter.
+  void clearReferenceFilter() {
+    if (_activeReference == null) return;
+    _activeReference = null;
+    _activeReferencePlaceIds = const {};
+    notifyListeners();
+  }
+
+  List<AtlasPlace> _resolvePlaceIds(Iterable<String> ids) {
+    final list = <AtlasPlace>[];
+    for (final id in ids) {
+      final p = _placesById[id];
+      if (p != null) list.add(p);
+    }
+    list.sort((a, b) => b.verseCount.compareTo(a.verseCount));
+    return list;
   }
 
   void setSearchQuery(String query) {

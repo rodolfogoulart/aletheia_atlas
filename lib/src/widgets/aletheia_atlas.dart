@@ -27,6 +27,7 @@ class AletheiaAtlas extends StatefulWidget {
     this.controller,
     this.dataSource,
     this.locale,
+    this.initialReference,
     this.theme,
     this.uiConfig = const AtlasUiConfig.full(),
     this.onPlaceSelected,
@@ -45,6 +46,10 @@ class AletheiaAtlas extends StatefulWidget {
   /// Optional locale override (e.g. `Locale('pt')` or `Locale('en')`).
   /// When omitted, automatically follows `Localizations.maybeLocaleOf(context)`.
   final Locale? locale;
+
+  /// Optional initial scripture reference to focus on (USFM or OSIS,
+  /// e.g. `'GEN 12'`, `'GEN 12:10'`, `'Gen.12'`, `'ACT 16:12'`).
+  final String? initialReference;
 
   /// Visual theme for vectors, markers, labels, and HUD surfaces.
   final AtlasThemeData? theme;
@@ -114,6 +119,10 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
     if (widget.locale != oldWidget.locale) {
       _syncLocale();
     }
+    if (widget.initialReference != oldWidget.initialReference &&
+        widget.initialReference != null) {
+      _controller.focusOnReference(widget.initialReference!);
+    }
     if (widget.theme != oldWidget.theme) {
       _labelCache.clear();
     }
@@ -138,7 +147,13 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
     }
     _controller.onAnimateCamera = _startCameraAnimation;
     if (_controller.isLoading && _controller.basemaps.isEmpty) {
-      _controller.initialize();
+      _controller.initialize().then((_) {
+        if (mounted && widget.initialReference != null) {
+          _controller.focusOnReference(widget.initialReference!, animate: false);
+        }
+      });
+    } else if (widget.initialReference != null) {
+      _controller.focusOnReference(widget.initialReference!, animate: false);
     }
   }
 

@@ -248,6 +248,8 @@ def build_places() -> dict[str, dict]:
     src = RAW / "openbible" / "ancient.jsonl"
     places = []
     by_slug = {}
+    # verse_index: { USFM_BOOK: { "chapter": { "verse": [placeIds...] } } }
+    verse_index: dict[str, dict[str, dict[str, list[str]]]] = {}
 
     with src.open(encoding="utf-8") as f:
         for line in f:
@@ -287,6 +289,22 @@ def build_places() -> dict[str, dict]:
             verses_raw = d.get("verses") or []
             osis_list = [v["osis"] for v in verses_raw if "osis" in v]
             books = sorted({o.split(".")[0] for o in osis_list if "." in o})
+
+            # Populate full untruncated USFM/USX verse index (e.g. "GEN 12:10")
+            pid = d["id"]
+            for v in verses_raw:
+                usx = v.get("usx")
+                if not usx or " " not in usx:
+                    continue
+                book_usfm, ch_v = usx.split(" ", 1)
+                if ":" not in ch_v:
+                    continue
+                ch_str, v_str = ch_v.split(":", 1)
+                book_map = verse_index.setdefault(book_usfm, {})
+                ch_map = book_map.setdefault(ch_str, {})
+                p_list = ch_map.setdefault(v_str, [])
+                if pid not in p_list:
+                    p_list.append(pid)
 
             wikidata_id = None
             for v in (d.get("linked_data") or {}).values():
@@ -334,6 +352,18 @@ def build_places() -> dict[str, dict]:
         encoding="utf-8",
     )
     print(f"[places] Wrote {len(places)} places -> {out_path.name} ({out_path.stat().st_size / 1024:.1f} KB)")
+
+    vi_path = OUT / "verse_index.json"
+    vi_path.write_text(
+        json.dumps({"books": verse_index}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    total_chapters = sum(len(ch) for ch in verse_index.values())
+    total_verses = sum(len(vs) for ch in verse_index.values() for vs in ch.values())
+    print(
+        f"[verses] Wrote {len(verse_index)} USFM books, {total_chapters} chapters, "
+        f"{total_verses} verses -> {vi_path.name} ({vi_path.stat().st_size / 1024:.1f} KB)"
+    )
     return by_slug
 
 

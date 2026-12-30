@@ -23,6 +23,8 @@ abstract interface class AtlasDataSource {
   );
   Future<List<AtlasPlace>> loadPlaces();
   Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale);
+  /// Full untruncated verse index keyed by USFM book -> chapter -> verse -> placeIds.
+  Future<Map<String, Map<String, Map<String, List<String>>>>> loadVerseIndex();
   Future<List<AtlasRiver>> loadRivers();
   Future<List<AtlasRoad>> loadRoads({required String basemapId});
   Future<List<AtlasEra>> loadEras();
@@ -47,6 +49,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
 
   List<AtlasBasemap>? _basemapsCache;
   List<AtlasPlace>? _placesCache;
+  Map<String, Map<String, Map<String, List<String>>>>? _verseIndexCache;
   List<AtlasRiver>? _riversCache;
   List<AtlasEra>? _erasCache;
   List<AtlasJourney>? _journeysCache;
@@ -185,6 +188,35 @@ class AssetAtlasDataSource implements AtlasDataSource {
   }
 
   @override
+  Future<Map<String, Map<String, Map<String, List<String>>>>>
+      loadVerseIndex() async {
+    if (_verseIndexCache != null) return _verseIndexCache!;
+    try {
+      final raw = await _loadStringWithFallback('assets/data/verse_index.json');
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final booksRaw = map['books'] as Map<String, dynamic>? ?? const {};
+      final parsed = <String, Map<String, Map<String, List<String>>>>{};
+      for (final bookEntry in booksRaw.entries) {
+        final chRaw = bookEntry.value as Map<String, dynamic>;
+        final chMap = <String, Map<String, List<String>>>{};
+        for (final chEntry in chRaw.entries) {
+          final vsRaw = chEntry.value as Map<String, dynamic>;
+          final vsMap = <String, List<String>>{};
+          for (final vsEntry in vsRaw.entries) {
+            vsMap[vsEntry.key] = (vsEntry.value as List<dynamic>).cast<String>();
+          }
+          chMap[chEntry.key] = vsMap;
+        }
+        parsed[bookEntry.key] = chMap;
+      }
+      _verseIndexCache = parsed;
+      return parsed;
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  @override
   Future<List<AtlasRiver>> loadRivers() async {
     if (_riversCache != null) return _riversCache!;
     final raw = await _loadStringWithFallback('assets/data/rivers.json');
@@ -280,6 +312,10 @@ class DelegatingAtlasDataSource implements AtlasDataSource {
   @override
   Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale) =>
       delegate.loadPlaceTranslations(locale);
+
+  @override
+  Future<Map<String, Map<String, Map<String, List<String>>>>>
+      loadVerseIndex() => delegate.loadVerseIndex();
 
   @override
   Future<List<AtlasRiver>> loadRivers() => delegate.loadRivers();

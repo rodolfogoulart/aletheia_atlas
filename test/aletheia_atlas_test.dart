@@ -165,4 +165,51 @@ void main() {
       controller.dispose();
     });
   });
+
+  group('Scripture reference (USFM & OSIS) verse/chapter lookup', () {
+    test('AtlasScriptureRef parses USFM, OSIS, and book numbers', () {
+      final usfm = AtlasScriptureRef.tryParse('GEN 12:10');
+      final osis = AtlasScriptureRef.tryParse('Gen.12.10');
+      final byNum = AtlasScriptureRef.fromBookNumber(1, chapter: 12, verse: 10);
+
+      expect(usfm, isNotNull);
+      expect(usfm, equals(osis));
+      expect(usfm, equals(byNum));
+      expect(usfm!.bookUsfm, 'GEN');
+      expect(usfm.bookOsis, 'Gen');
+      expect(usfm.formatted, 'GEN 12:10');
+
+      expect(AtlasScriptureRef.tryParse('2Kgs.5.12')?.bookUsfm, '2KI');
+      expect(AtlasScriptureRef.tryParse('ACT 16')?.formatted, 'ACT 16');
+    });
+
+    test('controller queries and focuses on verses and chapters without truncation', () async {
+      final controller = AtlasController(
+        dataSource: AssetAtlasDataSource(packageName: null),
+        locale: const Locale('pt', 'BR'),
+      );
+      await controller.initialize();
+      controller.updateViewportSize(const Size(1024, 720));
+
+      // Chapter lookup (USFM and OSIS give identical results)
+      final gen12Usfm = controller.placesForChapter('GEN', 12);
+      final gen12Osis = controller.placesForReference('Gen.12');
+      expect(gen12Usfm.length, greaterThanOrEqualTo(5));
+      expect(gen12Usfm.length, equals(gen12Osis.length));
+
+      // Exact verse lookup (untruncated: Jerusalem appears in Acts 21:17!)
+      final acts21v17 = controller.placesForReference('ACT 21:17');
+      expect(acts21v17.any((p) => p.slug == 'jerusalem'), isTrue);
+
+      // Focus filters visiblePlaces to only Genesis 12 places
+      final focused = await controller.focusOnReference('GEN 12', animate: false);
+      expect(controller.activeReference?.formatted, 'GEN 12');
+      expect(controller.visiblePlaces.length, equals(focused.length));
+
+      controller.clearReferenceFilter();
+      expect(controller.activeReference, isNull);
+
+      controller.dispose();
+    });
+  });
 }

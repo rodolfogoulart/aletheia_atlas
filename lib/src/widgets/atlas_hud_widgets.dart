@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../controller/atlas_controller.dart';
+import '../geo/scripture_ref.dart';
 import '../l10n/atlas_strings.dart';
 import '../models/atlas_models.dart';
 import '../theme/atlas_theme.dart';
@@ -175,8 +176,15 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
   @override
   Widget build(BuildContext context) {
     final s = widget.controller.strings;
-    final query = normalizeForSearch(_textController.text);
-    final matches = query.isEmpty
+    final rawText = _textController.text.trim();
+    final parsedRef = AtlasScriptureRef.tryParse(rawText);
+    final refMatches = parsedRef != null
+        ? widget.controller.placesForRef(parsedRef)
+        : const <AtlasPlace>[];
+    final activeRef = widget.controller.activeReference;
+
+    final query = normalizeForSearch(rawText);
+    final matches = query.isEmpty || parsedRef != null
         ? const <AtlasPlace>[]
         : widget.controller.allPlaces
             .where((p) {
@@ -230,7 +238,8 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
                     ),
                     onChanged: (value) {
                       widget.controller.setSearchQuery(value);
-                      setState(() => _showSuggestions = value.trim().isNotEmpty);
+                      setState(
+                          () => _showSuggestions = value.trim().isNotEmpty);
                     },
                   ),
                 ),
@@ -251,6 +260,80 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
               ],
             ),
           ),
+          if (activeRef != null) ...[
+            const SizedBox(height: 6),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: _hudDecoration(widget.theme),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.menu_book,
+                      size: 14,
+                      color: widget.theme.accentColor,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${activeRef.formatted} (${widget.controller.activeReferencePlaceIds.length})',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: widget.theme.hudForegroundColor,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    InkWell(
+                      onTap: widget.controller.clearReferenceFilter,
+                      child: Icon(
+                        Icons.close,
+                        size: 15,
+                        color: widget.theme.hudForegroundColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (_showSuggestions && parsedRef != null && refMatches.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Container(
+              decoration: _hudDecoration(widget.theme),
+              child: ListTile(
+                dense: true,
+                visualDensity: VisualDensity.compact,
+                leading: Icon(
+                  Icons.menu_book,
+                  size: 18,
+                  color: widget.theme.accentColor,
+                ),
+                title: Text(
+                  parsedRef.formatted,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: widget.theme.hudForegroundColor,
+                  ),
+                ),
+                subtitle: Text(
+                  '${refMatches.length} ${s.places.toLowerCase()}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color:
+                        widget.theme.hudForegroundColor.withValues(alpha: 0.7),
+                  ),
+                ),
+                onTap: () {
+                  _focusNode.unfocus();
+                  setState(() => _showSuggestions = false);
+                  widget.controller.focusOnRef(parsedRef);
+                },
+              ),
+            ),
+          ],
           if (_showSuggestions && matches.isNotEmpty) ...[
             const SizedBox(height: 4),
             Container(
@@ -404,7 +487,8 @@ class AtlasTimelineBar extends StatelessWidget {
                   }
                 },
                 itemBuilder: (context) => [
-                  PopupMenuItem(value: '__all__', child: Text(s.showEverything)),
+                  PopupMenuItem(
+                      value: '__all__', child: Text(s.showEverything)),
                   const PopupMenuDivider(),
                   ...eras.map(
                     (era) => PopupMenuItem(
@@ -635,7 +719,8 @@ class _ToggleChip extends StatelessWidget {
               : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selected && !muted ? theme.accentColor : theme.hudBorderColor,
+            color:
+                selected && !muted ? theme.accentColor : theme.hudBorderColor,
           ),
         ),
         child: Row(
@@ -1023,7 +1108,7 @@ class AtlasConfidenceLegend extends StatelessWidget {
 
 /// Interactive stop-by-stop strip shown when a biblical journey is active.
 class AtlasJourneyStrip extends StatelessWidget {
-  const AtlasJourneyStrip({
+  AtlasJourneyStrip({
     super.key,
     required this.journey,
     required this.controller,
@@ -1033,6 +1118,7 @@ class AtlasJourneyStrip extends StatelessWidget {
   final AtlasJourney journey;
   final AtlasController controller;
   final AtlasThemeData theme;
+  final ScrollController scroller = ScrollController();
 
   @override
   Widget build(BuildContext context) {
@@ -1047,8 +1133,8 @@ class AtlasJourneyStrip extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 10,
-                height: 10,
+                width: 13,
+                height: 13,
                 decoration: BoxDecoration(
                   color: journey.color,
                   shape: BoxShape.circle,
@@ -1059,7 +1145,7 @@ class AtlasJourneyStrip extends StatelessWidget {
                 child: Text(
                   journey.localizedName(controller.locale),
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: theme.hudForegroundColor,
                   ),
@@ -1075,42 +1161,47 @@ class AtlasJourneyStrip extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           SizedBox(
-            height: 30,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: journey.stops.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 6),
-              itemBuilder: (context, i) {
-                final stop = journey.stops[i];
-                return Tooltip(
-                  message: stop.localizedNote(controller.locale),
-                  child: ActionChip(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    avatar: CircleAvatar(
-                      backgroundColor: journey.color,
-                      radius: 9,
-                      child: Text(
-                        '${i + 1}',
-                        style:
-                            const TextStyle(fontSize: 10, color: Colors.white),
+            height: 55,
+            width: double.infinity,
+            child: Scrollbar(
+              thumbVisibility: true,
+              child: ListView.separated(
+                controller: scroller,
+                scrollDirection: Axis.horizontal,
+                itemCount: journey.stops.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 6),
+                itemBuilder: (context, i) {
+                  final stop = journey.stops[i];
+                  return Tooltip(
+                    message: stop.localizedNote(controller.locale),
+                    child: ActionChip(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      avatar: CircleAvatar(
+                        backgroundColor: journey.color,
+                        radius: 9,
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(
+                              fontSize: 10, color: Colors.white),
+                        ),
+                      ),
+                      label: Text(
+                        stop.localizedName(controller.locale),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: theme.hudForegroundColor,
+                        ),
+                      ),
+                      onPressed: () => controller.flyTo(
+                        stop.location,
+                        zoomScale: math.max(
+                            controller.scale, controller.minScale * 3.5),
                       ),
                     ),
-                    label: Text(
-                      stop.localizedName(controller.locale),
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: theme.hudForegroundColor,
-                      ),
-                    ),
-                    onPressed: () => controller.flyTo(
-                      stop.location,
-                      zoomScale:
-                          math.max(controller.scale, controller.minScale * 3.5),
-                    ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],
