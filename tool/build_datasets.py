@@ -11,6 +11,7 @@ Builds compact, offline-ready JSON assets for aletheia_atlas:
 
 import json
 import math
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -244,10 +245,43 @@ def infer_place_years(books: list[str]) -> tuple[int, int] | None:
     return min(starts), max(ends)
 
 
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def load_openbible_images() -> dict[str, dict]:
+    img_path = RAW / "openbible" / "image.jsonl"
+    if not img_path.exists():
+        return {}
+    by_id: dict[str, dict] = {}
+    with img_path.open(encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            iid = d.get("id")
+            if not iid:
+                continue
+            pattern = d.get("thumbnail_url_pattern") or ""
+            file_url = d.get("file_url") or ""
+            thumb_url = pattern.replace("####", "800") if "####" in pattern else file_url
+            if not thumb_url:
+                continue
+            by_id[iid] = {
+                "url": thumb_url,
+                "fullUrl": file_url or thumb_url,
+                "credit": d.get("credit") or d.get("author") or "Wikimedia Commons",
+                "license": d.get("license") or "",
+                "creditUrl": d.get("credit_url") or d.get("url") or "",
+            }
+    return by_id
+
+
 def build_places() -> dict[str, dict]:
     src = RAW / "openbible" / "ancient.jsonl"
+    images_by_id = load_openbible_images()
     places = []
     by_slug = {}
+    photos_attached = 0
     # verse_index: { USFM_BOOK: { "chapter": { "verse": [placeIds...] } } }
     verse_index: dict[str, dict[str, dict[str, list[str]]]] = {}
 
@@ -317,6 +351,8 @@ def build_places() -> dict[str, dict]:
                 k for k in (d.get("translation_name_counts") or {}).keys() if k != name
             ][:4]
 
+            raw_types = d.get("types") or []
+            subtype = raw_types[0].lower() if raw_types else "settlement"
             years = infer_place_years(books)
             entry = {
                 "id": d["id"],
@@ -324,7 +360,8 @@ def build_places() -> dict[str, dict]:
                 "name": name,
                 "lat": round(lat, 5),
                 "lon": round(lon, 5),
-                "type": normalize_place_type(d.get("types") or []),
+                "type": normalize_place_type(raw_types),
+                "subtype": subtype,
                 "confidence": conf,
                 "score": int(score),
                 "verseCount": len(osis_list),
@@ -334,6 +371,28 @@ def build_places() -> dict[str, dict]:
             if years:
                 entry["yearStart"] = years[0]
                 entry["yearEnd"] = years[1]
+
+            # Attach Wikimedia Commons real photo metadata if available
+            thumb_meta = (d.get("media") or {}).get("thumbnail") or (
+                (first.get("media") or {}).get("thumbnail")
+            )
+            if isinstance(thumb_meta, dict):
+                img_id = thumb_meta.get("image_id")
+                img_info = images_by_id.get(img_id) if img_id else None
+                if img_info:
+                    raw_desc = thumb_meta.get("description") or ""
+                    clean_desc = HTML_TAG_RE.sub("", raw_desc).strip()
+                    photo_obj = {
+                        "url": img_info["url"],
+                        "fullUrl": img_info["fullUrl"],
+                        "credit": img_info["credit"],
+                    }
+                    if img_info["license"]:
+                        photo_obj["license"] = img_info["license"]
+                    if clean_desc:
+                        photo_obj["description"] = clean_desc
+                    entry["photo"] = photo_obj
+                    photos_attached += 1
             if alt_names:
                 entry["altNames"] = alt_names
             if modern_name and modern_name != name:
@@ -351,7 +410,10 @@ def build_places() -> dict[str, dict]:
         json.dumps({"places": places}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
-    print(f"[places] Wrote {len(places)} places -> {out_path.name} ({out_path.stat().st_size / 1024:.1f} KB)")
+    print(
+        f"[places] Wrote {len(places)} places ({photos_attached} with Wikimedia photos) "
+        f"-> {out_path.name} ({out_path.stat().st_size / 1024:.1f} KB)"
+    )
 
     vi_path = OUT / "verse_index.json"
     vi_path.write_text(

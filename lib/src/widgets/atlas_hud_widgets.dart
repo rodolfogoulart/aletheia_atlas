@@ -265,7 +265,8 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
             Align(
               alignment: Alignment.centerLeft,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: _hudDecoration(widget.theme),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -298,7 +299,9 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
               ),
             ),
           ],
-          if (_showSuggestions && parsedRef != null && refMatches.isNotEmpty) ...[
+          if (_showSuggestions &&
+              parsedRef != null &&
+              refMatches.isNotEmpty) ...[
             const SizedBox(height: 4),
             Container(
               decoration: _hudDecoration(widget.theme),
@@ -351,6 +354,11 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
                   return ListTile(
                     dense: true,
                     visualDensity: VisualDensity.compact,
+                    leading: AtlasPlaceTypeIcon(
+                      place: p,
+                      theme: widget.theme,
+                      size: 16,
+                    ),
                     title: Text(
                       widget.controller.placeName(p),
                       style: TextStyle(
@@ -361,7 +369,7 @@ class _AtlasSearchOverlayState extends State<AtlasSearchOverlay> {
                     ),
                     subtitle: Text(
                       [
-                        s.placeTypeLabel(p.type),
+                        s.placeSubtypeLabel(p),
                         if (p.modernName != null) p.modernName!,
                         '${p.verseCount} ${s.refsSuffix}',
                       ].join(' · '),
@@ -883,9 +891,10 @@ class AtlasPlaceDetailCard extends StatelessWidget {
     final s = controller.strings;
     final refs = place.verses.take(12).toList(growable: false);
     final localizedName = controller.placeName(place);
+    final photo = place.photo;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 340, maxHeight: 280),
+      constraints: const BoxConstraints(maxWidth: 350, maxHeight: 310),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: _hudDecoration(theme),
@@ -897,6 +906,12 @@ class AtlasPlaceDetailCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  AtlasPlaceTypeIcon(
+                    place: place,
+                    theme: theme,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -929,12 +944,12 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
                 children: [
-                  _MetaPill(label: s.placeTypeLabel(place.type), theme: theme),
+                  _MetaPill(label: s.placeSubtypeLabel(place), theme: theme),
                   _MetaPill(
                     label:
                         '${s.confidenceLabel(place.confidence)} (${place.score})',
@@ -946,6 +961,36 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (photo != null) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.accentColor,
+                    side: BorderSide(
+                        color: theme.accentColor.withValues(alpha: 0.5)),
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                  ),
+                  onPressed: () => showAtlasPlacePhotoDialog(
+                    context: context,
+                    placeName: localizedName,
+                    photo: photo,
+                    strings: s,
+                    theme: theme,
+                  ),
+                  icon: const Icon(Icons.photo_camera_outlined, size: 16),
+                  label: Text(
+                    s.viewPhoto,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
               if (detail?.description != null &&
                   detail!.description!.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -1222,5 +1267,233 @@ BoxDecoration _hudDecoration(AtlasThemeData theme) {
         offset: Offset(0, 3),
       ),
     ],
+  );
+}
+
+/// Miniature visual icon badge representing a biblical place's granular subtype.
+class AtlasPlaceTypeIcon extends StatelessWidget {
+  const AtlasPlaceTypeIcon({
+    super.key,
+    required this.place,
+    required this.theme,
+    this.size = 18,
+  });
+
+  final AtlasPlace place;
+  final AtlasThemeData theme;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (icon, color) = _resolveIconAndColor();
+    return Container(
+      width: size + 12,
+      height: size + 12,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Icon(icon, size: size, color: color),
+    );
+  }
+
+  (IconData, Color) _resolveIconAndColor() {
+    final sub = place.subtype?.toLowerCase();
+    if (place.isMajorCity) {
+      return (Icons.location_city, theme.accentColor);
+    }
+    return switch (sub) {
+      'settlement' => (Icons.holiday_village_outlined, theme.placeDotColor),
+      'campsite' => (Icons.festival_outlined, const Color(0xFF9C6635)),
+      'fortification' => (Icons.fort_outlined, const Color(0xFF7A4B3A)),
+      'gate' => (Icons.door_sliding_outlined, const Color(0xFF7A4B3A)),
+      'altar' || 'structure' || 'hall' || 'room' => (
+          Icons.account_balance_outlined,
+          const Color(0xFF8C5B38),
+        ),
+      'mountain' ||
+      'mountain range' ||
+      'mountain ridge' ||
+      'hill' ||
+      'cliff' ||
+      'rock' =>
+        (
+          Icons.landscape_outlined,
+          const Color(0xFF6B5A47),
+        ),
+      'valley' || 'mountain pass' || 'natural area' => (
+          Icons.terrain_outlined,
+          const Color(0xFF7D6B4E),
+        ),
+      'spring' || 'well' || 'pool' || 'ford' => (
+          Icons.water_drop_outlined,
+          theme.riverColor,
+        ),
+      'river' || 'wadi' || 'canal' || 'body of water' => (
+          Icons.waves,
+          theme.riverColor,
+        ),
+      'tree' || 'forest' || 'garden' || 'field' => (
+          Icons.park_outlined,
+          const Color(0xFF567349),
+        ),
+      'island' => (Icons.public_outlined, theme.riverColor),
+      'region' || 'people group' => (
+          Icons.map_outlined,
+          theme.regionLabelColor,
+        ),
+      _ => (Icons.place_outlined, theme.placeDotColor),
+    };
+  }
+}
+
+/// Opens a centered dialog displaying the real-world Wikimedia Commons photo
+/// of a biblical site (with zoom via [InteractiveViewer] and graceful offline fallback).
+Future<void> showAtlasPlacePhotoDialog({
+  required BuildContext context,
+  required String placeName,
+  required AtlasPlacePhoto photo,
+  required AtlasStrings strings,
+  required AtlasThemeData theme,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) {
+      return Dialog(
+        backgroundColor: theme.hudSurfaceColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: theme.hudBorderColor),
+        ),
+        insetPadding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680, maxHeight: 560),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Dialog Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.photo_camera_outlined,
+                      size: 18,
+                      color: theme.accentColor,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        placeName,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: theme.hudForegroundColor,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: strings.close,
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      icon: Icon(Icons.close, color: theme.hudForegroundColor),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(height: 1, color: theme.hudBorderColor),
+              // Photo Viewport (zoomable + offline fallback)
+              Flexible(
+                child: Container(
+                  color: const Color(0xFF1C1917),
+                  constraints: const BoxConstraints(minHeight: 240),
+                  child: InteractiveViewer(
+                    minScale: 1.0,
+                    maxScale: 4.0,
+                    child: Image.network(
+                      //photo.url não carrega a imagem
+                      photo.fullUrl,
+                      fit: BoxFit.contain,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return Center(
+                          child: CircularProgressIndicator(
+                            value: progress.expectedTotalBytes != null
+                                ? progress.cumulativeBytesLoaded /
+                                    progress.expectedTotalBytes!
+                                : null,
+                            color: theme.accentColor,
+                          ),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        debugPrint(
+                            'Error loading photo for place $placeName: $error');
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.wifi_off,
+                                  size: 36,
+                                  color: Colors.white.withValues(alpha: 0.65),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  strings.photoOfflineError,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+              // Description & Wikimedia Commons Credit Footer
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (photo.description.isNotEmpty) ...[
+                      Text(
+                        photo.description,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.hudForegroundColor,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                    Text(
+                      [
+                        '${strings.photoCreditPrefix}: ${photo.credit}',
+                        if (photo.license.isNotEmpty) photo.license,
+                        'Wikimedia Commons',
+                      ].join(' · '),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: theme.hudForegroundColor.withValues(alpha: 0.65),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

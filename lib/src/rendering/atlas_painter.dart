@@ -619,39 +619,140 @@ class AtlasMapPainter extends CustomPainter {
     required Paint fillPaint,
     required Paint strokePaint,
   }) {
-    final radius = isSelected ? 6.0 : (isMajor ? 4.0 : 2.8);
+    final radius = isSelected ? 6.2 : (isMajor ? 4.4 : 2.8);
     final baseColor =
         isSelected ? theme.selectedPlaceColor : theme.placeDotColor;
-
-    if (place.type == AtlasPlaceType.mountain) {
-      final path = ui.Path()
-        ..moveTo(pos.dx, pos.dy - radius - 1.5)
-        ..lineTo(pos.dx + radius + 1.0, pos.dy + radius)
-        ..lineTo(pos.dx - radius - 1.0, pos.dy + radius)
-        ..close();
-      fillPaint.color = baseColor;
-      canvas.drawPath(path, fillPaint);
-      return;
-    }
+    final sub = place.subtype?.toLowerCase();
 
     if (isSelected) {
       canvas.drawCircle(
         pos,
-        radius + 4.5,
+        radius + 4.8,
         Paint()..color = theme.selectedPlaceColor.withValues(alpha: 0.22),
       );
     }
 
+    // Mountain / hill / mountain range: engraved peak(s)
+    if (place.type == AtlasPlaceType.mountain) {
+      if (sub == 'mountain range') {
+        final twin = ui.Path()
+          ..moveTo(pos.dx - 2.2, pos.dy - radius - 0.5)
+          ..lineTo(pos.dx + 1.2, pos.dy + radius)
+          ..lineTo(pos.dx - radius - 2.2, pos.dy + radius)
+          ..close()
+          ..moveTo(pos.dx + 2.4, pos.dy - radius + 0.8)
+          ..lineTo(pos.dx + radius + 2.2, pos.dy + radius)
+          ..lineTo(pos.dx - 0.5, pos.dy + radius)
+          ..close();
+        fillPaint.color = baseColor;
+        canvas.drawPath(twin, fillPaint);
+      } else {
+        final peak = ui.Path()
+          ..moveTo(pos.dx, pos.dy - radius - 1.5)
+          ..lineTo(pos.dx + radius + 1.0, pos.dy + radius)
+          ..lineTo(pos.dx - radius - 1.0, pos.dy + radius)
+          ..close();
+        fillPaint.color = baseColor;
+        canvas.drawPath(peak, fillPaint);
+      }
+      return;
+    }
+
+    // Campsite: miniature tent silhouette
+    if (sub == 'campsite') {
+      final tent = ui.Path()
+        ..moveTo(pos.dx, pos.dy - radius - 1.2)
+        ..lineTo(pos.dx + radius + 1.2, pos.dy + radius)
+        ..lineTo(pos.dx - radius - 1.2, pos.dy + radius)
+        ..close();
+      fillPaint.color = theme.labelHaloColor;
+      canvas.drawPath(tent, fillPaint);
+      strokePaint
+        ..color = baseColor
+        ..strokeWidth = 1.4;
+      canvas.drawPath(tent, strokePaint);
+      return;
+    }
+
+    // Fortification / gate / altar / structure: crisp diamond bastion
+    if (sub == 'fortification' ||
+        sub == 'gate' ||
+        sub == 'altar' ||
+        sub == 'structure') {
+      final diamond = ui.Path()
+        ..moveTo(pos.dx, pos.dy - radius - 0.6)
+        ..lineTo(pos.dx + radius + 0.6, pos.dy)
+        ..lineTo(pos.dx, pos.dy + radius + 0.6)
+        ..lineTo(pos.dx - radius - 0.6, pos.dy)
+        ..close();
+      fillPaint.color = baseColor;
+      canvas.drawPath(diamond, fillPaint);
+      strokePaint
+        ..color = theme.labelHaloColor
+        ..strokeWidth = 1.1;
+      canvas.drawPath(diamond, strokePaint);
+      return;
+    }
+
+    // Spring / well / pool / water body: crisp blue ring
+    if (sub == 'spring' ||
+        sub == 'well' ||
+        sub == 'pool' ||
+        sub == 'ford' ||
+        place.type == AtlasPlaceType.water) {
+      final waterColor = isSelected ? theme.selectedPlaceColor : theme.riverColor;
+      fillPaint.color = theme.labelHaloColor;
+      canvas.drawCircle(pos, radius, fillPaint);
+      strokePaint
+        ..color = waterColor
+        ..strokeWidth = 1.6;
+      canvas.drawCircle(pos, radius, strokePaint);
+      fillPaint.color = waterColor;
+      canvas.drawCircle(pos, radius * 0.42, fillPaint);
+      return;
+    }
+
+    // Tree / forest / garden: muted olive foliage marker
+    if (sub == 'tree' || sub == 'forest' || sub == 'garden') {
+      final olive =
+          isSelected ? theme.selectedPlaceColor : const Color(0xFF567349);
+      fillPaint.color = olive;
+      canvas.drawCircle(pos, radius, fillPaint);
+      strokePaint
+        ..color = theme.labelHaloColor
+        ..strokeWidth = 1.2;
+      canvas.drawCircle(pos, radius, strokePaint);
+      return;
+    }
+
+    // Major biblical city: classic cartographic double concentric circle
+    if (place.isMajorCity) {
+      fillPaint.color = theme.labelHaloColor;
+      canvas.drawCircle(pos, radius + 1.2, fillPaint);
+      strokePaint
+        ..color = baseColor
+        ..strokeWidth = 1.3;
+      canvas.drawCircle(pos, radius + 1.2, strokePaint);
+      fillPaint.color = baseColor;
+      canvas.drawCircle(pos, radius * 0.56, fillPaint);
+      return;
+    }
+
+    // Standard settlement / village styled by scholarly confidence
     switch (place.confidence) {
       case PlaceConfidence.secure:
         fillPaint.color = baseColor;
         canvas.drawCircle(pos, radius, fillPaint);
-        strokePaint.color = theme.labelHaloColor;
+        strokePaint
+          ..color = theme.labelHaloColor
+          ..strokeWidth = 1.2;
         canvas.drawCircle(pos, radius, strokePaint);
       case PlaceConfidence.probable:
         fillPaint.color = theme.labelHaloColor;
         canvas.drawCircle(pos, radius, fillPaint);
-        strokePaint.color = baseColor;
+        strokePaint
+          ..color = baseColor
+          ..strokeWidth = 1.3;
         canvas.drawCircle(pos, radius, strokePaint);
       case PlaceConfidence.proposed:
         fillPaint.color = baseColor.withValues(alpha: 0.35);

@@ -34,6 +34,10 @@ class AtlasStrings {
     required this.undoPoint,
     required this.clearMeasurement,
     required this.selectJourneyTooltip,
+    required this.viewPhoto,
+    required this.photoOfflineError,
+    required this.close,
+    required this.photoCreditPrefix,
   });
 
   final bool isPortuguese;
@@ -63,6 +67,10 @@ class AtlasStrings {
   final String undoPoint;
   final String clearMeasurement;
   final String selectJourneyTooltip;
+  final String viewPhoto;
+  final String photoOfflineError;
+  final String close;
+  final String photoCreditPrefix;
 
   static const en = AtlasStrings._(
     isPortuguese: false,
@@ -92,6 +100,10 @@ class AtlasStrings {
     undoPoint: 'Undo point',
     clearMeasurement: 'Clear measurement',
     selectJourneyTooltip: 'Select biblical journey',
+    viewPhoto: 'View photo',
+    photoOfflineError: 'Unable to load photo. Check your internet connection.',
+    close: 'Close',
+    photoCreditPrefix: 'Photo',
   );
 
   static const pt = AtlasStrings._(
@@ -122,6 +134,10 @@ class AtlasStrings {
     undoPoint: 'Desfazer ponto',
     clearMeasurement: 'Limpar medição',
     selectJourneyTooltip: 'Selecionar jornada bíblica',
+    viewPhoto: 'Ver foto real',
+    photoOfflineError: 'Não foi possível carregar a foto. Verifique sua conexão com a internet.',
+    close: 'Fechar',
+    photoCreditPrefix: 'Foto',
   );
 
   static AtlasStrings of(Locale? locale) {
@@ -158,6 +174,59 @@ class AtlasStrings {
       AtlasPlaceType.wilderness => 'deserto/vale',
       AtlasPlaceType.island => 'ilha',
       AtlasPlaceType.landmark => 'local',
+    };
+  }
+
+  /// Localized label for granular OpenBible subtypes (e.g. `campsite`, `gate`, `spring`).
+  String placeSubtypeLabel(AtlasPlace place) {
+    final sub = place.subtype?.toLowerCase();
+    if (sub == null || sub.isEmpty) return placeTypeLabel(place.type);
+    if (sub == 'settlement') {
+      if (place.isMajorCity) {
+        return isPortuguese ? 'grande cidade' : 'major city';
+      }
+      return isPortuguese ? 'cidade / povoado' : 'settlement';
+    }
+    if (!isPortuguese) return sub;
+    return switch (sub) {
+      'region' => 'região',
+      'people group' => 'povo / tribo',
+      'natural area' => 'área natural',
+      'mountain' => 'monte',
+      'mountain range' => 'cordilheira',
+      'mountain ridge' => 'crista',
+      'mountain pass' => 'desfiladeiro',
+      'hill' => 'colina',
+      'cliff' => 'penhasco',
+      'rock' => 'rocha',
+      'river' => 'rio',
+      'wadi' => 'ribeiro / uádi',
+      'canal' => 'canal',
+      'body of water' => 'mar / lago',
+      'spring' => 'fonte',
+      'well' => 'poço',
+      'pool' => 'tanque',
+      'ford' => 'vau',
+      'valley' => 'vale',
+      'campsite' => 'acampamento',
+      'gate' => 'portão',
+      'fortification' => 'fortaleza',
+      'structure' => 'estrutura',
+      'altar' => 'altar',
+      'district in settlement' => 'setor urbano',
+      'island' => 'ilha',
+      'tree' => 'árvore / bosque',
+      'forest' => 'floresta',
+      'garden' => 'jardim',
+      'field' => 'campo',
+      'road' => 'estrada',
+      'mine' => 'mina',
+      'hall' => 'salão',
+      'room' => 'recinto',
+      'stone heap' => 'marco de pedras',
+      'promontory' => 'promontório',
+      'special' => 'marco bíblico',
+      _ => placeTypeLabel(place.type),
     };
   }
 }

@@ -100,11 +100,14 @@ void main() {
       expect(eras.length, 14);
       expect(journeys.length, 13);
 
-      // Verify Portuguese localization and chronological year ranges
+      // Verify Portuguese localization, chronological year ranges, subtype, and Wikimedia photos
       final jerusalem = places.firstWhere((p) => p.slug == 'jerusalem');
       expect(ptLabels[jerusalem.id], 'Jerusalém');
       expect(jerusalem.yearStart, isNotNull);
       expect(jerusalem.yearEnd, isNotNull);
+      expect(jerusalem.subtype, 'settlement');
+      expect(jerusalem.isMajorCity, isTrue);
+      expect(places.where((p) => p.photo != null).length, greaterThan(200));
       expect(eras.first.localizedName(const Locale('pt')), 'Os Patriarcas');
       expect(journeys.last.localizedName(const Locale('pt')), 'Viagem a Roma');
     });

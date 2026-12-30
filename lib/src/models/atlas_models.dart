@@ -151,6 +151,35 @@ class AtlasBasemap {
   }
 }
 
+/// Real-world Wikimedia Commons photograph linked to an [AtlasPlace]
+/// (loaded on demand over the network when the user taps "View photo").
+@immutable
+class AtlasPlacePhoto {
+  const AtlasPlacePhoto({
+    required this.url,
+    required this.fullUrl,
+    required this.credit,
+    this.license = '',
+    this.description = '',
+  });
+
+  final String url;
+  final String fullUrl;
+  final String credit;
+  final String license;
+  final String description;
+
+  factory AtlasPlacePhoto.fromJson(Map<String, dynamic> json) {
+    return AtlasPlacePhoto(
+      url: json['url'] as String,
+      fullUrl: json['fullUrl'] as String? ?? json['url'] as String,
+      credit: json['credit'] as String? ?? 'Wikimedia Commons',
+      license: json['license'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+    );
+  }
+}
+
 /// A biblical location with geographic coordinates and scripture metadata.
 @immutable
 class AtlasPlace {
@@ -160,6 +189,7 @@ class AtlasPlace {
     required this.name,
     required this.location,
     required this.type,
+    this.subtype,
     required this.confidence,
     this.score = 0,
     this.verseCount = 0,
@@ -170,6 +200,7 @@ class AtlasPlace {
     this.wikidataId,
     this.yearStart,
     this.yearEnd,
+    this.photo,
   });
 
   final String id;
@@ -177,6 +208,11 @@ class AtlasPlace {
   final String name;
   final GeoPoint location;
   final AtlasPlaceType type;
+
+  /// Granular OpenBible type (e.g. `settlement`, `campsite`, `gate`, `spring`,
+  /// `well`, `altar`, `fortification`, `valley`, `wadi`, `mountain range`).
+  final String? subtype;
+
   final PlaceConfidence confidence;
   final int score;
   final int verseCount;
@@ -187,6 +223,13 @@ class AtlasPlace {
   final String? wikidataId;
   final int? yearStart;
   final int? yearEnd;
+  final AtlasPlacePhoto? photo;
+
+  /// True for major biblical cities/centers (`settlement` with >= 30 verse refs).
+  bool get isMajorCity =>
+      (subtype == null || subtype == 'settlement') &&
+      type == AtlasPlaceType.city &&
+      verseCount >= 30;
 
   /// Returns whether this place is historically attested during [era].
   bool isActiveInEra(AtlasEra era) {
@@ -209,6 +252,7 @@ class AtlasPlace {
         (json['lon'] as num).toDouble(),
       ),
       type: AtlasPlaceType.fromString(json['type'] as String?),
+      subtype: json['subtype'] as String?,
       confidence: PlaceConfidence.fromString(json['confidence'] as String?),
       score: (json['score'] as num?)?.toInt() ?? 0,
       verseCount: (json['verseCount'] as num?)?.toInt() ?? 0,
@@ -219,6 +263,9 @@ class AtlasPlace {
       wikidataId: json['wikidataId'] as String?,
       yearStart: (json['yearStart'] as num?)?.toInt(),
       yearEnd: (json['yearEnd'] as num?)?.toInt(),
+      photo: json['photo'] != null
+          ? AtlasPlacePhoto.fromJson(json['photo'] as Map<String, dynamic>)
+          : null,
     );
   }
 
@@ -233,6 +280,7 @@ class AtlasPlace {
       name: name ?? this.name,
       location: location,
       type: type,
+      subtype: subtype,
       confidence: confidence,
       score: score,
       verseCount: verseCount,
@@ -243,6 +291,7 @@ class AtlasPlace {
       wikidataId: wikidataId,
       yearStart: yearStart,
       yearEnd: yearEnd,
+      photo: photo,
     );
   }
 }
