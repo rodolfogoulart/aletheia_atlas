@@ -39,6 +39,7 @@ class AtlasStrings {
     required this.close,
     required this.photoCreditPrefix,
     required this.moreOnBibleMapper,
+    required this.alsoAtLocation,
   });
 
   final bool isPortuguese;
@@ -73,6 +74,7 @@ class AtlasStrings {
   final String close;
   final String photoCreditPrefix;
   final String moreOnBibleMapper;
+  final String alsoAtLocation;
 
   String viewPhotosLabel(int count) {
     if (count <= 1) return viewPhoto;
@@ -112,6 +114,7 @@ class AtlasStrings {
     close: 'Close',
     photoCreditPrefix: 'Photo',
     moreOnBibleMapper: 'More photos (BibleMapper)',
+    alsoAtLocation: 'Also at this location',
   );
 
   static const pt = AtlasStrings._(
@@ -147,6 +150,7 @@ class AtlasStrings {
     close: 'Fechar',
     photoCreditPrefix: 'Foto',
     moreOnBibleMapper: 'Mais fotos (BibleMapper)',
+    alsoAtLocation: 'Também neste local',
   );
 
   static AtlasStrings of(Locale? locale) {

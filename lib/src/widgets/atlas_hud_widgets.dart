@@ -895,9 +895,10 @@ class AtlasPlaceDetailCard extends StatelessWidget {
     final localizedName = controller.placeName(place);
     final photos = place.photos;
     final bmUrl = place.bibleMapperImageFinderUrl;
+    final nearby = controller.nearbyPlaces(place);
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 350, maxHeight: 330),
+      constraints: const BoxConstraints(maxWidth: 350, maxHeight: 370),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: _hudDecoration(theme),
@@ -1070,6 +1071,38 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                           onPressed: onVerseReferenceTap == null
                               ? null
                               : () => onVerseReferenceTap!(ref),
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
+              ],
+              if (nearby.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  '${s.alsoAtLocation} (${nearby.length})',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: nearby
+                      .map(
+                        (other) => ActionChip(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          label: Text(
+                            controller.placeName(other),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: theme.hudForegroundColor,
+                            ),
+                          ),
+                          onPressed: () => controller.selectPlace(other),
                         ),
                       )
                       .toList(growable: false),

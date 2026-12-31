@@ -153,7 +153,9 @@ class AtlasMapPainter extends CustomPainter {
     );
 
     // Level-1 high-resolution tiles (15360x9728 SRTM z=8)
-    if (basemap.hasTiles && cam.scale >= 0.13 && controller.loadedTiles.isNotEmpty) {
+    if (basemap.hasTiles &&
+        cam.scale >= AtlasController.level1MinScale &&
+        controller.loadedTiles.isNotEmpty) {
       final tileW = basemap.width / basemap.tileCols;
       final tileH = basemap.height / basemap.tileRows;
       for (var r = 0; r < basemap.tileRows; r++) {
@@ -236,13 +238,20 @@ class AtlasMapPainter extends CustomPainter {
     // Single unified collision list shared across selected place, journey badges,
     // empire titles, and city/region labels so nothing overlaps.
     final placedRects = <Rect>[];
+    final renderedTargets = <AtlasRenderedHitTarget>[];
 
     if (journey != null && journey.stops.isNotEmpty) {
       _paintJourneyStops(canvas, size, projection, journey, placedRects);
     }
 
     if (controller.showPlaces) {
-      _paintSelectedPlaceFirst(canvas, size, projection, placedRects);
+      _paintSelectedPlaceFirst(
+        canvas,
+        size,
+        projection,
+        placedRects,
+        renderedTargets,
+      );
     }
 
     if (vectorCache.eraPolygons.isNotEmpty) {
@@ -250,8 +259,16 @@ class AtlasMapPainter extends CustomPainter {
     }
 
     if (controller.showPlaces) {
-      _paintPlacesAndLabels(canvas, size, projection, placedRects);
+      _paintPlacesAndLabels(
+        canvas,
+        size,
+        projection,
+        placedRects,
+        renderedTargets,
+      );
     }
+
+    controller.setRenderedHitTargets(renderedTargets);
 
     if (controller.measurePoints.isNotEmpty) {
       _paintMeasurement(canvas, projection);
@@ -479,6 +496,7 @@ class AtlasMapPainter extends CustomPainter {
     Size size,
     AtlasProjection projection,
     List<Rect> placedRects,
+    List<AtlasRenderedHitTarget> renderedTargets,
   ) {
     final selected = controller.selectedPlace;
     if (selected == null) return;
@@ -505,7 +523,7 @@ class AtlasMapPainter extends CustomPainter {
       placedRects.add(Rect.fromCircle(center: pos, radius: 9.0));
     }
 
-    _tryPaintLabel(
+    final labelRect = _tryPaintLabel(
       canvas: canvas,
       pos: pos,
       place: selected,
@@ -514,6 +532,13 @@ class AtlasMapPainter extends CustomPainter {
       placedRects: placedRects,
       forceDraw: true,
     );
+    renderedTargets.add(
+      AtlasRenderedHitTarget(
+        place: selected,
+        markerPos: pos,
+        labelRect: labelRect,
+      ),
+    );
   }
 
   void _paintPlacesAndLabels(
@@ -521,6 +546,7 @@ class AtlasMapPainter extends CustomPainter {
     Size size,
     AtlasProjection projection,
     List<Rect> placedRects,
+    List<AtlasRenderedHitTarget> renderedTargets,
   ) {
     final places = controller.visiblePlaces;
     final selectedId = controller.selectedPlace?.id;
@@ -581,9 +607,9 @@ class AtlasMapPainter extends CustomPainter {
         continue;
       }
 
-      var labelWasDrawn = false;
+      Rect? labelRect;
       if (labelsDrawn < maxLabels) {
-        labelWasDrawn = _tryPaintLabel(
+        labelRect = _tryPaintLabel(
           canvas: canvas,
           pos: pos,
           place: place,
@@ -591,11 +617,12 @@ class AtlasMapPainter extends CustomPainter {
           isSelected: false,
           placedRects: placedRects,
         );
-        if (labelWasDrawn) labelsDrawn++;
+        if (labelRect != null) labelsDrawn++;
       }
 
-      // Draw marker for cities/mountains (only if its label fit OR it's a major landmark)
-      if (!isRegion && (labelWasDrawn || isMajor || isJourneyStop)) {
+      final markerDrawn =
+          !isRegion && (labelRect != null || isMajor || isJourneyStop);
+      if (markerDrawn) {
         _drawPlaceMarker(
           canvas: canvas,
           pos: pos,
@@ -606,6 +633,16 @@ class AtlasMapPainter extends CustomPainter {
           strokePaint: dotStroke,
         );
         placedRects.add(markerBox);
+      }
+
+      if (labelRect != null || markerDrawn) {
+        renderedTargets.add(
+          AtlasRenderedHitTarget(
+            place: place,
+            markerPos: pos,
+            labelRect: labelRect,
+          ),
+        );
       }
     }
   }
@@ -760,7 +797,7 @@ class AtlasMapPainter extends CustomPainter {
     }
   }
 
-  bool _tryPaintLabel({
+  Rect? _tryPaintLabel({
     required Canvas canvas,
     required Offset pos,
     required AtlasPlace place,
@@ -835,7 +872,7 @@ class AtlasMapPainter extends CustomPainter {
       }
     }
 
-    if (chosenOffset == null || chosenBox == null) return false;
+    if (chosenOffset == null || chosenBox == null) return null;
     placedRects.add(chosenBox);
 
     final drawRect = Rect.fromLTWH(
@@ -850,7 +887,7 @@ class AtlasMapPainter extends CustomPainter {
         ..color = theme.labelHaloColor.withValues(alpha: isRegion ? 0.50 : 0.82),
     );
     tp.paint(canvas, chosenOffset);
-    return true;
+    return drawRect;
   }
 
   void _paintMeasurement(Canvas canvas, AtlasProjection projection) {

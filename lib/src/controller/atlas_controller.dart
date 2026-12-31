@@ -46,6 +46,21 @@ class AtlasCameraState {
   }
 }
 
+/// Screen-space hit target recorded by [AtlasMapPainter] for a place that was
+/// actually rendered on screen in the current frame.
+@immutable
+class AtlasRenderedHitTarget {
+  const AtlasRenderedHitTarget({
+    required this.place,
+    required this.markerPos,
+    this.labelRect,
+  });
+
+  final AtlasPlace place;
+  final Offset markerPos;
+  final Rect? labelRect;
+}
+
 /// Callback invoked when the controller requests an animated camera transition.
 typedef AtlasCameraAnimateCallback = void Function(
   AtlasCameraState from,
@@ -64,6 +79,8 @@ class AtlasController extends ChangeNotifier {
     this.minScaleFactor = 0.85,
     this.maxScale = 14.0,
     this.maxPitchRadians = 0.90,
+    this.maxCachedLevel1Tiles = 8,
+    this.maxCachedLevel2Tiles = 6,
   })  : dataSource = dataSource ?? AssetAtlasDataSource(),
         _locale = locale;
 
@@ -72,12 +89,93 @@ class AtlasController extends ChangeNotifier {
   final double minScaleFactor;
   final double maxScale;
   final double maxPitchRadians;
+  final int maxCachedLevel1Tiles;
+  final int maxCachedLevel2Tiles;
+
+  /// Scale threshold above which Level-1 high-res tiles are decoded & drawn.
+  static const double level1MinScale = 0.24;
+
   bool _disposed = false;
+  bool _isLoadingLandMask = false;
 
   @override
   void dispose() {
     _disposed = true;
+    _disposeAllTileCaches();
+    _disposeLandMask();
+    _basemapImage?.dispose();
+    _basemapImage = null;
     super.dispose();
+  }
+
+  void _disposeAllTileCaches() {
+    for (final img in _loadedTiles.values) {
+      img.dispose();
+    }
+    _loadedTiles.clear();
+    _loadingTiles.clear();
+    for (final img in _loadedDetailTiles.values) {
+      img.dispose();
+    }
+    _loadedDetailTiles.clear();
+    _loadingDetailTiles.clear();
+  }
+
+  void _disposeLevel1Tiles() {
+    if (_loadedTiles.isEmpty) return;
+    for (final img in _loadedTiles.values) {
+      img.dispose();
+    }
+    _loadedTiles.clear();
+    _loadingTiles.clear();
+  }
+
+  void _disposeLevel2Tiles() {
+    if (_loadedDetailTiles.isEmpty) return;
+    for (final img in _loadedDetailTiles.values) {
+      img.dispose();
+    }
+    _loadedDetailTiles.clear();
+    _loadingDetailTiles.clear();
+  }
+
+  void _disposeLandMask() {
+    _landMaskImage?.dispose();
+    _landMaskImage = null;
+    _isLoadingLandMask = false;
+  }
+
+  void _ensureLandMaskLoaded() {
+    final bm = _activeBasemap;
+    if (bm == null || _landMaskImage != null || _isLoadingLandMask) return;
+    _isLoadingLandMask = true;
+    dataSource.loadLandMaskImage(bm).then((img) {
+      _isLoadingLandMask = false;
+      if (_disposed || _activeEra == null || _activeBasemap?.id != bm.id) {
+        img?.dispose();
+        return;
+      }
+      _landMaskImage = img;
+      _safeNotify();
+    });
+  }
+
+  void _evictLru(
+    Map<String, ui.Image> cache,
+    Set<String> visibleKeys,
+    int maxEntries,
+  ) {
+    if (cache.length <= maxEntries) return;
+    final keysToRemove = <String>[];
+    for (final key in cache.keys) {
+      if (cache.length - keysToRemove.length <= maxEntries) break;
+      if (!visibleKeys.contains(key)) {
+        keysToRemove.add(key);
+      }
+    }
+    for (final key in keysToRemove) {
+      cache.remove(key)?.dispose();
+    }
   }
 
   void _safeNotify() {
@@ -138,6 +236,13 @@ class AtlasController extends ChangeNotifier {
   // --- Distance measurement ---
   bool _measureMode = false;
   final List<GeoPoint> _measurePoints = [];
+
+  // --- Rendered hit targets (populated silently by AtlasMapPainter.paint) ---
+  List<AtlasRenderedHitTarget> _renderedHitTargets = const [];
+
+  void setRenderedHitTargets(List<AtlasRenderedHitTarget> targets) {
+    _renderedHitTargets = targets;
+  }
 
   // --- Getters ---
   Locale get locale => _locale;
@@ -347,25 +452,28 @@ class AtlasController extends ChangeNotifier {
     AtlasBasemap basemap, {
     required bool notify,
   }) async {
-    final results = await Future.wait([
-      dataSource.loadBasemapImage(basemap),
-      dataSource.loadLandMaskImage(basemap),
-    ]);
+    final newImage = await dataSource.loadBasemapImage(basemap);
+    if (_disposed) {
+      newImage.dispose();
+      return;
+    }
+    _disposeAllTileCaches();
+    _disposeLandMask();
+    _basemapImage?.dispose();
+
     _activeBasemap = basemap;
-    _basemapImage = results[0];
-    _landMaskImage = results[1];
-    _loadedTiles.clear();
-    _loadingTiles.clear();
-    _loadedDetailTiles.clear();
-    _loadingDetailTiles.clear();
+    _basemapImage = newImage;
     _projection = AtlasProjection(bounds: basemap.bounds, mapSize: basemap.size);
     _roads = const [];
     _resetCameraForBasemap(basemap);
+    if (_activeEra != null) {
+      _ensureLandMaskLoaded();
+    }
     if (_showRoads) {
       _loadRoadsForActiveBasemap();
     }
     _requestVisibleTiles();
-    if (notify) notifyListeners();
+    if (notify) _safeNotify();
   }
 
   void _resetCameraForBasemap(AtlasBasemap basemap) {
@@ -391,8 +499,13 @@ class AtlasController extends ChangeNotifier {
   void _requestVisibleTiles() {
     final bm = _activeBasemap;
     if (bm == null || !bm.hasTiles || _viewportSize.isEmpty) return;
-    // Overview is 2048px wide vs 15360px full width (ratio ~0.133).
-    if (_camera.scale < 0.13) return;
+
+    // Below Level-1 threshold: dispose all high-res tiles so RAM drops back to overview only!
+    if (_camera.scale < level1MinScale) {
+      _disposeLevel1Tiles();
+      _disposeLevel2Tiles();
+      return;
+    }
 
     final corners = [
       screenToMap(Offset.zero),
@@ -416,70 +529,100 @@ class AtlasController extends ChangeNotifier {
     final rStart = (minY / tileH).floor().clamp(0, bm.tileRows - 1);
     final rEnd = (maxY / tileH).floor().clamp(0, bm.tileRows - 1);
 
+    final visibleL1 = <String>{};
     for (var r = rStart; r <= rEnd; r++) {
       for (var c = cStart; c <= cEnd; c++) {
         final key = '${c}_$r';
-        if (_loadedTiles.containsKey(key) || _loadingTiles.contains(key)) {
+        visibleL1.add(key);
+        final existing = _loadedTiles.remove(key);
+        if (existing != null) {
+          // Mark as most-recently-used
+          _loadedTiles[key] = existing;
           continue;
         }
+        if (_loadingTiles.contains(key)) continue;
         _loadingTiles.add(key);
         dataSource.loadBasemapTile(bm, c, r).then((img) {
           _loadingTiles.remove(key);
-          if (!_disposed && img != null && _activeBasemap?.id == bm.id) {
-            _loadedTiles[key] = img;
-            _safeNotify();
+          if (img == null) return;
+          if (_disposed ||
+              _activeBasemap?.id != bm.id ||
+              _camera.scale < level1MinScale) {
+            img.dispose();
+            return;
           }
+          _loadedTiles[key] = img;
+          _evictLru(_loadedTiles, visibleL1, maxCachedLevel1Tiles);
+          _safeNotify();
         });
       }
     }
+    _evictLru(_loadedTiles, visibleL1, maxCachedLevel1Tiles);
 
     // Level-2 ultra-detail tiles (e.g., SRTM z=10 Holy Land) when zoomed deep
     final detail = bm.detailLayer;
     final proj = _projection;
-    if (detail != null && proj != null && _camera.scale >= detail.minZoomScale) {
-      final topLeft = proj.project(
-        GeoPoint(detail.bounds.maxLat, detail.bounds.minLon),
-      );
-      final bottomRight = proj.project(
-        GeoPoint(detail.bounds.minLat, detail.bounds.maxLon),
-      );
-      final detailRect = Rect.fromPoints(topLeft, bottomRight);
-      final viewRect = Rect.fromLTRB(minX, minY, maxX, maxY);
-      if (detailRect.overlaps(viewRect)) {
-        final dTileW = detailRect.width / detail.tileCols;
-        final dTileH = detailRect.height / detail.tileRows;
-        final dcStart = ((minX - detailRect.left) / dTileW)
-            .floor()
-            .clamp(0, detail.tileCols - 1);
-        final dcEnd = ((maxX - detailRect.left) / dTileW)
-            .floor()
-            .clamp(0, detail.tileCols - 1);
-        final drStart = ((minY - detailRect.top) / dTileH)
-            .floor()
-            .clamp(0, detail.tileRows - 1);
-        final drEnd = ((maxY - detailRect.top) / dTileH)
-            .floor()
-            .clamp(0, detail.tileRows - 1);
+    if (detail == null || proj == null || _camera.scale < detail.minZoomScale) {
+      _disposeLevel2Tiles();
+      return;
+    }
 
-        for (var r = drStart; r <= drEnd; r++) {
-          for (var c = dcStart; c <= dcEnd; c++) {
-            final key = '${c}_$r';
-            if (_loadedDetailTiles.containsKey(key) ||
-                _loadingDetailTiles.contains(key)) {
-              continue;
-            }
-            _loadingDetailTiles.add(key);
-            dataSource.loadDetailTile(detail, c, r).then((img) {
-              _loadingDetailTiles.remove(key);
-              if (!_disposed && img != null && _activeBasemap?.id == bm.id) {
-                _loadedDetailTiles[key] = img;
-                _safeNotify();
-              }
-            });
-          }
+    final topLeft = proj.project(
+      GeoPoint(detail.bounds.maxLat, detail.bounds.minLon),
+    );
+    final bottomRight = proj.project(
+      GeoPoint(detail.bounds.minLat, detail.bounds.maxLon),
+    );
+    final detailRect = Rect.fromPoints(topLeft, bottomRight);
+    final viewRect = Rect.fromLTRB(minX, minY, maxX, maxY);
+    if (!detailRect.overlaps(viewRect)) {
+      _disposeLevel2Tiles();
+      return;
+    }
+
+    final dTileW = detailRect.width / detail.tileCols;
+    final dTileH = detailRect.height / detail.tileRows;
+    final dcStart = ((minX - detailRect.left) / dTileW)
+        .floor()
+        .clamp(0, detail.tileCols - 1);
+    final dcEnd = ((maxX - detailRect.left) / dTileW)
+        .floor()
+        .clamp(0, detail.tileCols - 1);
+    final drStart = ((minY - detailRect.top) / dTileH)
+        .floor()
+        .clamp(0, detail.tileRows - 1);
+    final drEnd = ((maxY - detailRect.top) / dTileH)
+        .floor()
+        .clamp(0, detail.tileRows - 1);
+
+    final visibleL2 = <String>{};
+    for (var r = drStart; r <= drEnd; r++) {
+      for (var c = dcStart; c <= dcEnd; c++) {
+        final key = '${c}_$r';
+        visibleL2.add(key);
+        final existing = _loadedDetailTiles.remove(key);
+        if (existing != null) {
+          _loadedDetailTiles[key] = existing;
+          continue;
         }
+        if (_loadingDetailTiles.contains(key)) continue;
+        _loadingDetailTiles.add(key);
+        dataSource.loadDetailTile(detail, c, r).then((img) {
+          _loadingDetailTiles.remove(key);
+          if (img == null) return;
+          if (_disposed ||
+              _activeBasemap?.id != bm.id ||
+              _camera.scale < detail.minZoomScale) {
+            img.dispose();
+            return;
+          }
+          _loadedDetailTiles[key] = img;
+          _evictLru(_loadedDetailTiles, visibleL2, maxCachedLevel2Tiles);
+          _safeNotify();
+        });
       }
     }
+    _evictLru(_loadedDetailTiles, visibleL2, maxCachedLevel2Tiles);
   }
 
   // --- 2.5D Perspective Matrix & exact homography transforms ---
@@ -791,6 +934,11 @@ class AtlasController extends ChangeNotifier {
     _activeEra = era;
     _activeYear =
         era == null ? null : (year ?? ((era.yearStart + era.yearEnd) ~/ 2));
+    if (era == null) {
+      _disposeLandMask();
+    } else {
+      _ensureLandMaskLoaded();
+    }
     if (_showRoads && roadsAvailableForActiveEra && _roads.isEmpty) {
       await _loadRoadsForActiveBasemap();
     }
@@ -801,6 +949,7 @@ class AtlasController extends ChangeNotifier {
     if (_activeEra == null && _activeYear == null) return;
     _activeEra = null;
     _activeYear = null;
+    _disposeLandMask();
     notifyListeners();
   }
 
@@ -814,6 +963,7 @@ class AtlasController extends ChangeNotifier {
     final year = (era.yearStart + (era.yearEnd - era.yearStart) * frac).round();
     _activeEra = era;
     _activeYear = year;
+    _ensureLandMaskLoaded();
     if (_showRoads && roadsAvailableForActiveEra && _roads.isEmpty) {
       _loadRoadsForActiveBasemap();
     }
@@ -830,6 +980,7 @@ class AtlasController extends ChangeNotifier {
       if (matchingEra != null) {
         _activeEra = matchingEra;
         _activeYear = (matchingEra.yearStart + matchingEra.yearEnd) ~/ 2;
+        _ensureLandMaskLoaded();
         if (_showRoads && roadsAvailableForActiveEra && _roads.isEmpty) {
           await _loadRoadsForActiveBasemap();
         }
@@ -924,6 +1075,7 @@ class AtlasController extends ChangeNotifier {
       if (era != null) {
         _activeEra = era;
         _activeYear = (era.yearStart + era.yearEnd) ~/ 2;
+        _ensureLandMaskLoaded();
       }
     }
 
@@ -967,9 +1119,40 @@ class AtlasController extends ChangeNotifier {
 
   // --- Place selection & hit testing ---
 
-  AtlasPlace? hitTestPlace(Offset screenPos, {double hitRadius = 22.0}) {
+  /// Finds the tapped place using only what is actually rendered on screen:
+  /// 1. Exact tap inside any visible label rect (so clicking "Jerusalem" always selects Jerusalem).
+  /// 2. Nearest visible marker within [hitRadius] screen pixels.
+  /// Falls back to geometric search over [visiblePlaces] in headless/test usage.
+  AtlasPlace? hitTestPlace(Offset screenPos, {double hitRadius = 18.0}) {
     final proj = _projection;
     if (proj == null || !_showPlaces) return null;
+
+    if (_renderedHitTargets.isNotEmpty) {
+      // Pass 1: Direct hit on any rendered label box
+      for (final target in _renderedHitTargets) {
+        final rect = target.labelRect;
+        if (rect != null && rect.inflate(3.0).contains(screenPos)) {
+          return target.place;
+        }
+      }
+
+      // Pass 2: Nearest rendered marker within hitRadius
+      final maxDistSq = hitRadius * hitRadius;
+      AtlasPlace? best;
+      double bestDistSq = double.infinity;
+      for (final target in _renderedHitTargets) {
+        final dx = target.markerPos.dx - screenPos.dx;
+        final dy = target.markerPos.dy - screenPos.dy;
+        final dSq = dx * dx + dy * dy;
+        if (dSq <= maxDistSq && dSq < bestDistSq) {
+          bestDistSq = dSq;
+          best = target.place;
+        }
+      }
+      return best;
+    }
+
+    // Fallback when painter has not run (e.g. headless unit tests)
     final maxDistSq = hitRadius * hitRadius;
     AtlasPlace? best;
     double bestScore = double.infinity;
@@ -988,6 +1171,28 @@ class AtlasController extends ChangeNotifier {
       }
     }
     return best;
+  }
+
+  /// Returns other visible places co-located or very close to [place]
+  /// (within [radiusKm]), useful for exploring dense sites like Jerusalem's
+  /// gates, pools, and hills from the detail card.
+  List<AtlasPlace> nearbyPlaces(
+    AtlasPlace place, {
+    double radiusKm = 1.8,
+    int limit = 14,
+  }) {
+    final nearby = <AtlasPlace>[];
+    for (final candidate in visiblePlaces) {
+      if (candidate.id == place.id) continue;
+      if (haversineDistanceKm(place.location, candidate.location) <= radiusKm) {
+        nearby.add(candidate);
+      }
+    }
+    nearby.sort((a, b) => b.verseCount.compareTo(a.verseCount));
+    if (nearby.length > limit) {
+      return nearby.sublist(0, limit);
+    }
+    return nearby;
   }
 
   Future<void> selectPlace(AtlasPlace? place, {bool fly = false}) async {

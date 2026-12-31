@@ -55,7 +55,6 @@ class AssetAtlasDataSource implements AtlasDataSource {
   List<AtlasJourney>? _journeysCache;
   final Map<String, Map<String, String>> _translationsCache = {};
   final Map<String, List<AtlasRoad>> _roadsCache = {};
-  final Map<String, ui.Image> _imageCache = {};
 
   String _resolvePath(String relativePath) {
     if (relativePath.startsWith('packages/')) {
@@ -88,13 +87,11 @@ class AssetAtlasDataSource implements AtlasDataSource {
     }
   }
 
-  Future<ui.Image> _decodeAssetImage(String key, String assetPath) async {
-    final cached = _imageCache[key];
-    if (cached != null) return cached;
+  Future<ui.Image> _decodeAssetImage(String assetPath) async {
     final bytes = await _loadBytesWithFallback(assetPath);
     final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
     final frame = await codec.getNextFrame();
-    _imageCache[key] = frame.image;
+    codec.dispose();
     return frame.image;
   }
 
@@ -112,7 +109,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
 
   @override
   Future<ui.Image> loadBasemapImage(AtlasBasemap basemap) {
-    return _decodeAssetImage('base_${basemap.id}', basemap.assetPath);
+    return _decodeAssetImage(basemap.assetPath);
   }
 
   @override
@@ -120,7 +117,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
     final path = basemap.landMaskAssetPath;
     if (path == null || path.isEmpty) return null;
     try {
-      return await _decodeAssetImage('mask_${basemap.id}', path);
+      return await _decodeAssetImage(path);
     } catch (_) {
       return null;
     }
@@ -135,7 +132,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
     if (!basemap.hasTiles) return null;
     final path = basemap.tileAssetPath(col, row);
     try {
-      return await _decodeAssetImage('tile_${basemap.id}_${col}_$row', path);
+      return await _decodeAssetImage(path);
     } catch (_) {
       return null;
     }
@@ -149,7 +146,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
   ) async {
     final path = layer.tileAssetPath(col, row);
     try {
-      return await _decodeAssetImage('detail_${layer.id}_${col}_$row', path);
+      return await _decodeAssetImage(path);
     } catch (_) {
       return null;
     }

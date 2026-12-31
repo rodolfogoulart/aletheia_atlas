@@ -229,6 +229,24 @@ void main() {
       controller.clearReferenceFilter();
       expect(controller.activeReference, isNull);
 
+      // Visible-only label hit-testing & co-located nearbyPlaces
+      final jerusalem =
+          controller.allPlaces.firstWhere((p) => p.slug == 'jerusalem');
+      final nearby = controller.nearbyPlaces(jerusalem);
+      expect(nearby, isNotEmpty);
+
+      controller.setRenderedHitTargets([
+        AtlasRenderedHitTarget(
+          place: jerusalem,
+          markerPos: const Offset(400, 300),
+          labelRect: const Rect.fromLTWH(407, 292, 68, 16),
+        ),
+      ]);
+      // Clicking directly on the "Jerusalem" label text hits Jerusalem (never an invisible sub-place)
+      expect(controller.hitTestPlace(const Offset(445, 300))?.id, jerusalem.id);
+      // Clicking far from any rendered target returns null
+      expect(controller.hitTestPlace(const Offset(100, 100)), isNull);
+
       controller.dispose();
     });
   });
