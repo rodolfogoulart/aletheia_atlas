@@ -876,6 +876,7 @@ class AtlasPlaceDetailCard extends StatelessWidget {
     required this.theme,
     required this.onClose,
     this.onVerseReferenceTap,
+    this.onOpenLink,
   });
 
   final AtlasController controller;
@@ -885,16 +886,18 @@ class AtlasPlaceDetailCard extends StatelessWidget {
   final AtlasThemeData theme;
   final VoidCallback onClose;
   final ValueChanged<String>? onVerseReferenceTap;
+  final ValueChanged<Uri>? onOpenLink;
 
   @override
   Widget build(BuildContext context) {
     final s = controller.strings;
     final refs = place.verses.take(12).toList(growable: false);
     final localizedName = controller.placeName(place);
-    final photo = place.photo;
+    final photos = place.photos;
+    final bmUrl = place.bibleMapperImageFinderUrl;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 350, maxHeight: 310),
+      constraints: const BoxConstraints(maxWidth: 350, maxHeight: 330),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: _hudDecoration(theme),
@@ -961,34 +964,65 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (photo != null) ...[
+              if (photos.isNotEmpty || (onOpenLink != null && bmUrl != null)) ...[
                 const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: theme.accentColor,
-                    side: BorderSide(
-                        color: theme.accentColor.withValues(alpha: 0.5)),
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                  ),
-                  onPressed: () => showAtlasPlacePhotoDialog(
-                    context: context,
-                    placeName: localizedName,
-                    photo: photo,
-                    strings: s,
-                    theme: theme,
-                  ),
-                  icon: const Icon(Icons.photo_camera_outlined, size: 16),
-                  label: Text(
-                    s.viewPhoto,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (photos.isNotEmpty)
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: theme.accentColor,
+                          side: BorderSide(
+                            color: theme.accentColor.withValues(alpha: 0.5),
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                        ),
+                        onPressed: () => showAtlasPlacePhotoDialog(
+                          context: context,
+                          placeName: localizedName,
+                          photos: photos,
+                          strings: s,
+                          theme: theme,
+                          bibleMapperUrl: bmUrl,
+                          onOpenLink: onOpenLink,
+                        ),
+                        icon: const Icon(Icons.photo_library_outlined, size: 16),
+                        label: Text(
+                          s.viewPhotosLabel(photos.length),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    if (onOpenLink != null && bmUrl != null)
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: theme.hudForegroundColor,
+                          side: BorderSide(color: theme.hudBorderColor),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                        ),
+                        onPressed: () => onOpenLink!(bmUrl),
+                        icon: const Icon(Icons.open_in_new, size: 14),
+                        label: Text(
+                          s.moreOnBibleMapper,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ],
               if (detail?.description != null &&
@@ -1348,152 +1382,284 @@ class AtlasPlaceTypeIcon extends StatelessWidget {
   }
 }
 
-/// Opens a centered dialog displaying the real-world Wikimedia Commons photo
-/// of a biblical site (with zoom via [InteractiveViewer] and graceful offline fallback).
+/// Opens a centered gallery dialog displaying all linked Wikimedia Commons
+/// photographs of a biblical site (with next/previous navigation, zoom via
+/// [InteractiveViewer], graceful offline fallback, and optional BibleMapper link).
 Future<void> showAtlasPlacePhotoDialog({
   required BuildContext context,
   required String placeName,
-  required AtlasPlacePhoto photo,
+  required List<AtlasPlacePhoto> photos,
   required AtlasStrings strings,
   required AtlasThemeData theme,
+  Uri? bibleMapperUrl,
+  ValueChanged<Uri>? onOpenLink,
 }) {
+  if (photos.isEmpty) return Future.value();
   return showDialog<void>(
     context: context,
-    builder: (dialogContext) {
-      return Dialog(
-        backgroundColor: theme.hudSurfaceColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: theme.hudBorderColor),
-        ),
-        insetPadding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680, maxHeight: 560),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Dialog Header
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.photo_camera_outlined,
-                      size: 18,
-                      color: theme.accentColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        placeName,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: theme.hudForegroundColor,
-                        ),
+    builder: (dialogContext) => _AtlasPlacePhotoGalleryDialog(
+      placeName: placeName,
+      photos: photos,
+      strings: strings,
+      theme: theme,
+      bibleMapperUrl: bibleMapperUrl,
+      onOpenLink: onOpenLink,
+    ),
+  );
+}
+
+class _AtlasPlacePhotoGalleryDialog extends StatefulWidget {
+  const _AtlasPlacePhotoGalleryDialog({
+    required this.placeName,
+    required this.photos,
+    required this.strings,
+    required this.theme,
+    this.bibleMapperUrl,
+    this.onOpenLink,
+  });
+
+  final String placeName;
+  final List<AtlasPlacePhoto> photos;
+  final AtlasStrings strings;
+  final AtlasThemeData theme;
+  final Uri? bibleMapperUrl;
+  final ValueChanged<Uri>? onOpenLink;
+
+  @override
+  State<_AtlasPlacePhotoGalleryDialog> createState() =>
+      _AtlasPlacePhotoGalleryDialogState();
+}
+
+class _AtlasPlacePhotoGalleryDialogState
+    extends State<_AtlasPlacePhotoGalleryDialog> {
+  int _index = 0;
+
+  void _prev() {
+    setState(() {
+      _index = (_index - 1 + widget.photos.length) % widget.photos.length;
+    });
+  }
+
+  void _next() {
+    setState(() {
+      _index = (_index + 1) % widget.photos.length;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = widget.photos[_index];
+    final hasMulti = widget.photos.length > 1;
+    final theme = widget.theme;
+    final strings = widget.strings;
+
+    return Dialog(
+      backgroundColor: theme.hudSurfaceColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: theme.hudBorderColor),
+      ),
+      insetPadding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720, maxHeight: 600),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 8, 8),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.photo_library_outlined,
+                    size: 18,
+                    color: theme.accentColor,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      widget.placeName,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: theme.hudForegroundColor,
                       ),
-                    ),
-                    IconButton(
-                      tooltip: strings.close,
-                      onPressed: () => Navigator.of(dialogContext).pop(),
-                      icon: Icon(Icons.close, color: theme.hudForegroundColor),
-                    ),
-                  ],
-                ),
-              ),
-              Divider(height: 1, color: theme.hudBorderColor),
-              // Photo Viewport (zoomable + offline fallback)
-              Flexible(
-                child: Container(
-                  color: const Color(0xFF1C1917),
-                  constraints: const BoxConstraints(minHeight: 240),
-                  child: InteractiveViewer(
-                    minScale: 1.0,
-                    maxScale: 4.0,
-                    child: Image.network(
-                      //photo.url não carrega a imagem
-                      photo.fullUrl,
-                      fit: BoxFit.contain,
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        return Center(
-                          child: CircularProgressIndicator(
-                            value: progress.expectedTotalBytes != null
-                                ? progress.cumulativeBytesLoaded /
-                                    progress.expectedTotalBytes!
-                                : null,
-                            color: theme.accentColor,
-                          ),
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) {
-                        debugPrint(
-                            'Error loading photo for place $placeName: $error');
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.wifi_off,
-                                  size: 36,
-                                  color: Colors.white.withValues(alpha: 0.65),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  strings.photoOfflineError,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.8),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
                     ),
                   ),
-                ),
-              ),
-              // Description & Wikimedia Commons Credit Footer
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (photo.description.isNotEmpty) ...[
-                      Text(
-                        photo.description,
+                  if (hasMulti)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.hudBorderColor.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${_index + 1} / ${widget.photos.length}',
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: theme.hudForegroundColor,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                    ],
-                    Text(
-                      [
-                        '${strings.photoCreditPrefix}: ${photo.credit}',
-                        if (photo.license.isNotEmpty) photo.license,
-                        'Wikimedia Commons',
-                      ].join(' · '),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: theme.hudForegroundColor.withValues(alpha: 0.65),
+                    ),
+                  const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: strings.close,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.close, color: theme.hudForegroundColor),
+                  ),
+                ],
+              ),
+            ),
+            Divider(height: 1, color: theme.hudBorderColor),
+            Flexible(
+              child: Container(
+                color: const Color(0xFF1C1917),
+                constraints: const BoxConstraints(minHeight: 260),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    InteractiveViewer(
+                      key: ValueKey(photo.url),
+                      minScale: 1.0,
+                      maxScale: 4.0,
+                      child: Image.network(
+                        photo.url,
+                        fit: BoxFit.contain,
+                        loadingBuilder: (context, child, progress) {
+                          if (progress == null) return child;
+                          return Center(
+                            child: CircularProgressIndicator(
+                              value: progress.expectedTotalBytes != null
+                                  ? progress.cumulativeBytesLoaded /
+                                      progress.expectedTotalBytes!
+                                  : null,
+                              color: theme.accentColor,
+                            ),
+                          );
+                        },
+                        errorBuilder: (context, error, stackTrace) {
+                          return Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.wifi_off,
+                                    size: 36,
+                                    color: Colors.white.withValues(alpha: 0.65),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    strings.photoOfflineError,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.8),
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ),
+                    if (hasMulti) ...[
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: const Color(0x99000000),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: _prev,
+                            icon: const Icon(Icons.chevron_left),
+                          ),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: IconButton.filled(
+                            style: IconButton.styleFrom(
+                              backgroundColor: const Color(0x99000000),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: _next,
+                            icon: const Icon(Icons.chevron_right),
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (photo.description.isNotEmpty) ...[
+                    Text(
+                      photo.description,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: theme.hudForegroundColor,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          [
+                            '${strings.photoCreditPrefix}: ${photo.credit}',
+                            if (photo.license.isNotEmpty) photo.license,
+                            'Wikimedia Commons',
+                          ].join(' · '),
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: theme.hudForegroundColor
+                                .withValues(alpha: 0.65),
+                          ),
+                        ),
+                      ),
+                      if (widget.onOpenLink != null &&
+                          widget.bibleMapperUrl != null)
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: theme.accentColor,
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: () =>
+                              widget.onOpenLink!(widget.bibleMapperUrl!),
+                          icon: const Icon(Icons.open_in_new, size: 14),
+                          label: Text(
+                            strings.moreOnBibleMapper,
+                            style: const TextStyle(fontSize: 11.5),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }

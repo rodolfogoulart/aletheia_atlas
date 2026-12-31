@@ -157,14 +157,13 @@ class AtlasBasemap {
 class AtlasPlacePhoto {
   const AtlasPlacePhoto({
     required this.url,
-    required this.fullUrl,
     required this.credit,
     this.license = '',
     this.description = '',
   });
 
+  /// Direct Wikimedia Commons image URL (`file_url`).
   final String url;
-  final String fullUrl;
   final String credit;
   final String license;
   final String description;
@@ -172,7 +171,6 @@ class AtlasPlacePhoto {
   factory AtlasPlacePhoto.fromJson(Map<String, dynamic> json) {
     return AtlasPlacePhoto(
       url: json['url'] as String,
-      fullUrl: json['fullUrl'] as String? ?? json['url'] as String,
       credit: json['credit'] as String? ?? 'Wikimedia Commons',
       license: json['license'] as String? ?? '',
       description: json['description'] as String? ?? '',
@@ -198,9 +196,10 @@ class AtlasPlace {
     this.altNames = const [],
     this.modernName,
     this.wikidataId,
+    this.bibleMapperLocId,
     this.yearStart,
     this.yearEnd,
-    this.photo,
+    this.photos = const [],
   });
 
   final String id;
@@ -221,9 +220,25 @@ class AtlasPlace {
   final List<String> altNames;
   final String? modernName;
   final String? wikidataId;
+
+  /// Optional BibleMapper.com location ID for external ImageFinder linking.
+  final int? bibleMapperLocId;
+
   final int? yearStart;
   final int? yearEnd;
-  final AtlasPlacePhoto? photo;
+
+  /// All linked Wikimedia Commons photographs for this biblical place.
+  final List<AtlasPlacePhoto> photos;
+
+  /// External URL to BibleMapper's ImageFinder for this place, if linked.
+  Uri? get bibleMapperImageFinderUrl {
+    final locId = bibleMapperLocId;
+    if (locId == null) return null;
+    final cleanName = name.replaceFirst(RegExp(r'\s+\d+$'), '');
+    return Uri.parse(
+      'https://biblemapper.com/imagefinder/index.html?&locid=$locId&locname=${Uri.encodeComponent(cleanName)}',
+    );
+  }
 
   /// True for major biblical cities/centers (`settlement` with >= 30 verse refs).
   bool get isMajorCity =>
@@ -261,11 +276,13 @@ class AtlasPlace {
       altNames: (json['altNames'] as List<dynamic>?)?.cast<String>() ?? const [],
       modernName: json['modernName'] as String?,
       wikidataId: json['wikidataId'] as String?,
+      bibleMapperLocId: (json['bibleMapperLocId'] as num?)?.toInt(),
       yearStart: (json['yearStart'] as num?)?.toInt(),
       yearEnd: (json['yearEnd'] as num?)?.toInt(),
-      photo: json['photo'] != null
-          ? AtlasPlacePhoto.fromJson(json['photo'] as Map<String, dynamic>)
-          : null,
+      photos: (json['photos'] as List<dynamic>?)
+              ?.map((e) => AtlasPlacePhoto.fromJson(e as Map<String, dynamic>))
+              .toList(growable: false) ??
+          const [],
     );
   }
 
@@ -273,6 +290,7 @@ class AtlasPlace {
     String? name,
     List<String>? altNames,
     String? modernName,
+    List<AtlasPlacePhoto>? photos,
   }) {
     return AtlasPlace(
       id: id,
@@ -289,9 +307,10 @@ class AtlasPlace {
       altNames: altNames ?? this.altNames,
       modernName: modernName ?? this.modernName,
       wikidataId: wikidataId,
+      bibleMapperLocId: bibleMapperLocId,
       yearStart: yearStart,
       yearEnd: yearEnd,
-      photo: photo,
+      photos: photos ?? this.photos,
     );
   }
 }

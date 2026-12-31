@@ -81,6 +81,11 @@ class _AtlasHomePageState extends State<AtlasHomePage> {
             SnackBar(content: Text('Scripture reference: $osisRef')),
           );
         },
+        onOpenLink: (uri) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Open external link: $uri')),
+          );
+        },
       ),
     );
   }

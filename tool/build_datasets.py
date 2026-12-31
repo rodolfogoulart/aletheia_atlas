@@ -248,40 +248,67 @@ def infer_place_years(books: list[str]) -> tuple[int, int] | None:
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 
-def load_openbible_images() -> dict[str, dict]:
+def load_openbible_images() -> tuple[dict[str, dict], dict[str, list[tuple[str, str]]]]:
+    """
+    Loads all 2,424 Wikimedia Commons images from OpenBible's image.jsonl.
+    Returns:
+      - images_by_id: { image_id: { url (file_url), credit, license } }
+      - images_by_modern: { modern_id: [(image_id, clean_description), ...] }
+    """
     img_path = RAW / "openbible" / "image.jsonl"
     if not img_path.exists():
-        return {}
+        return {}, {}
     by_id: dict[str, dict] = {}
+    by_modern: dict[str, list[tuple[str, str]]] = {}
     with img_path.open(encoding="utf-8") as f:
         for line in f:
             if not line.strip():
                 continue
             d = json.loads(line)
             iid = d.get("id")
-            if not iid:
-                continue
-            pattern = d.get("thumbnail_url_pattern") or ""
             file_url = d.get("file_url") or ""
-            thumb_url = pattern.replace("####", "800") if "####" in pattern else file_url
-            if not thumb_url:
+            if not iid or not file_url:
                 continue
-            by_id[iid] = {
-                "url": thumb_url,
-                "fullUrl": file_url or thumb_url,
+            rec = {
+                "url": file_url,
                 "credit": d.get("credit") or d.get("author") or "Wikimedia Commons",
-                "license": d.get("license") or "",
-                "creditUrl": d.get("credit_url") or d.get("url") or "",
             }
-    return by_id
+            if d.get("license"):
+                rec["license"] = d["license"]
+            by_id[iid] = rec
+
+            descs = d.get("descriptions") or {}
+            thumbs = d.get("thumbnails") or {}
+            modern_ids = set(descs.keys()) | set(thumbs.keys())
+            for mid in modern_ids:
+                raw_desc = descs.get(mid) or (
+                    thumbs.get(mid, {}).get("description")
+                    if isinstance(thumbs.get(mid), dict)
+                    else ""
+                ) or ""
+                clean_desc = HTML_TAG_RE.sub("", raw_desc).strip()
+                by_modern.setdefault(mid, []).append((iid, clean_desc))
+    return by_id, by_modern
+
+
+def load_wikimedia_cache() -> dict[str, list[dict]]:
+    cache_path = RAW / "images" / "wikimedia_cache.json"
+    if not cache_path.exists():
+        return {}
+    return json.loads(cache_path.read_text(encoding="utf-8"))
 
 
 def build_places() -> dict[str, dict]:
     src = RAW / "openbible" / "ancient.jsonl"
-    images_by_id = load_openbible_images()
+    images_by_id, images_by_modern = load_openbible_images()
+    wm_cache = load_wikimedia_cache()
     places = []
     by_slug = {}
-    photos_attached = 0
+    # Deduplicated photo store: place_photos.json -> {"images": {id: {...}}, "byPlace": {pid: [[imgId, desc], ...]}}
+    used_images: dict[str, dict] = {}
+    photos_by_place: dict[str, list] = {}
+    extra_img_counter = 0
+    biblemapper_count = 0
     # verse_index: { USFM_BOOK: { "chapter": { "verse": [placeIds...] } } }
     verse_index: dict[str, dict[str, dict[str, list[str]]]] = {}
 
@@ -372,27 +399,65 @@ def build_places() -> dict[str, dict]:
                 entry["yearStart"] = years[0]
                 entry["yearEnd"] = years[1]
 
-            # Attach Wikimedia Commons real photo metadata if available
+            # BibleMapper locid (for external ImageFinder link when onOpenLink is provided)
+            bm_link = (d.get("linked_data") or {}).get("s85af0b")
+            if isinstance(bm_link, dict):
+                bm_ids = bm_link.get("biblemapper_locids_parameters")
+                if isinstance(bm_ids, list) and bm_ids:
+                    entry["bibleMapperLocId"] = int(bm_ids[0])
+                    biblemapper_count += 1
+
+            # Collect ALL Wikimedia Commons photos for this place (no cap!)
+            place_photo_entries = []
+            seen_urls: set[str] = set()
+
+            def add_openbible_img(img_id: str, desc: str):
+                img_info = images_by_id.get(img_id)
+                if not img_info or img_info["url"] in seen_urls:
+                    return
+                seen_urls.add(img_info["url"])
+                used_images[img_id] = img_info
+                place_photo_entries.append([img_id, desc] if desc else [img_id])
+
+            # 1. Primary thumbnail first (if present)
             thumb_meta = (d.get("media") or {}).get("thumbnail") or (
                 (first.get("media") or {}).get("thumbnail")
             )
-            if isinstance(thumb_meta, dict):
-                img_id = thumb_meta.get("image_id")
-                img_info = images_by_id.get(img_id) if img_id else None
-                if img_info:
-                    raw_desc = thumb_meta.get("description") or ""
-                    clean_desc = HTML_TAG_RE.sub("", raw_desc).strip()
-                    photo_obj = {
-                        "url": img_info["url"],
-                        "fullUrl": img_info["fullUrl"],
-                        "credit": img_info["credit"],
-                    }
-                    if img_info["license"]:
-                        photo_obj["license"] = img_info["license"]
-                    if clean_desc:
-                        photo_obj["description"] = clean_desc
-                    entry["photo"] = photo_obj
-                    photos_attached += 1
+            if isinstance(thumb_meta, dict) and thumb_meta.get("image_id"):
+                raw_desc = thumb_meta.get("description") or ""
+                add_openbible_img(
+                    thumb_meta["image_id"], HTML_TAG_RE.sub("", raw_desc).strip()
+                )
+
+            # 2. All images linked via modern_associations (sorted by association score desc)
+            sorted_mods = sorted(
+                (mod_assoc or {}).items(),
+                key=lambda kv: -(kv[1].get("score", 0) or 0),
+            )
+            for mid, _ in sorted_mods:
+                for img_id, desc in images_by_modern.get(mid, ()):
+                    add_openbible_img(img_id, desc)
+
+            # 3. Enriched Wikimedia Commons API photos (cached in tool/raw_data/images/)
+            for extra in wm_cache.get(pid, ()):
+                u = extra.get("url") or ""
+                if not u or u in seen_urls:
+                    continue
+                seen_urls.add(u)
+                extra_img_counter += 1
+                eid = f"wm{extra_img_counter}"
+                rec = {
+                    "url": u,
+                    "credit": extra.get("credit") or "Wikimedia Commons",
+                }
+                if extra.get("license"):
+                    rec["license"] = extra["license"]
+                used_images[eid] = rec
+                desc = (extra.get("description") or "").strip()
+                place_photo_entries.append([eid, desc] if desc else [eid])
+
+            if place_photo_entries:
+                photos_by_place[pid] = place_photo_entries
             if alt_names:
                 entry["altNames"] = alt_names
             if modern_name and modern_name != name:
@@ -411,8 +476,24 @@ def build_places() -> dict[str, dict]:
         encoding="utf-8",
     )
     print(
-        f"[places] Wrote {len(places)} places ({photos_attached} with Wikimedia photos) "
+        f"[places] Wrote {len(places)} places ({biblemapper_count} with BibleMapper ID) "
         f"-> {out_path.name} ({out_path.stat().st_size / 1024:.1f} KB)"
+    )
+
+    photos_path = OUT / "place_photos.json"
+    photos_path.write_text(
+        json.dumps(
+            {"images": used_images, "byPlace": photos_by_place},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ),
+        encoding="utf-8",
+    )
+    total_links = sum(len(v) for v in photos_by_place.values())
+    print(
+        f"[photos] Wrote {len(used_images)} unique Wikimedia photos across "
+        f"{len(photos_by_place)} places ({total_links} total links) "
+        f"-> {photos_path.name} ({photos_path.stat().st_size / 1024:.1f} KB)"
     )
 
     vi_path = OUT / "verse_index.json"

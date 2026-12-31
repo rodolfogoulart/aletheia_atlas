@@ -160,11 +160,57 @@ class AssetAtlasDataSource implements AtlasDataSource {
     if (_placesCache != null) return _placesCache!;
     final raw = await _loadStringWithFallback('assets/data/places.json');
     final map = jsonDecode(raw) as Map<String, dynamic>;
-    final list = (map['places'] as List<dynamic>)
-        .map((e) => AtlasPlace.fromJson(e as Map<String, dynamic>))
-        .toList(growable: false);
+
+    // Hydrate deduplicated multi-photo lists from place_photos.json
+    final photosByPlace = await _loadPlacePhotosMap();
+
+    final list = (map['places'] as List<dynamic>).map((e) {
+      final place = AtlasPlace.fromJson(e as Map<String, dynamic>);
+      final extraPhotos = photosByPlace[place.id];
+      if (extraPhotos != null && extraPhotos.isNotEmpty) {
+        return place.copyWith(photos: extraPhotos);
+      }
+      return place;
+    }).toList(growable: false);
+
     _placesCache = list;
     return list;
+  }
+
+  Future<Map<String, List<AtlasPlacePhoto>>> _loadPlacePhotosMap() async {
+    try {
+      final raw = await _loadStringWithFallback('assets/data/place_photos.json');
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final imagesRaw = map['images'] as Map<String, dynamic>? ?? const {};
+      final byPlaceRaw = map['byPlace'] as Map<String, dynamic>? ?? const {};
+
+      final result = <String, List<AtlasPlacePhoto>>{};
+      for (final entry in byPlaceRaw.entries) {
+        final items = entry.value as List<dynamic>;
+        final photos = <AtlasPlacePhoto>[];
+        for (final item in items) {
+          final pair = item as List<dynamic>;
+          final imgId = pair[0] as String;
+          final desc = pair.length > 1 ? (pair[1] as String? ?? '') : '';
+          final img = imagesRaw[imgId] as Map<String, dynamic>?;
+          if (img == null) continue;
+          photos.add(
+            AtlasPlacePhoto(
+              url: img['url'] as String,
+              credit: img['credit'] as String? ?? 'Wikimedia Commons',
+              license: img['license'] as String? ?? '',
+              description: desc,
+            ),
+          );
+        }
+        if (photos.isNotEmpty) {
+          result[entry.key] = List.unmodifiable(photos);
+        }
+      }
+      return result;
+    } catch (_) {
+      return const {};
+    }
   }
 
   @override

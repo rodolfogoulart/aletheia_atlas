@@ -38,6 +38,7 @@ class AtlasStrings {
     required this.photoOfflineError,
     required this.close,
     required this.photoCreditPrefix,
+    required this.moreOnBibleMapper,
   });
 
   final bool isPortuguese;
@@ -71,6 +72,12 @@ class AtlasStrings {
   final String photoOfflineError;
   final String close;
   final String photoCreditPrefix;
+  final String moreOnBibleMapper;
+
+  String viewPhotosLabel(int count) {
+    if (count <= 1) return viewPhoto;
+    return isPortuguese ? 'Ver fotos ($count)' : 'View photos ($count)';
+  }
 
   static const en = AtlasStrings._(
     isPortuguese: false,
@@ -104,6 +111,7 @@ class AtlasStrings {
     photoOfflineError: 'Unable to load photo. Check your internet connection.',
     close: 'Close',
     photoCreditPrefix: 'Photo',
+    moreOnBibleMapper: 'More photos (BibleMapper)',
   );
 
   static const pt = AtlasStrings._(
@@ -138,6 +146,7 @@ class AtlasStrings {
     photoOfflineError: 'Não foi possível carregar a foto. Verifique sua conexão com a internet.',
     close: 'Fechar',
     photoCreditPrefix: 'Foto',
+    moreOnBibleMapper: 'Mais fotos (BibleMapper)',
   );
 
   static AtlasStrings of(Locale? locale) {

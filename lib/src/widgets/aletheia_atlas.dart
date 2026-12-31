@@ -34,6 +34,7 @@ class AletheiaAtlas extends StatefulWidget {
     this.onVerseReferenceTap,
     this.onEraSelected,
     this.onJourneySelected,
+    this.onOpenLink,
     this.placeDetailBuilder,
   });
 
@@ -68,6 +69,10 @@ class AletheiaAtlas extends StatefulWidget {
 
   /// Called when the active biblical journey changes.
   final ValueChanged<AtlasJourney?>? onJourneySelected;
+
+  /// Optional callback invoked when the user taps an external link (such as
+  /// BibleMapper's ImageFinder). When `null`, external link buttons are hidden.
+  final ValueChanged<Uri>? onOpenLink;
 
   /// Optional custom widget builder for the selected place detail card.
   final AtlasPlaceDetailBuilder? placeDetailBuilder;
@@ -465,6 +470,7 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
                               theme: theme,
                               onClose: () => _controller.selectPlace(null),
                               onVerseReferenceTap: widget.onVerseReferenceTap,
+                              onOpenLink: widget.onOpenLink,
                             ),
                     ),
 

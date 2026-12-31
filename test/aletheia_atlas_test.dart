@@ -107,7 +107,18 @@ void main() {
       expect(jerusalem.yearEnd, isNotNull);
       expect(jerusalem.subtype, 'settlement');
       expect(jerusalem.isMajorCity, isTrue);
-      expect(places.where((p) => p.photo != null).length, greaterThan(200));
+      expect(jerusalem.photos, isNotEmpty);
+      expect(jerusalem.photos.first.url, startsWith('https://upload.wikimedia.org/'));
+      expect(jerusalem.photos.first.url, isNot(contains('/thumb/')));
+      expect(places.where((p) => p.photos.isNotEmpty).length, greaterThan(1000));
+      expect(places.where((p) => p.photos.length > 1).length, greaterThan(800));
+      expect(places.where((p) => p.bibleMapperLocId != null).length, greaterThan(400));
+      final abana = places.firstWhere((p) => p.slug == 'abana');
+      expect(abana.bibleMapperLocId, 1015);
+      expect(
+        abana.bibleMapperImageFinderUrl.toString(),
+        contains('locid=1015'),
+      );
       expect(eras.first.localizedName(const Locale('pt')), 'Os Patriarcas');
       expect(journeys.last.localizedName(const Locale('pt')), 'Viagem a Roma');
     });
