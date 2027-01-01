@@ -97,8 +97,6 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
   double _lastScale = 1.0;
   double _lastRotation = 0.0;
   Offset? _doubleTapLocalPos;
-  bool _isRightDragging = false;
-  Offset? _lastRightDragPos;
 
   @override
   void initState() {
@@ -206,37 +204,7 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
     }
   }
 
-  void _handlePointerDown(PointerDownEvent event) {
-    if (event.buttons == kSecondaryMouseButton) {
-      _animController.stop();
-      _isRightDragging = true;
-      _lastRightDragPos = event.localPosition;
-    }
-  }
-
-  void _handlePointerMove(PointerMoveEvent event) {
-    if (_isRightDragging && (event.buttons & kSecondaryMouseButton) != 0) {
-      final prev = _lastRightDragPos;
-      if (prev != null) {
-        final delta = event.localPosition - prev;
-        // Vertical right-drag adjusts 2.5D perspective tilt (pitch)
-        _controller.setPitch(_controller.pitch - delta.dy * 0.006);
-        // Horizontal right-drag adjusts bearing rotation
-        if (widget.uiConfig.enableRotation) {
-          _controller.setRotation(_controller.rotation + delta.dx * 0.005);
-        }
-      }
-      _lastRightDragPos = event.localPosition;
-    }
-  }
-
-  void _handlePointerUp(PointerUpEvent event) {
-    _isRightDragging = false;
-    _lastRightDragPos = null;
-  }
-
   void _handleScaleStart(ScaleStartDetails details) {
-    if (_isRightDragging) return;
     _animController.stop();
     _lastFocalPoint = details.localFocalPoint;
     _lastScale = 1.0;
@@ -244,7 +212,6 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
   }
 
   void _handleScaleUpdate(ScaleUpdateDetails details) {
-    if (_isRightDragging) return;
     final prevFocal = _lastFocalPoint;
     if (prevFocal != null) {
       final delta = details.localFocalPoint - prevFocal;
@@ -325,9 +292,6 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
                         : SystemMouseCursors.grab,
                     child: Listener(
                       onPointerSignal: _handlePointerSignal,
-                      onPointerDown: _handlePointerDown,
-                      onPointerMove: _handlePointerMove,
-                      onPointerUp: _handlePointerUp,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onScaleStart: _handleScaleStart,

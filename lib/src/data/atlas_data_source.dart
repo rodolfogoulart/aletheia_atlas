@@ -14,13 +14,22 @@ import '../models/atlas_models.dart';
 abstract interface class AtlasDataSource {
   Future<List<AtlasBasemap>> loadBasemaps();
   Future<ui.Image> loadBasemapImage(AtlasBasemap basemap);
-  Future<ui.Image?> loadLandMaskImage(AtlasBasemap basemap);
-  Future<ui.Image?> loadBasemapTile(AtlasBasemap basemap, int col, int row);
+  Future<ui.Image?> loadLandMaskImage(
+    AtlasBasemap basemap, {
+    int? targetWidth,
+  });
+  Future<ui.Image?> loadBasemapTile(
+    AtlasBasemap basemap,
+    int col,
+    int row, {
+    int? targetWidth,
+  });
   Future<ui.Image?> loadDetailTile(
     AtlasDetailTileLayer layer,
     int col,
-    int row,
-  );
+    int row, {
+    int? targetWidth,
+  });
   Future<List<AtlasPlace>> loadPlaces();
   Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale);
   /// Full untruncated verse index keyed by USFM book -> chapter -> verse -> placeIds.
@@ -30,9 +39,12 @@ abstract interface class AtlasDataSource {
   Future<List<AtlasEra>> loadEras();
   Future<List<AtlasJourney>> loadJourneys();
 
-  /// Loads enriched details for a selected place (descriptions, verse texts,
-  /// user notes, etc.).
-  Future<AtlasPlaceDetail?> loadPlaceDetail(AtlasPlace place);
+  /// Loads enriched details for a selected place (descriptions, events, people,
+  /// books written, ancient names, Pleiades link, verse texts, user notes).
+  Future<AtlasPlaceDetail?> loadPlaceDetail(
+    AtlasPlace place, {
+    ui.Locale? locale,
+  });
 }
 
 /// Default offline [AtlasDataSource] reading bundled JSON & WebP assets.
@@ -54,6 +66,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
   List<AtlasEra>? _erasCache;
   List<AtlasJourney>? _journeysCache;
   final Map<String, Map<String, String>> _translationsCache = {};
+  final Map<String, Map<String, dynamic>> _knowledgeCache = {};
   final Map<String, List<AtlasRoad>> _roadsCache = {};
 
   String _resolvePath(String relativePath) {
@@ -87,9 +100,15 @@ class AssetAtlasDataSource implements AtlasDataSource {
     }
   }
 
-  Future<ui.Image> _decodeAssetImage(String assetPath) async {
+  Future<ui.Image> _decodeAssetImage(
+    String assetPath, {
+    int? targetWidth,
+  }) async {
     final bytes = await _loadBytesWithFallback(assetPath);
-    final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
+    final codec = await ui.instantiateImageCodec(
+      bytes.buffer.asUint8List(),
+      targetWidth: targetWidth,
+    );
     final frame = await codec.getNextFrame();
     codec.dispose();
     return frame.image;
@@ -113,11 +132,14 @@ class AssetAtlasDataSource implements AtlasDataSource {
   }
 
   @override
-  Future<ui.Image?> loadLandMaskImage(AtlasBasemap basemap) async {
+  Future<ui.Image?> loadLandMaskImage(
+    AtlasBasemap basemap, {
+    int? targetWidth,
+  }) async {
     final path = basemap.landMaskAssetPath;
     if (path == null || path.isEmpty) return null;
     try {
-      return await _decodeAssetImage(path);
+      return await _decodeAssetImage(path, targetWidth: targetWidth);
     } catch (_) {
       return null;
     }
@@ -127,12 +149,13 @@ class AssetAtlasDataSource implements AtlasDataSource {
   Future<ui.Image?> loadBasemapTile(
     AtlasBasemap basemap,
     int col,
-    int row,
-  ) async {
+    int row, {
+    int? targetWidth,
+  }) async {
     if (!basemap.hasTiles) return null;
     final path = basemap.tileAssetPath(col, row);
     try {
-      return await _decodeAssetImage(path);
+      return await _decodeAssetImage(path, targetWidth: targetWidth);
     } catch (_) {
       return null;
     }
@@ -142,11 +165,12 @@ class AssetAtlasDataSource implements AtlasDataSource {
   Future<ui.Image?> loadDetailTile(
     AtlasDetailTileLayer layer,
     int col,
-    int row,
-  ) async {
+    int row, {
+    int? targetWidth,
+  }) async {
     final path = layer.tileAssetPath(col, row);
     try {
-      return await _decodeAssetImage(path);
+      return await _decodeAssetImage(path, targetWidth: targetWidth);
     } catch (_) {
       return null;
     }
@@ -308,10 +332,58 @@ class AssetAtlasDataSource implements AtlasDataSource {
     return list;
   }
 
+  Future<Map<String, dynamic>> _loadKnowledgeMap(ui.Locale? locale) async {
+    final lang = locale?.languageCode.toLowerCase() == 'pt' ? 'pt' : 'en';
+    final cached = _knowledgeCache[lang];
+    if (cached != null) return cached;
+    try {
+      final raw = await _loadStringWithFallback(
+        'assets/data/place_knowledge_$lang.json',
+      );
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final placesMap = map['places'] as Map<String, dynamic>? ?? const {};
+      _knowledgeCache[lang] = placesMap;
+      return placesMap;
+    } catch (_) {
+      return const {};
+    }
+  }
+
   @override
-  Future<AtlasPlaceDetail?> loadPlaceDetail(AtlasPlace place) async {
+  Future<AtlasPlaceDetail?> loadPlaceDetail(
+    AtlasPlace place, {
+    ui.Locale? locale,
+  }) async {
+    final knowledge = await _loadKnowledgeMap(locale);
+    final entry = knowledge[place.id] as Map<String, dynamic>?;
+
+    final events = (entry?['events'] as List<dynamic>?)
+            ?.map((e) => AtlasPlaceEvent.fromJson(e as Map<String, dynamic>))
+            .toList(growable: false) ??
+        const <AtlasPlaceEvent>[];
+
+    final pleiadesRaw = entry?['pleiadesUrl'] as String?;
+
     return AtlasPlaceDetail(
       place: place,
+      description: entry?['summary'] as String?,
+      events: events,
+      peopleBorn:
+          (entry?['peopleBorn'] as List<dynamic>?)?.cast<String>() ?? const [],
+      peopleDied:
+          (entry?['peopleDied'] as List<dynamic>?)?.cast<String>() ?? const [],
+      peopleVisited:
+          (entry?['peopleVisited'] as List<dynamic>?)?.cast<String>() ??
+              const [],
+      booksWritten:
+          (entry?['booksWritten'] as List<dynamic>?)?.cast<String>() ??
+              const [],
+      ancientNames:
+          (entry?['ancientNames'] as List<dynamic>?)?.cast<String>() ??
+              const [],
+      pleiadesUrl: pleiadesRaw != null && pleiadesRaw.isNotEmpty
+          ? Uri.tryParse(pleiadesRaw)
+          : null,
       verseExcerpts: place.verses
           .map((ref) => AtlasVerseExcerpt(reference: ref, text: ''))
           .toList(growable: false),
@@ -334,20 +406,29 @@ class DelegatingAtlasDataSource implements AtlasDataSource {
       delegate.loadBasemapImage(basemap);
 
   @override
-  Future<ui.Image?> loadLandMaskImage(AtlasBasemap basemap) =>
-      delegate.loadLandMaskImage(basemap);
+  Future<ui.Image?> loadLandMaskImage(
+    AtlasBasemap basemap, {
+    int? targetWidth,
+  }) =>
+      delegate.loadLandMaskImage(basemap, targetWidth: targetWidth);
 
   @override
-  Future<ui.Image?> loadBasemapTile(AtlasBasemap basemap, int col, int row) =>
-      delegate.loadBasemapTile(basemap, col, row);
+  Future<ui.Image?> loadBasemapTile(
+    AtlasBasemap basemap,
+    int col,
+    int row, {
+    int? targetWidth,
+  }) =>
+      delegate.loadBasemapTile(basemap, col, row, targetWidth: targetWidth);
 
   @override
   Future<ui.Image?> loadDetailTile(
     AtlasDetailTileLayer layer,
     int col,
-    int row,
-  ) =>
-      delegate.loadDetailTile(layer, col, row);
+    int row, {
+    int? targetWidth,
+  }) =>
+      delegate.loadDetailTile(layer, col, row, targetWidth: targetWidth);
 
   @override
   Future<List<AtlasPlace>> loadPlaces() => delegate.loadPlaces();
@@ -374,6 +455,9 @@ class DelegatingAtlasDataSource implements AtlasDataSource {
   Future<List<AtlasJourney>> loadJourneys() => delegate.loadJourneys();
 
   @override
-  Future<AtlasPlaceDetail?> loadPlaceDetail(AtlasPlace place) =>
-      delegate.loadPlaceDetail(place);
+  Future<AtlasPlaceDetail?> loadPlaceDetail(
+    AtlasPlace place, {
+    ui.Locale? locale,
+  }) =>
+      delegate.loadPlaceDetail(place, locale: locale);
 }

@@ -329,13 +329,40 @@ class AtlasVerseExcerpt {
   final String? translation;
 }
 
-/// Enriched place details loaded on demand when a user selects a place.
+/// A historical biblical event linked to a place (from Viz.Bible).
+@immutable
+class AtlasPlaceEvent {
+  const AtlasPlaceEvent({
+    required this.title,
+    this.year,
+  });
+
+  final String title;
+  final int? year;
+
+  factory AtlasPlaceEvent.fromJson(Map<String, dynamic> json) {
+    return AtlasPlaceEvent(
+      title: json['title'] as String,
+      year: (json['year'] as num?)?.toInt(),
+    );
+  }
+}
+
+/// Enriched place details loaded on demand when a user selects a place
+/// (combining Viz.Bible, Easton's Bible Dictionary, Pleiades, or host app DB).
 @immutable
 class AtlasPlaceDetail {
   const AtlasPlaceDetail({
     required this.place,
     this.description,
     this.verseExcerpts = const [],
+    this.events = const [],
+    this.peopleBorn = const [],
+    this.peopleDied = const [],
+    this.peopleVisited = const [],
+    this.booksWritten = const [],
+    this.ancientNames = const [],
+    this.pleiadesUrl,
     this.imageUrl,
     this.imageCredit,
     this.extra = const {},
@@ -344,9 +371,21 @@ class AtlasPlaceDetail {
   final AtlasPlace place;
   final String? description;
   final List<AtlasVerseExcerpt> verseExcerpts;
+  final List<AtlasPlaceEvent> events;
+  final List<String> peopleBorn;
+  final List<String> peopleDied;
+  final List<String> peopleVisited;
+  final List<String> booksWritten;
+  final List<String> ancientNames;
+  final Uri? pleiadesUrl;
   final String? imageUrl;
   final String? imageCredit;
   final Map<String, dynamic> extra;
+
+  bool get hasPeople =>
+      peopleBorn.isNotEmpty ||
+      peopleDied.isNotEmpty ||
+      peopleVisited.isNotEmpty;
 }
 
 enum AtlasRoadType { main, secondary }

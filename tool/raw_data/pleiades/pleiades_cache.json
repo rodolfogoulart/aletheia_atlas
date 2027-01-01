@@ -1,0 +1,3097 @@
+{
+  "1001911": {
+    "id": "1001911",
+    "uri": "https://pleiades.stoa.org/places/1001911",
+    "description": "An ancient place, cited: BAtlas 102 F4 no. 25 (Lykaonia)",
+    "ancientNames": [
+      "Lykaonia"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "1004": {
+    "id": "1004",
+    "uri": "https://pleiades.stoa.org/places/1004",
+    "description": "A body of water separating the Apennine Peninsula of Italy from the Balkan Peninsula.",
+    "ancientNames": [
+      "Hadriaticum",
+      "Adriaticum",
+      "Superum Mare",
+      "Iónios kólpos",
+      "Adriatic Sea"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "1043": {
+    "id": "1043",
+    "uri": "https://pleiades.stoa.org/places/1043",
+    "description": "The Mediterranean Sea or Mare Nostrum is a sea connected to the Atlantic Ocean that is surrounded almost completely by land.",
+    "ancientNames": [
+      "Internum Mare",
+      "Mediterranean Sea",
+      "Mare Intestinum",
+      "Mare Nostrum",
+      "Tâmtu elītu"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "1052": {
+    "id": "1052",
+    "uri": "https://pleiades.stoa.org/places/1052",
+    "description": "The Italian peninsula extending northward to the Alps as recognized by the Romans.",
+    "ancientNames": [
+      "Italia"
+    ],
+    "minDate": -30,
+    "maxDate": 300
+  },
+  "122919705": {
+    "id": "122919705",
+    "uri": "https://pleiades.stoa.org/places/122919705",
+    "description": "A town mentioned in Neo-Assyrian sources. It has been identified modern Tell Rifʿat, which is about 25 km north of Aleppo.",
+    "ancientNames": [
+      "Tell Rif'at",
+      "Arpadda",
+      "Arpaddāja, Arpaddāya",
+      "Arpada"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "156668177": {
+    "id": "156668177",
+    "uri": "https://pleiades.stoa.org/places/156668177",
+    "description": "A village located near Jerusalem, at the Mount of Olives.",
+    "ancientNames": [
+      "Bethania",
+      "Al-Eizariya"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "180354033": {
+    "id": "180354033",
+    "uri": "https://pleiades.stoa.org/places/180354033",
+    "description": "Settlement in northern Palestine inhabited from the Early Bronze Age through the Mamluk period.",
+    "ancientNames": [
+      "Tel Yoqne‘am, Tel Yokneam, Tel Yokne‘am",
+      "Caymont",
+      "Tell Qamun"
+    ],
+    "minDate": -3300,
+    "maxDate": 2100
+  },
+  "214160492": {
+    "id": "214160492",
+    "uri": "https://pleiades.stoa.org/places/214160492",
+    "description": "An eastern Anatolian kingdom on the eastern shore of Lake Van. Originating from a regional collection of principalities first mentioned in the 13th century BCE, it had become a single political entity by the 9th century BCE.",
+    "ancientNames": [
+      "Owrartow",
+      "mat uruatri, mat uratri, mat uruartri",
+      "Urartu",
+      "Biai",
+      "Biainili"
+    ],
+    "minDate": -1600,
+    "maxDate": 2100
+  },
+  "260940008": {
+    "id": "260940008",
+    "uri": "https://pleiades.stoa.org/places/260940008",
+    "description": "A settlement which originally dates to the Chalcolithic period.",
+    "ancientNames": [
+      "Bethela",
+      "Bethega"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "26356565": {
+    "id": "26356565",
+    "uri": "https://pleiades.stoa.org/places/26356565",
+    "description": "Magidû or Megiddo (modern Tell al-Mutesellim, \"The Tell of the Governor\") is an ancient settlement mound located in northern Israel near Kibbutz Megiddo, about 30 km southeast of Haifa.",
+    "ancientNames": [
+      "Tel Megiddo",
+      "Magadû",
+      "Magidû",
+      "Magidunu",
+      "Megiddo"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "29475": {
+    "id": "29475",
+    "uri": "https://pleiades.stoa.org/places/29475",
+    "description": "The Arabian peninsula.",
+    "ancientNames": [
+      "Arabia",
+      "Arubu",
+      "Cezīretü’l-‘Arab"
+    ],
+    "minDate": -720,
+    "maxDate": 1599
+  },
+  "29492": {
+    "id": "29492",
+    "uri": "https://pleiades.stoa.org/places/29492",
+    "description": "Aššur, later Māt Aššur ('the land of the god Aššur'), grew from a small city-state and important trading center to a powerful, wide-spread empire.",
+    "ancientNames": [
+      "Māt-Aššur",
+      "Subartu",
+      "Subaru",
+      "Šubartum",
+      "Assyria"
+    ],
+    "minDate": -2000,
+    "maxDate": 640
+  },
+  "296331453": {
+    "id": "296331453",
+    "uri": "https://pleiades.stoa.org/places/296331453",
+    "description": "Mountain located north of the city of Neapolis.",
+    "ancientNames": [
+      "Ebal, Eybal"
+    ],
+    "minDate": 2000,
+    "maxDate": 2099
+  },
+  "344491": {
+    "id": "344491",
+    "uri": "https://pleiades.stoa.org/places/344491",
+    "description": "The Gulf of Sidra.",
+    "ancientNames": [
+      "Syrtis Maior",
+      "megale Syrtis",
+      "Gulf of Sidra",
+      "Khalīj Sirt"
+    ],
+    "minDate": -330,
+    "maxDate": 2099
+  },
+  "373778": {
+    "id": "373778",
+    "uri": "https://pleiades.stoa.org/places/373778",
+    "description": "An ancient Greek city founded in eastern Libya ca. 630 B.C., Cyrene later became part of the Roman Empire (ca. 74 B.C.). The site was added to the UNESCO World Heritage List in 1982.",
+    "ancientNames": [
+      "Cyrene",
+      "Klaudiopolis",
+      "Cyrenis colonia",
+      "Shaḥḥāt, Shahhat"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "422927": {
+    "id": "422927",
+    "uri": "https://pleiades.stoa.org/places/422927",
+    "description": "An ancient road station on the Via Appia located 69 km southeast of Rome.",
+    "ancientNames": [
+      "Forum Appii"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "423025": {
+    "id": "423025",
+    "uri": "https://pleiades.stoa.org/places/423025",
+    "description": "The capital of the Roman Republic and Empire.",
+    "ancientNames": [
+      "Roma, Rōma",
+      "Rome",
+      "Rhome, Rhṓmē, Rome",
+      "Romē",
+      "Rom"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "423106": {
+    "id": "423106",
+    "uri": "https://pleiades.stoa.org/places/423106",
+    "description": "A statio at the point where the Via Appia crosses the Via Ninfina.",
+    "ancientNames": [
+      "Tres Tabernae",
+      "Tres Tabernas"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "431124909": {
+    "id": "431124909",
+    "uri": "https://pleiades.stoa.org/places/431124909",
+    "description": "A town mentioned in Neo-Assyrian sources; the modern site is Riblah, located ca. 35 km south of Ḥomṣ.",
+    "ancientNames": [
+      "Riblah",
+      "Rablê"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "432223402": {
+    "id": "432223402",
+    "uri": "https://pleiades.stoa.org/places/432223402",
+    "description": "City 30 km west of Jerusalem inhabited from the Bronze Age until its destruction in 701 CE.",
+    "ancientNames": [
+      "Tel Bet Shemesh, Beit Semes, Beit Şemeș, Beit-Shemesh, Bejt-Shemesh, Bet Schemesch",
+      "'Ain Shems"
+    ],
+    "minDate": -3300,
+    "maxDate": 2100
+  },
+  "432815": {
+    "id": "432815",
+    "uri": "https://pleiades.stoa.org/places/432815",
+    "description": "A maritime city of Campania situated on the Phlegrean Peninsula. The settlement started as a Greek colony and became a Roman colony under the name Puteoli in 194 B.C.",
+    "ancientNames": [
+      "Dikaiarcheia",
+      "Puteoli",
+      "Pozzuoli",
+      "Potíoloi",
+      "Colonia Neronensis Claudia Augusta"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "452416": {
+    "id": "452416",
+    "uri": "https://pleiades.stoa.org/places/452416",
+    "description": "A site with settlement origins in the Bronze and Iron Ages, Rhegion was eventually colonized by Chalcis in either 743 or 730 BCE.",
+    "ancientNames": [
+      "Rhegion",
+      "Regium",
+      "Reggio di Calabria"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "462311": {
+    "id": "462311",
+    "uri": "https://pleiades.stoa.org/places/462311",
+    "description": "The island of Malta, located in the Mediterranean Sea between Sicily and Libya.",
+    "ancientNames": [
+      "Melita",
+      "Malta",
+      "Cezīre-i Malṭa"
+    ],
+    "minDate": -330,
+    "maxDate": 1599
+  },
+  "462503": {
+    "id": "462503",
+    "uri": "https://pleiades.stoa.org/places/462503",
+    "description": "An important ancient city on the island of Sicily.",
+    "ancientNames": [
+      "Syracusae",
+      "Syrakousai",
+      "Syracuse",
+      "Syrakus",
+      "Siracusa"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "465843763": {
+    "id": "465843763",
+    "uri": "https://pleiades.stoa.org/places/465843763",
+    "description": "Central coastal plain between the Carmel and Joppe in modern Israel.",
+    "ancientNames": [
+      "Saron",
+      "Assaron",
+      "HaSharon",
+      "Şerrān"
+    ],
+    "minDate": -587,
+    "maxDate": 1599
+  },
+  "481865": {
+    "id": "481865",
+    "uri": "https://pleiades.stoa.org/places/481865",
+    "description": "Illyricum was a Roman province that existed from 167 BC until AD 10.",
+    "ancientNames": [
+      "Illyricum"
+    ],
+    "minDate": -550,
+    "maxDate": -30
+  },
+  "491526": {
+    "id": "491526",
+    "uri": "https://pleiades.stoa.org/places/491526",
+    "description": "An ancient road station and settlement along the Via Egnatia in Mygdonia, between Amphipolis and Thessaoniki. Located near the modern municipality of Nea Apollonia in the Thessaloniki province of Greece.",
+    "ancientNames": [
+      "Apollonia"
+    ],
+    "minDate": -550,
+    "maxDate": 850
+  },
+  "491546": {
+    "id": "491546",
+    "uri": "https://pleiades.stoa.org/places/491546",
+    "description": "An ancient place, cited: BAtlas 50 B3 Ber(r)oia",
+    "ancientNames": [
+      "Berroia",
+      "Beroia",
+      "Beroea",
+      "Veria, Berea, Beroia, Veroia",
+      "Karaferye"
+    ],
+    "minDate": -550,
+    "maxDate": 2099
+  },
+  "491741": {
+    "id": "491741",
+    "uri": "https://pleiades.stoa.org/places/491741",
+    "description": "A city of northern Greece founded by Cassander of Macedon ca. 315 BCE; an important center of the Roman and Late Antique worlds.",
+    "ancientNames": [
+      "Thessalonica",
+      "Thessaloniki",
+      "Selānik",
+      "Saloniki"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "49841553": {
+    "id": "49841553",
+    "uri": "https://pleiades.stoa.org/places/49841553",
+    "description": "Early Iron Age settlement on the Sea of Galilee covering about 25 acres of a hilltop.",
+    "ancientNames": [
+      "Kinneret"
+    ],
+    "minDate": -1200,
+    "maxDate": -550
+  },
+  "50004": {
+    "id": "50004",
+    "uri": "https://pleiades.stoa.org/places/50004",
+    "description": "The region of ancient India as understood by the Greeks and Romans.",
+    "ancientNames": [
+      "India"
+    ],
+    "minDate": -330,
+    "maxDate": 300
+  },
+  "500317779": {
+    "id": "500317779",
+    "uri": "https://pleiades.stoa.org/places/500317779",
+    "description": "The largest stream of the southern Negev, the HaBesor Stream (Hebrew: נחל הבשור‎, Nahal HaBesor) is a wadi that flows from Mount Boker into the Mediterranean Sea near Al-Zahra in the Gaza Strip, where it is known as the Wadi Ghazzeh.",
+    "ancientNames": [],
+    "minDate": 2000,
+    "maxDate": 2099
+  },
+  "501347": {
+    "id": "501347",
+    "uri": "https://pleiades.stoa.org/places/501347",
+    "description": "A Greek city in Thrace located on the east bank of the Strymon river, Amphipolis was originally founded as an Athenian colony.",
+    "ancientNames": [
+      "Amphipolis",
+      "Amfipoli, Amphipoli, Amfípoli, Amphípoli"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "501482": {
+    "id": "501482",
+    "uri": "https://pleiades.stoa.org/places/501482",
+    "description": "An ancient city founded as Philippi by the king of Macedon, Philip II of Macedon, on the site of the Thasian colony of Krinides.",
+    "ancientNames": [
+      "Krenides",
+      "Philippi",
+      "Col. Augusta Iulia Philippensis",
+      "Assyla",
+      "Col. Victrix Philippensis"
+    ],
+    "minDate": -550,
+    "maxDate": 2099
+  },
+  "501523": {
+    "id": "501523",
+    "uri": "https://pleiades.stoa.org/places/501523",
+    "description": "An ancient port city on the coast of Thrace, Neapolis (modern Kavalla in the Decentralized Administration of Macedonia and Thrace in Greece) was probably founded from Thasos in the seventh century BCE.",
+    "ancientNames": [
+      "Neapolis",
+      "Ḳavala,Qavala",
+      "Kavala",
+      "Kavalla"
+    ],
+    "minDate": -750,
+    "maxDate": 2099
+  },
+  "501597": {
+    "id": "501597",
+    "uri": "https://pleiades.stoa.org/places/501597",
+    "description": "Samothrace is an island of the northern Aegean Sea.",
+    "ancientNames": [
+      "Samothrace"
+    ],
+    "minDate": -30,
+    "maxDate": 2099
+  },
+  "511189": {
+    "id": "511189",
+    "uri": "https://pleiades.stoa.org/places/511189",
+    "description": "Bithynia was an ancient region, kingdom, and Roman province of northwestern Asia Minor.",
+    "ancientNames": [
+      "Bithynia"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "511328": {
+    "id": "511328",
+    "uri": "https://pleiades.stoa.org/places/511328",
+    "description": "According to some ancient authors, the Mysi (a Thracian people who migrated into Asia Minor) originally inhabited Bithynia before moving further south and west, whence this regional name that the Barrington Atlas places between the Askania...",
+    "ancientNames": [
+      "Mysia"
+    ],
+    "minDate": -750,
+    "maxDate": -330
+  },
+  "531013": {
+    "id": "531013",
+    "uri": "https://pleiades.stoa.org/places/531013",
+    "description": "An ancient city of Epirus founded by Octavian ca. 31 B.C. to commemorate his victory over Marcus Antonius and Cleopatra at the Battle of Actium.",
+    "ancientNames": [
+      "Nicopolis",
+      "Actanicopoli",
+      "Pireveze",
+      "Palaio-Preveza"
+    ],
+    "minDate": -30,
+    "maxDate": 1999
+  },
+  "550403": {
+    "id": "550403",
+    "uri": "https://pleiades.stoa.org/places/550403",
+    "description": "An ancient city of Aeolis, located on the modern Karataş peninsula at Ören in Turkey's Balıkesir province.",
+    "ancientNames": [
+      "Adramyttium",
+      "Ören",
+      "Karataş",
+      "Adramyttion, Adramýttion",
+      "Atramyttion, Atramýttion"
+    ],
+    "minDate": -750,
+    "maxDate": 2099
+  },
+  "550434": {
+    "id": "550434",
+    "uri": "https://pleiades.stoa.org/places/550434",
+    "description": "An ancient city of the Troad, founded as Antigoneia by Antigonos Monophthalmos. Lysimachos renamed the city Alexandria after 301 BCE. The city became part of the kingdom of Pergamon and, later, the Roman Empire.",
+    "ancientNames": [
+      "Antigoneia",
+      "Col. Augusta Alexandria Troas",
+      "Alexandria Troas"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "550463": {
+    "id": "550463",
+    "uri": "https://pleiades.stoa.org/places/550463",
+    "description": "An ancient place, cited: BAtlas 56 C3 Assos/Apollonia",
+    "ancientNames": [
+      "Assos, Ássos",
+      "Apollonia",
+      "Assos (Behramkale)"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "550497": {
+    "id": "550497",
+    "uri": "https://pleiades.stoa.org/places/550497",
+    "description": "Chios is the fifth largest of the Greek islands.",
+    "ancientNames": [
+      "Chios",
+      "Nisí Chíos",
+      "Cezīre-i Saḳız"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "550763": {
+    "id": "550763",
+    "uri": "https://pleiades.stoa.org/places/550763",
+    "description": "An ancient settlement. The early fortified core of the city was located on an islet off the east coast of Lesbos, now joined to the mainland.",
+    "ancientNames": [
+      "Mytilene"
+    ],
+    "minDate": -750,
+    "maxDate": 2099
+  },
+  "550812": {
+    "id": "550812",
+    "uri": "https://pleiades.stoa.org/places/550812",
+    "description": "An important ancient settlement, located at modern Bergama in Turkey. It was first described in Xenophon's Anabasis and was later used as a treasury under Lysimachus.",
+    "ancientNames": [
+      "Pergamum",
+      "Pergamon, Pergamos",
+      "Bergama",
+      "Barġama, Barghama",
+      "Berġama, Berghama"
+    ],
+    "minDate": -1750,
+    "maxDate": 2100
+  },
+  "550822": {
+    "id": "550822",
+    "uri": "https://pleiades.stoa.org/places/550822",
+    "description": "An ancient settlement of Asia Minor, modern Alaşehir, Turkey.",
+    "ancientNames": [
+      "Philadelpheia",
+      "Philadelfia",
+      "Flavia Philadelphia,Phlaouía Philadelphía"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "550867": {
+    "id": "550867",
+    "uri": "https://pleiades.stoa.org/places/550867",
+    "description": "Sardis was the capital of the Lydian Empire, located in western Turkey. In 188 B.C. Sardis became a part of the Attalid kingdom, and thus it passed with the territory of Attalus III to Rome in 133 B.C.",
+    "ancientNames": [
+      "Sardis",
+      "Hyde",
+      "Sard",
+      "Sartmustafa",
+      "Sparda"
+    ],
+    "minDate": -1750,
+    "maxDate": 2000
+  },
+  "550893": {
+    "id": "550893",
+    "uri": "https://pleiades.stoa.org/places/550893",
+    "description": "An ancient settlement of Asia Minor, modern Izmir in Turkey.",
+    "ancientNames": [
+      "Smyrna",
+      "Eurydikeia",
+      "Zmyrna",
+      "İzmir, Izmir",
+      "İzmir"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "550924": {
+    "id": "550924",
+    "uri": "https://pleiades.stoa.org/places/550924",
+    "description": "An ancient settlement of Asia Minor, located at modern Akhisar in Turkey. Visible remains today are limited; they include the archaeological area of Tepe Mezarı in the center of the modern town.",
+    "ancientNames": [
+      "Thyateira",
+      "Tyatira",
+      "Aḳḥiṣār"
+    ],
+    "minDate": -330,
+    "maxDate": 1599
+  },
+  "563265622": {
+    "id": "563265622",
+    "uri": "https://pleiades.stoa.org/places/563265622",
+    "description": "A mountain in Jordan rising to ca. 817 meters (2680 feet) above sea level, Mount Nebo is connected with the Hebrew prophet Moses and a Christian site (4th century AD) stands on its summit.",
+    "ancientNames": [],
+    "minDate": 1700,
+    "maxDate": 2100
+  },
+  "570182": {
+    "id": "570182",
+    "uri": "https://pleiades.stoa.org/places/570182",
+    "description": "The ancient Greek and Roman city of Corinth, located in the Peloponnese, Greece. Also known today as Archaia Korinthos and not to be confused with the nearby modern town.",
+    "ancientNames": [
+      "Corinthus",
+      "Aigiales",
+      "Aigialos",
+      "Sicyonia",
+      "Corinth"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "570347": {
+    "id": "570347",
+    "uri": "https://pleiades.stoa.org/places/570347",
+    "description": "The ancient Saronic Gulf port of Corinth (near modern Kechries in Greece).",
+    "ancientNames": [
+      "Kenchreai, Kekhriai, Kehria, Cenchreæ, Kenchreä, Kenkhreaí, Kekhriaís"
+    ],
+    "minDate": -750,
+    "maxDate": 300
+  },
+  "579885": {
+    "id": "579885",
+    "uri": "https://pleiades.stoa.org/places/579885",
+    "description": "A major Greek city-state and the principal city of Attika. Modern Athens in Greece.",
+    "ancientNames": [
+      "Athenae",
+      "Athens",
+      "Athina, Athína",
+      "Athēnai, Athenai",
+      "Athen"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "589744740": {
+    "id": "589744740",
+    "uri": "https://pleiades.stoa.org/places/589744740",
+    "description": "Tell el-Far'ah (North) is an archaeological site northeast of the modern-day town of Nablus, identified with the Biblical town of Tirzah. The tell shows signs of inhabitation from the Neolithic Period through the Iron Age.",
+    "ancientNames": [
+      "Tirzah, Thirza",
+      "Tall al-Fāriʿah, Tell al-Fāriʿah, Tall al-Fārʿah, Tell al-Fārʿah, Tel Fara"
+    ],
+    "minDate": -10000,
+    "maxDate": 2100
+  },
+  "589748": {
+    "id": "589748",
+    "uri": "https://pleiades.stoa.org/places/589748",
+    "description": "The island of Crete is the largest of the Greek islands and the fifth-largest island in the Mediterranean Sea.",
+    "ancientNames": [
+      "Creta",
+      "Kríti",
+      "Insula Cretica"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "589858": {
+    "id": "589858",
+    "uri": "https://pleiades.stoa.org/places/589858",
+    "description": "An ancient place, cited: BAtlas 60 B3 Kaudos Ins.",
+    "ancientNames": [
+      "Kaudos"
+    ],
+    "minDate": 2000,
+    "maxDate": 2099
+  },
+  "589897": {
+    "id": "589897",
+    "uri": "https://pleiades.stoa.org/places/589897",
+    "description": "An ancient place, cited: BAtlas 60 C3 Lasaia",
+    "ancientNames": [
+      "Lasaia",
+      "Lasoia"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "589993": {
+    "id": "589993",
+    "uri": "https://pleiades.stoa.org/places/589993",
+    "description": "Phoinix was an ancient coastal city of western Crete that served as the port of inland Anopolis and also of later Aradena.",
+    "ancientNames": [
+      "Phoinix"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "590030": {
+    "id": "590030",
+    "uri": "https://pleiades.stoa.org/places/590030",
+    "description": "A settlement on the island of Rhodes.",
+    "ancientNames": [
+      "Rhodos",
+      "Eski Rodos",
+      "Rūdis",
+      "Rūdus, Rudus, Rudis",
+      "Ródos"
+    ],
+    "minDate": -1200,
+    "maxDate": 2000
+  },
+  "590037": {
+    "id": "590037",
+    "uri": "https://pleiades.stoa.org/places/590037",
+    "description": "Modern Cape Sideros at the extreme northeast tip of the island of Crete.",
+    "ancientNames": [
+      "Cape Sideros, Sideros (Cape)",
+      "Kabo Sidero, Sidero (Kabo)",
+      "Sammonion Pr.",
+      "Samonion Pr."
+    ],
+    "minDate": -330,
+    "maxDate": 2099
+  },
+  "599576": {
+    "id": "599576",
+    "uri": "https://pleiades.stoa.org/places/599576",
+    "description": "A Greek city of ancient Caria that was part of the Dorian Hexapolis, was initially probably located at modern Burgaz in south-western Asia Minor on the Datça peninsula (Knidia) in Turkey.",
+    "ancientNames": [
+      "Cnidus",
+      "Burgaz",
+      "Palaia Knidos",
+      "Alt-Knidos"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "599581": {
+    "id": "599581",
+    "uri": "https://pleiades.stoa.org/places/599581",
+    "description": "A large island in the Aegean Sea, lying off the modern Turkish coast near Bodrum (ancient Halicarnassus).",
+    "ancientNames": [
+      "Kōs",
+      "Koōs",
+      "Cos"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "599612": {
+    "id": "599612",
+    "uri": "https://pleiades.stoa.org/places/599612",
+    "description": "Ephesus/Arsinoe(ia) was the most important ancient metropolis of Ionian Asia Minor.",
+    "ancientNames": [
+      "Ephesus",
+      "Arsinoeia",
+      "Arsinoe",
+      "Aya Soluḳ, Aya Soluq",
+      "Aya S̱oluḳ"
+    ],
+    "minDate": -1200,
+    "maxDate": 2000
+  },
+  "599799": {
+    "id": "599799",
+    "uri": "https://pleiades.stoa.org/places/599799",
+    "description": "A major ancient city in Ionia.",
+    "ancientNames": [
+      "Millawa(n)da",
+      "Miletus",
+      "Milet",
+      "Palatia",
+      "Amtalın"
+    ],
+    "minDate": -1750,
+    "maxDate": 2000
+  },
+  "599872": {
+    "id": "599872",
+    "uri": "https://pleiades.stoa.org/places/599872",
+    "description": "Patmos is the smallest and northernmost island of the ancient Sporades.",
+    "ancientNames": [
+      "Patmos",
+      "Patmos Insula",
+      "Patmus"
+    ],
+    "minDate": -550,
+    "maxDate": 2099
+  },
+  "599926": {
+    "id": "599926",
+    "uri": "https://pleiades.stoa.org/places/599926",
+    "description": "The island of Samos.",
+    "ancientNames": [
+      "Samos",
+      "Sámos, Samos",
+      "Susam Aṭası",
+      "Sisam"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "599991": {
+    "id": "599991",
+    "uri": "https://pleiades.stoa.org/places/599991",
+    "description": "The modern Dip Burun in Turkey: a coastal promontory opposite the Aegean island of Samos extending from the Mykale mountains.",
+    "ancientNames": [
+      "Trogilion Pr.",
+      "Trogilion, Trōgílion",
+      "Trongylion akron, Tronggylion akron",
+      "Troyilios akra",
+      "Trogilia (ora)"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "609307": {
+    "id": "609307",
+    "uri": "https://pleiades.stoa.org/places/609307",
+    "description": "An ancient city in Pisidia.",
+    "ancientNames": [
+      "Antiochia",
+      "Col. Caesarea",
+      "Yalvac",
+      "Antiochia pisidia"
+    ],
+    "minDate": -330,
+    "maxDate": 1999
+  },
+  "619161": {
+    "id": "619161",
+    "uri": "https://pleiades.stoa.org/places/619161",
+    "description": "An ancient place, cited: BAtlas 63 B1 Galatia",
+    "ancientNames": [
+      "Galatia"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "628949": {
+    "id": "628949",
+    "uri": "https://pleiades.stoa.org/places/628949",
+    "description": "A region that stretched from Lake Tatta in the east to the upper Euphrates River and from the Black Sea southward to Cilicia.",
+    "ancientNames": [
+      "Cappadocia"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "63806066": {
+    "id": "63806066",
+    "uri": "https://pleiades.stoa.org/places/63806066",
+    "description": "Agade was the capital of the Akkadian state, which was the dominant military and political force in southern Mesopotamia ca. 2334-2113 B.C.",
+    "ancientNames": [
+      "Agade",
+      "Akkade",
+      "Akkad",
+      "Akkadu"
+    ],
+    "minDate": -2335,
+    "maxDate": -540
+  },
+  "638778": {
+    "id": "638778",
+    "uri": "https://pleiades.stoa.org/places/638778",
+    "description": "Now the modern Antalya, Attalea was established in 150 B.C. on the coast of Pamphylia by Attalus II.",
+    "ancientNames": [
+      "Attalea",
+      "Antalya",
+      "Anṭalya, Antalya",
+      "Anṭāliyā, Antaliya",
+      "Anṭāliya"
+    ],
+    "minDate": -1750,
+    "maxDate": 2000
+  },
+  "638811": {
+    "id": "638811",
+    "uri": "https://pleiades.stoa.org/places/638811",
+    "description": "An ancient place, cited: BAtlas 65 B2 Colossae",
+    "ancientNames": [
+      "Colossae",
+      "Kolossenos"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "638860": {
+    "id": "638860",
+    "uri": "https://pleiades.stoa.org/places/638860",
+    "description": "Hierapolis (modern Pamukkale in Turkey's Denizli province) was a major ancient city in Phrygia located at the site of hot springs in southwestern Anatolia. The site was designated as a UNESCO World Heritage Site in 1988.",
+    "ancientNames": [
+      "Hierapolis"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "638955": {
+    "id": "638955",
+    "uri": "https://pleiades.stoa.org/places/638955",
+    "description": "\"Laodicea on the Lycus\": an ancient settlement located near the modern village of Eskihisar (Eski Hissar) in Denizli Province, Turkey.",
+    "ancientNames": [
+      "Laodicea ad Lycum",
+      "Diospolis",
+      "Roas",
+      "Laudicium pilycum"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "638965": {
+    "id": "638965",
+    "uri": "https://pleiades.stoa.org/places/638965",
+    "description": "Lycia was a region of southwestern Asia Minor.",
+    "ancientNames": [
+      "Lycia"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "639005": {
+    "id": "639005",
+    "uri": "https://pleiades.stoa.org/places/639005",
+    "description": "An ancient Lycian town",
+    "ancientNames": [
+      "Myra"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "639034": {
+    "id": "639034",
+    "uri": "https://pleiades.stoa.org/places/639034",
+    "description": "Ancient region on the south-central coast of Asia Minor, stretching from the vicinity of modern Antalya in the west to the vicinity of modern Selimiye in the east.",
+    "ancientNames": [
+      "Pamphylia"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "639042": {
+    "id": "639042",
+    "uri": "https://pleiades.stoa.org/places/639042",
+    "description": "Patara/Arsinoe was an ancient maritime center of southwest Lycia.",
+    "ancientNames": [
+      "Patara",
+      "Arsinoe",
+      "Pttara",
+      "Arsinoē, Arsinoe, Arsinoë",
+      "Gelemiş, Gelemish"
+    ],
+    "minDate": -1200,
+    "maxDate": 1450
+  },
+  "639048": {
+    "id": "639048",
+    "uri": "https://pleiades.stoa.org/places/639048",
+    "description": "An ancient Greek city of Asia Minor and capital of Pamphylia.",
+    "ancientNames": [
+      "Perge"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "639060": {
+    "id": "639060",
+    "uri": "https://pleiades.stoa.org/places/639060",
+    "description": "Pisidia was a region of ancient Asia Minor located to the north of Lycia.",
+    "ancientNames": [
+      "Pisidia"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "648620": {
+    "id": "648620",
+    "uri": "https://pleiades.stoa.org/places/648620",
+    "description": "An ancient place, cited: BAtlas 66 C2 Derbe/Claudioderbe",
+    "ancientNames": [
+      "Derbe",
+      "Claudioderbe"
+    ],
+    "minDate": -330,
+    "maxDate": 300
+  },
+  "648647": {
+    "id": "648647",
+    "uri": "https://pleiades.stoa.org/places/648647",
+    "description": "Iconium/Claudiconium (modern Konya) was an important city in Lycaonia that later became part of the Roman province of Galatia.",
+    "ancientNames": [
+      "Iconium",
+      "Claudiconium",
+      "Col. Iulia Augusta Equestris",
+      "Col. Aelia Hadriana Augusta",
+      "Ikonium"
+    ],
+    "minDate": -9000,
+    "maxDate": 2100
+  },
+  "648699": {
+    "id": "648699",
+    "uri": "https://pleiades.stoa.org/places/648699",
+    "description": "An ancient place, cited: BAtlas 66 A1 Lystra/Col. Iulia Felix Gemina",
+    "ancientNames": [
+      "Lystra",
+      "Col. Iulia Felix Gemina"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "648789": {
+    "id": "648789",
+    "uri": "https://pleiades.stoa.org/places/648789",
+    "description": "An important city and river port on the Cydnus river located in Cilicia Pedias.",
+    "ancientNames": [
+      "Tarsus",
+      "Antiochia ad Cydnum",
+      "Tarzu, Tarzi",
+      "Iouliopolis",
+      "Antiocheia"
+    ],
+    "minDate": -1750,
+    "maxDate": 2000
+  },
+  "652445664": {
+    "id": "652445664",
+    "uri": "https://pleiades.stoa.org/places/652445664",
+    "description": "Que became an Assyrian province during the reign of the eighth-century-BC Assyrian king Shalmaneser V (726-722 BC).",
+    "ancientNames": [
+      "Que"
+    ],
+    "minDate": -720,
+    "maxDate": -540
+  },
+  "658381": {
+    "id": "658381",
+    "uri": "https://pleiades.stoa.org/places/658381",
+    "description": "A city founded ca. 300 BC by Seleucus I Nicator, a successor of Alexander the Great. Antioch was a great trading center and numbered as one of the four cities of the Syrian tetrapolis.",
+    "ancientNames": [
+      "Antiochia",
+      "Theoupolis",
+      "Iopolis",
+      "Antiocheia epi Daphnē, Antiocheia on Daphne",
+      "Anṭaqya"
+    ],
+    "minDate": -1750,
+    "maxDate": 2100
+  },
+  "658427": {
+    "id": "658427",
+    "uri": "https://pleiades.stoa.org/places/658427",
+    "description": "A major settlement of Upper Mesopotamia from the Bronze Age onward. The earliest mentions of the site are found in the Ebla tablets (ca. 2300 B.C.).",
+    "ancientNames": [
+      "Carrhae",
+      "Harran",
+      "Ḥarrān",
+      "Charris"
+    ],
+    "minDate": -750,
+    "maxDate": 1599
+  },
+  "658465": {
+    "id": "658465",
+    "uri": "https://pleiades.stoa.org/places/658465",
+    "description": "An ancient city that was part of the Mitanni, Hittite, and Neo-Assyrian Empires (Kargamiš in Hittite; commonly Carchemish).",
+    "ancientNames": [
+      "Carchemish",
+      "Karkamiš, Karkemish",
+      "Europos",
+      "Jerbas",
+      "Εὔρωπος"
+    ],
+    "minDate": -3000,
+    "maxDate": 2100
+  },
+  "658483": {
+    "id": "658483",
+    "uri": "https://pleiades.stoa.org/places/658483",
+    "description": "The capital city of Seleucus I Nicator, established ca. 300 BCE.",
+    "ancientNames": [
+      "Hydatos Potamoi",
+      "Seleukeia Pieria",
+      "Seleucia Pieria",
+      "Kapısuyu",
+      "Seleucia"
+    ],
+    "minDate": -550,
+    "maxDate": 2099
+  },
+  "660988416": {
+    "id": "660988416",
+    "uri": "https://pleiades.stoa.org/places/660988416",
+    "description": "A region in the southern Levant inhabited by the Philistines in the Iron Age. The Philistine Pentapolis comprised Ashdod, Ashkelon, Gaza, Ekron, and Gath.",
+    "ancientNames": [
+      "Palastu",
+      "Pilistu, Piliste, Pilisti",
+      "Pilištu, Pilišta, Pilište, Pilišti",
+      "Pilistāja, Pilistāya",
+      "Pilištāja, Pilištāya"
+    ],
+    "minDate": -1000,
+    "maxDate": -540
+  },
+  "665310877": {
+    "id": "665310877",
+    "uri": "https://pleiades.stoa.org/places/665310877",
+    "description": "Ai/Et-Tell was a Canaanite royal city that is mentioned in the Book of Joshua in the Hebrew Bible. The archaeological site of Et-Tell is associated with this ancient place.",
+    "ancientNames": [
+      "Et-Tell",
+      "Ai, Hai, 'Ay"
+    ],
+    "minDate": -3300,
+    "maxDate": 2100
+  },
+  "668182": {
+    "id": "668182",
+    "uri": "https://pleiades.stoa.org/places/668182",
+    "description": "An ancient place, cited: BAtlas 68 C3 Amathe/Epiphaneia",
+    "ancientNames": [
+      "Amathe",
+      "Epiphaneia",
+      "ʾ-m-t",
+      "ḥmt",
+      "Hamah"
+    ],
+    "minDate": -2000,
+    "maxDate": 2100
+  },
+  "668216": {
+    "id": "668216",
+    "uri": "https://pleiades.stoa.org/places/668216",
+    "description": "Occupied since the Neolithic period, historical Byblos was originally a major Punic center called Gebal.",
+    "ancientNames": [
+      "Byblos",
+      "Ǧubail",
+      "Gǝbȧl",
+      "Gǝbal, Gebal",
+      "Ǧubail, Jubail, Jubeil, Jubayl, Jubeyl, Jubiyl"
+    ],
+    "minDate": -6000,
+    "maxDate": 2100
+  },
+  "668291": {
+    "id": "668291",
+    "uri": "https://pleiades.stoa.org/places/668291",
+    "description": "Laodicea ad Libanum was a Hellenistic city located on the Orontes River in Coele-Syria.",
+    "ancientNames": [
+      "Laodicea ad Libanum",
+      "Laudicia Scabiosa",
+      "Qadesh on the Orontes, Qadesh, Kadesh",
+      "Tell el-Nebi Mendu, Tell Nebi Mend, Tell Nebi Mendu",
+      "Qidisi"
+    ],
+    "minDate": -1344,
+    "maxDate": 2100
+  },
+  "668331": {
+    "id": "668331",
+    "uri": "https://pleiades.stoa.org/places/668331",
+    "description": "Palmyra is an ancient oasis and trading city with monumental remains located in modern Syria. Under Zenobia, It was the capital of the breakaway Palmyrene Empire, which led to Aurelian razing the city.",
+    "ancientNames": [
+      "Palmyra",
+      "Thadamora",
+      "Hadrianopolis",
+      "Palmyrenos, Palmyrenes",
+      "Tadmur, Tudmir, tdmr, JOeQ"
+    ],
+    "minDate": -1600,
+    "maxDate": 2100
+  },
+  "668354": {
+    "id": "668354",
+    "uri": "https://pleiades.stoa.org/places/668354",
+    "description": "An ancient walled city, modern Resafa in Syria.",
+    "ancientNames": [
+      "Sergioupolis",
+      "Risapa",
+      "Resapha, Resafa"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "674270": {
+    "id": "674270",
+    "uri": "https://pleiades.stoa.org/places/674270",
+    "description": "The location of the ancient site of Thapsacus is no longer known, but it lay on the western bank of the Euphrates River.",
+    "ancientNames": [
+      "Thapsacus"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "677994": {
+    "id": "677994",
+    "uri": "https://pleiades.stoa.org/places/677994",
+    "description": "An ancient place, cited: BAtlas 69 C2 Abilene",
+    "ancientNames": [
+      "Abilene"
+    ],
+    "minDate": -30,
+    "maxDate": 300
+  },
+  "678003": {
+    "id": "678003",
+    "uri": "https://pleiades.stoa.org/places/678003",
+    "description": "An ancient place, cited: BAtlas 69 C5 Aenon",
+    "ancientNames": [
+      "Aenon"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678010": {
+    "id": "678010",
+    "uri": "https://pleiades.stoa.org/places/678010",
+    "description": "The Phoenician city of Akko was re-founded by Ptolemy II Philadelphos from ca. 285-246 B.C.",
+    "ancientNames": [
+      "Ake",
+      "Ptolemais",
+      "ʿAkko, Akko, Acco",
+      "Akkû, Akkū, Akku",
+      "Antiocheia"
+    ],
+    "minDate": -2600000,
+    "maxDate": 2000
+  },
+  "678021": {
+    "id": "678021",
+    "uri": "https://pleiades.stoa.org/places/678021",
+    "description": "An ancient place, cited: BAtlas 69 C4 Apheka",
+    "ancientNames": [
+      "Apheka"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678041": {
+    "id": "678041",
+    "uri": "https://pleiades.stoa.org/places/678041",
+    "description": "An ancient place, cited: BAtlas 69 D4 Aurana",
+    "ancientNames": [
+      "Aurana",
+      "Ḥavrān",
+      "Hauran"
+    ],
+    "minDate": -330,
+    "maxDate": 1999
+  },
+  "678057": {
+    "id": "678057",
+    "uri": "https://pleiades.stoa.org/places/678057",
+    "description": "An ancient place, cited: BAtlas 69 D2 Berothe",
+    "ancientNames": [
+      "Berothe",
+      "Berothai",
+      "Berotai"
+    ],
+    "minDate": -330,
+    "maxDate": 300
+  },
+  "678065": {
+    "id": "678065",
+    "uri": "https://pleiades.stoa.org/places/678065",
+    "description": "An ancient place, cited: BAtlas 69 C4 Bethsaida?/Iulias?",
+    "ancientNames": [
+      "Iulias",
+      "at-Tall, et-Tell, el-Tell, al-Tall",
+      "al-Maṣʿadīya, al-Mas'adiya, al-Masadiya, al-Masadiyah, al-Mas'adiyah, el-Mas'adiya, el-Masadiya, el-Masadiyah, el-Mas'adiyah",
+      "al-ʿAraǧ, al-Araj, el-Araj, al-'Araj, el-'Araj, al-Arag, el-Arag, al-'Arag, el-'Arag",
+      "Ṣaydȧn, Saydan, Saydȧn"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678082": {
+    "id": "678082",
+    "uri": "https://pleiades.stoa.org/places/678082",
+    "description": "The Hellenistic-Roman city of Cantha, now Qanawat in Syria, is located in the Hauran region. While it likely has earlier phases, perhaps as the Kenath of the Hebrew Bible, it is first mentioned during the reign of Herod the Great.",
+    "ancientNames": [
+      "Chanata",
+      "Canatha",
+      "Gabinia",
+      "Septimia"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678084": {
+    "id": "678084",
+    "uri": "https://pleiades.stoa.org/places/678084",
+    "description": "A coastal mountain range in northern Israel.",
+    "ancientNames": [
+      "Carmel M.",
+      "Karmelos",
+      "promunturium Carmelum"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "678091": {
+    "id": "678091",
+    "uri": "https://pleiades.stoa.org/places/678091",
+    "description": "An ancient place, cited: BAtlas 69 C4 Chorazin",
+    "ancientNames": [
+      "Chorazin"
+    ],
+    "minDate": -30,
+    "maxDate": 850
+  },
+  "678095": {
+    "id": "678095",
+    "uri": "https://pleiades.stoa.org/places/678095",
+    "description": "Chrysoroas/Bardines fl. (Barada river) flows through Syria from the Anti-Lebanon Mountains to the oasis of Ghouta (الغوطة).",
+    "ancientNames": [
+      "Chrysoroas",
+      "Bardines",
+      "Beredā",
+      "Nahr Barada"
+    ],
+    "minDate": -330,
+    "maxDate": 2099
+  },
+  "678106": {
+    "id": "678106",
+    "uri": "https://pleiades.stoa.org/places/678106",
+    "description": "The ancient city of Damascus, located in modern Syria, with some 125 monuments dating back to the Roman period. Inscribed as a UNESCO World Heritage Site in 1979.",
+    "ancientNames": [
+      "Damascus",
+      "Damaskene",
+      "Šām",
+      "aš-Šām, ash-Sham, esh-Sham, eš-Šām, Sham",
+      "aš-Šam"
+    ],
+    "minDate": -1344,
+    "maxDate": 2000
+  },
+  "678109": {
+    "id": "678109",
+    "uri": "https://pleiades.stoa.org/places/678109",
+    "description": "An ancient place, cited: BAtlas 69 C3 Dan",
+    "ancientNames": [
+      "Dan"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "678116": {
+    "id": "678116",
+    "uri": "https://pleiades.stoa.org/places/678116",
+    "description": "A group of cities, mostly east of the Jordan River, in southern Syria and northern Jordan, which came to be seen as a group in the 1st century BCE.",
+    "ancientNames": [
+      "Dekapolis"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678121": {
+    "id": "678121",
+    "uri": "https://pleiades.stoa.org/places/678121",
+    "description": "A coastal settlement of Phoenicia, now Tel Dor, to the south of Haifa.",
+    "ancientNames": [
+      "Dora",
+      "Dor",
+      "Du'ru, Du'ri",
+      "Tel Dor",
+      "Burj et Tantura"
+    ],
+    "minDate": -750,
+    "maxDate": 2099
+  },
+  "678145": {
+    "id": "678145",
+    "uri": "https://pleiades.stoa.org/places/678145",
+    "description": "Galilaea was the northernmost region of Palaestina. Galilaea became a Seleucid territory after the conquests of Alexander the Great.",
+    "ancientNames": [
+      "Galilaea",
+      "Ano Galilaia",
+      "Kato Galilaia",
+      "Galilaia"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678147": {
+    "id": "678147",
+    "uri": "https://pleiades.stoa.org/places/678147",
+    "description": "One of two mountains in the immediate vicinity of the West Bank city of Nablus.",
+    "ancientNames": [
+      "Garizein M.",
+      "Gerizim"
+    ],
+    "minDate": -550,
+    "maxDate": 2100
+  },
+  "678172": {
+    "id": "678172",
+    "uri": "https://pleiades.stoa.org/places/678172",
+    "description": "An ancient place, cited: BAtlas 69 C4 Hammath/Ammathous",
+    "ancientNames": [
+      "Hammath",
+      "Ammathous"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678181": {
+    "id": "678181",
+    "uri": "https://pleiades.stoa.org/places/678181",
+    "description": "Hermon M. (Mount Hermon)",
+    "ancientNames": [
+      "Hermon M.",
+      "Sirara",
+      "Cebel-i S̠elc"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "678194": {
+    "id": "678194",
+    "uri": "https://pleiades.stoa.org/places/678194",
+    "description": "Iabakchos fl. (Zarqa River (Arabic: نهر الزرقاء‎, Hebrew: נחל יבוק, Yabok river)) is the second largest tributary of the Jordan River.",
+    "ancientNames": [
+      "Iabakchos"
+    ],
+    "minDate": 2000,
+    "maxDate": 2099
+  },
+  "678197": {
+    "id": "678197",
+    "uri": "https://pleiades.stoa.org/places/678197",
+    "description": "An ancient place, cited: BAtlas 69 B4 Iezreel/Isdradela",
+    "ancientNames": [
+      "Iezreel",
+      "Isdradela",
+      "Tel Yizre‘el, Tel Jezreel"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "678201": {
+    "id": "678201",
+    "uri": "https://pleiades.stoa.org/places/678201",
+    "description": "A Hellenistic village that later became a key site during the Great Jewish Revolt.",
+    "ancientNames": [
+      "Iotapata",
+      "Yodfat",
+      "Jotapata",
+      "Jaṭbite, Yaṭbite"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "678203": {
+    "id": "678203",
+    "uri": "https://pleiades.stoa.org/places/678203",
+    "description": "Itouraia was a Late Hellenistic and early Roman region north of Palestine extending from from Mount Lebanon to the Anti-Lebanon mountains in Syria.",
+    "ancientNames": [
+      "Itouraia"
+    ],
+    "minDate": -30,
+    "maxDate": 300
+  },
+  "678215": {
+    "id": "678215",
+    "uri": "https://pleiades.stoa.org/places/678215",
+    "description": "A multi-period settlement, with Bronze Age to Roman occupation, most notably the site of a large, Persian and Hellenistic administrative building.",
+    "ancientNames": [
+      "Kadasa",
+      "Kydissos",
+      "Tel Qedesh, Tel Kedesh"
+    ],
+    "minDate": -540,
+    "maxDate": 2100
+  },
+  "678218": {
+    "id": "678218",
+    "uri": "https://pleiades.stoa.org/places/678218",
+    "description": "An ancient place, cited: BAtlas 69 C4 Kamous",
+    "ancientNames": [
+      "Kamous"
+    ],
+    "minDate": -330,
+    "maxDate": -30
+  },
+  "678220": {
+    "id": "678220",
+    "uri": "https://pleiades.stoa.org/places/678220",
+    "description": "An ancient place, cited: BAtlas 69 B4 Kana?",
+    "ancientNames": [
+      "Kana"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678227": {
+    "id": "678227",
+    "uri": "https://pleiades.stoa.org/places/678227",
+    "description": "An ancient site located south of Damascus, Syria, that is mentioned in the Amarna letters (ca. 1350 B.C.). The site is often associated with the Biblical 'Ashteroth Karnaim'.",
+    "ancientNames": [
+      "Karnaia",
+      "Astaroth",
+      "*Qarnīnu",
+      "Astartu"
+    ],
+    "minDate": -1000,
+    "maxDate": 640
+  },
+  "678231": {
+    "id": "678231",
+    "uri": "https://pleiades.stoa.org/places/678231",
+    "description": "Kefar Nahum/Kapharnaoum was a Hasmonean village located on the northern shore of the Sea of Galilee.",
+    "ancientNames": [
+      "Kefar Nahum",
+      "Kapharnaoum"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678266": {
+    "id": "678266",
+    "uri": "https://pleiades.stoa.org/places/678266",
+    "description": "The ancient site of Legio was a Roman military camp located south of Tel Megiddo in the Roman province of Galilee. Legio VI Ferrata was stationed there following the Bar Kokhba revolt.",
+    "ancientNames": [
+      "Legio",
+      "Caporcotani",
+      "Maximianopolis",
+      "Leccūn"
+    ],
+    "minDate": -30,
+    "maxDate": 1599
+  },
+  "678267": {
+    "id": "678267",
+    "uri": "https://pleiades.stoa.org/places/678267",
+    "description": "A mountain range of northern Syria that is between the Mediterranean coastline and the Antilibanos mountains of the interior.",
+    "ancientNames": [
+      "Libanus M.",
+      "Líbanos",
+      "Labnāna",
+      "Labnānu",
+      "Mount Lebanon"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "678272": {
+    "id": "678272",
+    "uri": "https://pleiades.stoa.org/places/678272",
+    "description": "An ancient place, cited: BAtlas 69 C4 Magdala/Taricheai",
+    "ancientNames": [
+      "Magdala",
+      "Taricheai",
+      "Tarichea"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678299": {
+    "id": "678299",
+    "uri": "https://pleiades.stoa.org/places/678299",
+    "description": "An ancient place, cited: BAtlas 69 B4 Nazareth",
+    "ancientNames": [
+      "Nazareth"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678321": {
+    "id": "678321",
+    "uri": "https://pleiades.stoa.org/places/678321",
+    "description": "The Kishon River flows from the Gilboa mountains to the Mediterranean Sea.",
+    "ancientNames": [
+      "Pacida"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "678324": {
+    "id": "678324",
+    "uri": "https://pleiades.stoa.org/places/678324",
+    "description": "An ancient settlement at the southwest foot of Mount Hermon, located in the Israeli-occupied Golan Heights, just across the Lebanese border.",
+    "ancientNames": [
+      "Paneas",
+      "Caesarea Philippi",
+      "Kaisareia tes Philippou",
+      "Cesarea Paneas",
+      "Baneyas Alhewlh‎"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "678329": {
+    "id": "678329",
+    "uri": "https://pleiades.stoa.org/places/678329",
+    "description": "An ancient place, cited: BAtlas 69 D3 Pharphar fl.",
+    "ancientNames": [
+      "Pharphar"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "678334": {
+    "id": "678334",
+    "uri": "https://pleiades.stoa.org/places/678334",
+    "description": "Ancient Phoenicia.",
+    "ancientNames": [
+      "Phoenice"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "678356": {
+    "id": "678356",
+    "uri": "https://pleiades.stoa.org/places/678356",
+    "description": "An ancient place, cited: BAtlas 69 B4 Rama",
+    "ancientNames": [
+      "Remle",
+      "Rama"
+    ],
+    "minDate": -30,
+    "maxDate": 1999
+  },
+  "678368": {
+    "id": "678368",
+    "uri": "https://pleiades.stoa.org/places/678368",
+    "description": "An ancient place, cited: BAtlas 69 C5 Salem/Salumias",
+    "ancientNames": [
+      "Salem",
+      "Salumias",
+      "Sedima"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678370": {
+    "id": "678370",
+    "uri": "https://pleiades.stoa.org/places/678370",
+    "description": "Samaria/Sebaste was an ancient city of Iudaea. In 30 B.C., it passed under the control of Herod the Great and was renamed Sebaste in honor of the emperor Augustus.",
+    "ancientNames": [
+      "Samaria",
+      "Sebaste",
+      "Gabinia",
+      "Samerīna, Samirīna",
+      "Samerna, Samirna"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "678374": {
+    "id": "678374",
+    "uri": "https://pleiades.stoa.org/places/678374",
+    "description": "An ancient place, cited: BAtlas 69 B3 Sarepta/Makra Kome",
+    "ancientNames": [
+      "Sarepta",
+      "Makra Kome",
+      "Ṣariptu"
+    ],
+    "minDate": -720,
+    "maxDate": 640
+  },
+  "678378": {
+    "id": "678378",
+    "uri": "https://pleiades.stoa.org/places/678378",
+    "description": "A settlement located at the juncture of the Jordan and Jezreel valleys, Scythopolis/Nysa had important Egyptian through Roman phases.",
+    "ancientNames": [
+      "Scythopolis",
+      "Nysa",
+      "Bisan, Bīsān, Beîsan, bysʾn, bysAn, HjSGf",
+      "Beit She'an, Beth Shean, Beth She'an, Bet She'an, Beth Shan, Bet Shan",
+      "Beysān,Bīsān"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "678392": {
+    "id": "678392",
+    "uri": "https://pleiades.stoa.org/places/678392",
+    "description": "An ancient place, cited: BAtlas 69 B4 Shimron/Simonias",
+    "ancientNames": [
+      "Shimron",
+      "Simonias"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678393": {
+    "id": "678393",
+    "uri": "https://pleiades.stoa.org/places/678393",
+    "description": "Sidon/Col. Aurelia Pia is an ancient maritime city and Phoenician metropolis",
+    "ancientNames": [
+      "Sidon",
+      "Col. Aurelia Pia",
+      "Saiete, Sayete",
+      "ṣdn",
+      "Sydon"
+    ],
+    "minDate": -2000,
+    "maxDate": 2100
+  },
+  "678401": {
+    "id": "678401",
+    "uri": "https://pleiades.stoa.org/places/678401",
+    "description": "An ancient place, cited: BAtlas 69 A4 Stratonos Pyrgos/Caesarea",
+    "ancientNames": [
+      "Stratonos Pyrgos",
+      "Caesarea",
+      "Kaisareia Paralios",
+      "Cesarea Palestinae",
+      "Caesarea Maritima"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "678403": {
+    "id": "678403",
+    "uri": "https://pleiades.stoa.org/places/678403",
+    "description": "An ancient settlement in the Levant, attested Biblically and in ancient Egyptian documents and the Amarna letters. Scholars associate this settlement with the archaeological site of Tel Balata, which is located in the modern West Bank and...",
+    "ancientNames": [
+      "Sychem",
+      "Tell Balata, Tell Balatah, Tell Balāṭa, Tell Balāṭah, Tel Balata",
+      "Shechem"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "678418": {
+    "id": "678418",
+    "uri": "https://pleiades.stoa.org/places/678418",
+    "description": "Tell site at the northern edge of the Nablus Range inhabited from the Iron Age to the present.",
+    "ancientNames": [
+      "Tha'anach",
+      "Tell Taannek, Tell Tanach, Tell T‘anik, Tell Ti‘anik, Tall Ti‘innik, Tell Taanach, Tell Ta'annek",
+      "Ta‘nak"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "678419": {
+    "id": "678419",
+    "uri": "https://pleiades.stoa.org/places/678419",
+    "description": "Mount Tabor is located in the Lower Galilee at the eastern end of the Jezreel Valley, approximately 18 km west of the Sea of Galilee.",
+    "ancientNames": [
+      "Thabor"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "678430": {
+    "id": "678430",
+    "uri": "https://pleiades.stoa.org/places/678430",
+    "description": "The Sea of Galilee, also known as the Sea of Tiberias, is the largest freshwater lake in Israel.",
+    "ancientNames": [
+      "Tiberiadis Mare",
+      "Gennesar L.",
+      "Sea of Galilee",
+      "He Thalassa tes Galilaias",
+      "Buḥayre-i Ṭaberiyye"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "678431": {
+    "id": "678431",
+    "uri": "https://pleiades.stoa.org/places/678431",
+    "description": "Tiberias was founded by Herod Antipas ca. 20 BC.",
+    "ancientNames": [
+      "Tiberias",
+      "Tiberias, Tibēriás"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678434": {
+    "id": "678434",
+    "uri": "https://pleiades.stoa.org/places/678434",
+    "description": "An ancient place, cited: BAtlas 69 D3 Trachon(itis)",
+    "ancientNames": [
+      "Trachonitis",
+      "Trachon"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "678436": {
+    "id": "678436",
+    "uri": "https://pleiades.stoa.org/places/678436",
+    "description": "An ancient place, cited: BAtlas 69 E5 Tricomia",
+    "ancientNames": [
+      "Tricomia",
+      "Triakome"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "678437": {
+    "id": "678437",
+    "uri": "https://pleiades.stoa.org/places/678437",
+    "description": "The ancient city of Tyre (modern es-Sur on the coast of Lebanon). A UNESCO World Heritage Site, in part because of its \"important archaeological remains, mainly from Roman times.\"",
+    "ancientNames": [
+      "Tyrus",
+      "Col. Septimia Severa",
+      "Ṭūrā, Tura",
+      "Ṣūr, Sur, Sour",
+      "Ṭūra"
+    ],
+    "minDate": -10000,
+    "maxDate": 2100
+  },
+  "678452": {
+    "id": "678452",
+    "uri": "https://pleiades.stoa.org/places/678452",
+    "description": "An ancient place, cited: BAtlas 69 B3 Yiron",
+    "ancientNames": [
+      "Yiron",
+      "Iarion",
+      "Keroe"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "687809": {
+    "id": "687809",
+    "uri": "https://pleiades.stoa.org/places/687809",
+    "description": "An ancient place, cited: BAtlas 70 G2 Adollam",
+    "ancientNames": [
+      "Adollam"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687817": {
+    "id": "687817",
+    "uri": "https://pleiades.stoa.org/places/687817",
+    "description": "An ancient place, cited: BAtlas 70 G2 Aialon",
+    "ancientNames": [
+      "Aialon"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687838": {
+    "id": "687838",
+    "uri": "https://pleiades.stoa.org/places/687838",
+    "description": "An ancient settlement of the Philistines.",
+    "ancientNames": [
+      "Ashdod",
+      "Azotos Mesogeios",
+      "Azotos",
+      "Hippenos",
+      "Asdūdu, Asdūdi"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "687839": {
+    "id": "687839",
+    "uri": "https://pleiades.stoa.org/places/687839",
+    "description": "Ashqelon/Ascalon was an ancient city in coastal Palestine, located midway between Azotus and Gaza. It became independent in 104 B.C. and remained the only free city in Palestine.",
+    "ancientNames": [
+      "Ashqelon",
+      "Ascalon",
+      "Ḫirbat Miǧdalit, Khirbat Mijdalit, Ḫirbat Muǧēdilāt, Khirbat Mujedilat",
+      "Tẹl Ašqǝlon, Tel Ashqelon",
+      "Askalon, Askalōn"
+    ],
+    "minDate": -6000,
+    "maxDate": 2100
+  },
+  "687846": {
+    "id": "687846",
+    "uri": "https://pleiades.stoa.org/places/687846",
+    "description": "Tel Be'er Sheva is an archeological site in southern Israel that is believed to be the location of the remains of the biblical town of Beersheba.",
+    "ancientNames": [
+      "Beer Sheva",
+      "Berosaba",
+      "Bersabe",
+      "Tel Be'er Sheva",
+      "Be'er Sheva"
+    ],
+    "minDate": -1200,
+    "maxDate": 2100
+  },
+  "687847": {
+    "id": "687847",
+    "uri": "https://pleiades.stoa.org/places/687847",
+    "description": "An ancient place, cited: BAtlas 70 F1 Bene Beraq",
+    "ancientNames": [
+      "Bene Beraq"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687852": {
+    "id": "687852",
+    "uri": "https://pleiades.stoa.org/places/687852",
+    "description": "An ancient place, cited: BAtlas 70 F1 Beth Dagon",
+    "ancientNames": [
+      "Beth Dagon",
+      "Caphar Dagon",
+      "Bīt-Daganna",
+      "Bīt-Dagān"
+    ],
+    "minDate": -720,
+    "maxDate": 640
+  },
+  "687856": {
+    "id": "687856",
+    "uri": "https://pleiades.stoa.org/places/687856",
+    "description": "An ancient place, cited: BAtlas 70 G2 Bethlehem",
+    "ancientNames": [
+      "Bethlehem"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "687859": {
+    "id": "687859",
+    "uri": "https://pleiades.stoa.org/places/687859",
+    "description": "An ancient place, cited: BAtlas 70 G2 Beth Zur/Bethsoura",
+    "ancientNames": [
+      "Beth Zur",
+      "Bethsoura"
+    ],
+    "minDate": -330,
+    "maxDate": -30
+  },
+  "687868": {
+    "id": "687868",
+    "uri": "https://pleiades.stoa.org/places/687868",
+    "description": "An ancient place, cited: BAtlas 70 E4 Cadesh Barnea",
+    "ancientNames": [
+      "Cadesh Barnea"
+    ],
+    "minDate": -30,
+    "maxDate": 2099
+  },
+  "687875": {
+    "id": "687875",
+    "uri": "https://pleiades.stoa.org/places/687875",
+    "description": "The modern village of al-Karmil in the West Bank is the site of Biblical \"Carmel\". The site remained active in the Roman, Byzantine, and Ayyubid/Crusader periods.",
+    "ancientNames": [
+      "al-Karmil, el Karmil",
+      "Chermela",
+      "Carmel"
+    ],
+    "minDate": -30,
+    "maxDate": 2099
+  },
+  "687888": {
+    "id": "687888",
+    "uri": "https://pleiades.stoa.org/places/687888",
+    "description": "An ancient place, cited: BAtlas 70 F2 Ekron/Akkaron",
+    "ancientNames": [
+      "Ekron",
+      "Akkaron",
+      "Tel Miqne-Ekron"
+    ],
+    "minDate": -330,
+    "maxDate": 2099
+  },
+  "687896": {
+    "id": "687896",
+    "uri": "https://pleiades.stoa.org/places/687896",
+    "description": "An ancient place, cited: BAtlas 70 G2 Ephraim/Apheraima",
+    "ancientNames": [
+      "Ephraim",
+      "Apheraima"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687897": {
+    "id": "687897",
+    "uri": "https://pleiades.stoa.org/places/687897",
+    "description": "An ancient place, cited: BAtlas 70 G3 Eshthemoa",
+    "ancientNames": [
+      "Eshthemoa"
+    ],
+    "minDate": 300,
+    "maxDate": 640
+  },
+  "687900": {
+    "id": "687900",
+    "uri": "https://pleiades.stoa.org/places/687900",
+    "description": "An ancient place, cited: BAtlas 70 G2 Gabaon",
+    "ancientNames": [
+      "Gabaon",
+      "Gibeon",
+      "Giv'on",
+      "Giḇʻôn"
+    ],
+    "minDate": -1200,
+    "maxDate": 2100
+  },
+  "687902": {
+    "id": "687902",
+    "uri": "https://pleiades.stoa.org/places/687902",
+    "description": "An important ancient settlement on the coast of Palestine.",
+    "ancientNames": [
+      "Gaza",
+      "ʿAzza",
+      "ʿAzzȧ, Azza",
+      "Col. G.",
+      "Ġazza, Gazah, Ghazza, Ghazah, Gazzat"
+    ],
+    "minDate": -3300,
+    "maxDate": 2000
+  },
+  "687904": {
+    "id": "687904",
+    "uri": "https://pleiades.stoa.org/places/687904",
+    "description": "Gazara is a fortified ancient city dating to the early second millennium BCE.",
+    "ancientNames": [
+      "Gazara",
+      "Gezer",
+      "Gazru"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "687907": {
+    "id": "687907",
+    "uri": "https://pleiades.stoa.org/places/687907",
+    "description": "Gerar, located in south-central Israel, is associated with the Philistines and is mentioned in the Book of Genesis.",
+    "ancientNames": [
+      "Gerar",
+      "Tel Haror, Tel Hror"
+    ],
+    "minDate": -2000,
+    "maxDate": 2100
+  },
+  "687913": {
+    "id": "687913",
+    "uri": "https://pleiades.stoa.org/places/687913",
+    "description": "An ancient place, cited: BAtlas 70 F2 Hadid/Ad(d)ida",
+    "ancientNames": [
+      "Hadid",
+      "Addida",
+      "Adida",
+      "Aditha",
+      "Tel Hadid"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "687915": {
+    "id": "687915",
+    "uri": "https://pleiades.stoa.org/places/687915",
+    "description": "An ancient place, cited: BAtlas 70 G2 Hebron",
+    "ancientNames": [
+      "Hebron",
+      "Hevron",
+      "Tel Hebron"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "687917": {
+    "id": "687917",
+    "uri": "https://pleiades.stoa.org/places/687917",
+    "description": "An ancient site in the Jordan valley with occupation beginning ca. 11,000 years BP. The tell of Hierichous (Jericho) has more than 20 settlement horizons, ranging from Natufian Hunter-Gatherers to modern.",
+    "ancientNames": [
+      "Hierichous",
+      "Hierico",
+      "Tall as-Sulṭān, Tall as-Sultan, Tell es-Sultan, Tall al-Sultan, Tell el-Sultan",
+      "Arīḥā",
+      "Arīḥā, Ariha, Riha, ar-Riha, Areeha"
+    ],
+    "minDate": -18000,
+    "maxDate": 2100
+  },
+  "687927": {
+    "id": "687927",
+    "uri": "https://pleiades.stoa.org/places/687927",
+    "description": "Idumaea or the kingdom of Edom was an historical region of the Levant located south of Iudaea and the Dead Sea.",
+    "ancientNames": [
+      "Idumaea"
+    ],
+    "minDate": -330,
+    "maxDate": 300
+  },
+  "687928": {
+    "id": "687928",
+    "uri": "https://pleiades.stoa.org/places/687928",
+    "description": "The city of Jerusalem.",
+    "ancientNames": [
+      "Ierusalem",
+      "Hierosolyma",
+      "Col. Aelia Capitolina",
+      "Colonia Aelia Capitolina",
+      "Ailia"
+    ],
+    "minDate": -3300,
+    "maxDate": 2000
+  },
+  "687931": {
+    "id": "687931",
+    "uri": "https://pleiades.stoa.org/places/687931",
+    "description": "Ioppe (Jaffa) is an ancient port city in Iudaea.",
+    "ancientNames": [
+      "Ioppe",
+      "Yafo",
+      "Iope",
+      "Joppe",
+      "Jaffa"
+    ],
+    "minDate": -2000,
+    "maxDate": 2000
+  },
+  "687932": {},
+  "687947": {
+    "id": "687947",
+    "uri": "https://pleiades.stoa.org/places/687947",
+    "description": "An ancient place, cited: BAtlas 70 G2 Kiriath Ye'arim/Kariathiareim",
+    "ancientNames": [
+      "Kiriath Ye'arim",
+      "Kariathiareim"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "687951": {
+    "id": "687951",
+    "uri": "https://pleiades.stoa.org/places/687951",
+    "description": "An ancient place, cited: BAtlas 70 F2 Lachish",
+    "ancientNames": [
+      "Lachish",
+      "Lakisu"
+    ],
+    "minDate": -720,
+    "maxDate": 640
+  },
+  "687953": {
+    "id": "687953",
+    "uri": "https://pleiades.stoa.org/places/687953",
+    "description": "An ancient place, cited: BAtlas 70 F2 Lydda/Diospolis/Georgioupolis",
+    "ancientNames": [
+      "Lydda",
+      "Diospolis",
+      "Georgioupolis",
+      "Lod"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687957": {
+    "id": "687957",
+    "uri": "https://pleiades.stoa.org/places/687957",
+    "description": "An ancient place, cited: BAtlas 70 G2 Machmas",
+    "ancientNames": [
+      "Machmas"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687961": {
+    "id": "687961",
+    "uri": "https://pleiades.stoa.org/places/687961",
+    "description": "An ancient place, cited: BAtlas 70 G2 Maledomnei",
+    "ancientNames": [
+      "Maledomnei",
+      "Ma'ale Adummim, Maʻaleh Adumim"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "687965": {
+    "id": "687965",
+    "uri": "https://pleiades.stoa.org/places/687965",
+    "description": "An ancient place, cited: BAtlas 70 G3 Maon",
+    "ancientNames": [
+      "Maon"
+    ],
+    "minDate": 300,
+    "maxDate": 640
+  },
+  "687966": {
+    "id": "687966",
+    "uri": "https://pleiades.stoa.org/places/687966",
+    "description": "A Judean, Edomite, and later Hellenistic settlement. Destroyed ca. 40 BCE by the Parthians.",
+    "ancientNames": [
+      "Marisa",
+      "Maresha"
+    ],
+    "minDate": -550,
+    "maxDate": -30
+  },
+  "687979": {
+    "id": "687979",
+    "uri": "https://pleiades.stoa.org/places/687979",
+    "description": "An ancient place, cited: BAtlas 70 G2 Moza/Ammaous/Kolonia",
+    "ancientNames": [
+      "Moza",
+      "Ammaous",
+      "Kolonia"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687981": {
+    "id": "687981",
+    "uri": "https://pleiades.stoa.org/places/687981",
+    "description": "An ancient place, cited: BAtlas 70 G2 Na'aran/Neara",
+    "ancientNames": [
+      "Na'aran",
+      "Neara",
+      "Noorath"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687985": {
+    "id": "687985",
+    "uri": "https://pleiades.stoa.org/places/687985",
+    "description": "The Negev is a desert and semidesert region of southern Israel.",
+    "ancientNames": [
+      "Negev"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687991": {
+    "id": "687991",
+    "uri": "https://pleiades.stoa.org/places/687991",
+    "description": "An ancient place, cited: BAtlas 70 F1 Ono",
+    "ancientNames": [
+      "Ono"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "687996": {
+    "id": "687996",
+    "uri": "https://pleiades.stoa.org/places/687996",
+    "description": "A series of settlements and fortifications localized in and around the mound known today as Tel Afek/Râs el-'Ain in Israel.",
+    "ancientNames": [
+      "Pegai",
+      "Antipatris",
+      "Arethousa",
+      "Tel Afek",
+      "Ras el-Ain, Râs el-'Ain"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "688026": {
+    "id": "688026",
+    "uri": "https://pleiades.stoa.org/places/688026",
+    "description": "An ancient place, cited: BAtlas 70 F2 Shephela",
+    "ancientNames": [
+      "Shephela"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "688033": {
+    "id": "688033",
+    "uri": "https://pleiades.stoa.org/places/688033",
+    "description": "An Iron Age site in the Valley of Elah identified as the Biblical town of Socho.",
+    "ancientNames": [
+      "Socho",
+      "Socho, Sokhoh, Sochoh, Soco, Sokoh, Sokho",
+      "Sochoh",
+      "Sōchō, Soco",
+      "Sokchōth"
+    ],
+    "minDate": -1200,
+    "maxDate": 2100
+  },
+  "688041": {
+    "id": "688041",
+    "uri": "https://pleiades.stoa.org/places/688041",
+    "description": "An ancient place, cited: BAtlas 70 G2 Thekoa",
+    "ancientNames": [
+      "Thekoa",
+      "Teqoa"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "688047": {
+    "id": "688047",
+    "uri": "https://pleiades.stoa.org/places/688047",
+    "description": "An ancient place, cited: BAtlas 70 G3 Ziph",
+    "ancientNames": [
+      "Ziph"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "69255711": {
+    "id": "69255711",
+    "uri": "https://pleiades.stoa.org/places/69255711",
+    "description": "A town mentioned in Neo-Assyrian sources; the modern site is Maḥālib.",
+    "ancientNames": [
+      "Khirbet al-Mahalib",
+      "Mahalliba",
+      "Mahallab"
+    ],
+    "minDate": -1000,
+    "maxDate": 2100
+  },
+  "697634": {
+    "id": "697634",
+    "uri": "https://pleiades.stoa.org/places/697634",
+    "description": "An ancient place, cited: BAtlas 71 B3 Arnon fl.",
+    "ancientNames": [
+      "Arnon",
+      "Wadi Mujib",
+      "Wadi al-Mujib"
+    ],
+    "minDate": -30,
+    "maxDate": 2099
+  },
+  "697641": {
+    "id": "697641",
+    "uri": "https://pleiades.stoa.org/places/697641",
+    "description": "Bethabara, in modern Jordan, is an ancient site connected with John the Baptist. Bethabara is also attested on the sixth century A.D. \"Madaba Map\".",
+    "ancientNames": [
+      "Bethabara"
+    ],
+    "minDate": 300,
+    "maxDate": 640
+  },
+  "697654": {
+    "id": "697654",
+    "uri": "https://pleiades.stoa.org/places/697654",
+    "description": "Dibon was the capital of the ancient Moabite kingdom.",
+    "ancientNames": [
+      "Dibon"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "697658": {
+    "id": "697658",
+    "uri": "https://pleiades.stoa.org/places/697658",
+    "description": "An ancient place, cited: BAtlas 71 B2 Elealeh",
+    "ancientNames": [
+      "Elealeh"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "697662": {
+    "id": "697662",
+    "uri": "https://pleiades.stoa.org/places/697662",
+    "description": "An ancient place, cited: BAtlas 71 B2 Esbous",
+    "ancientNames": [
+      "Esbous"
+    ],
+    "minDate": -330,
+    "maxDate": 640
+  },
+  "697709": {},
+  "697721": {
+    "id": "697721",
+    "uri": "https://pleiades.stoa.org/places/697721",
+    "description": "Site of a modern church and monastery atop Mount Nebo in modern Jordan on a site commemorated by earlier churches built on a site traditionally held to be the burial location of the prophet Moses.",
+    "ancientNames": [
+      "Nebo Mons"
+    ],
+    "minDate": 300,
+    "maxDate": 640
+  },
+  "697726": {
+    "id": "697726",
+    "uri": "https://pleiades.stoa.org/places/697726",
+    "description": "An ancient place, cited: BAtlas 71 A4 Phaino",
+    "ancientNames": [
+      "Phaino"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "697766": {
+    "id": "697766",
+    "uri": "https://pleiades.stoa.org/places/697766",
+    "description": "An ancient place, cited: BAtlas 71 B4 Zered fl.",
+    "ancientNames": [
+      "Zered"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "697768": {
+    "id": "697768",
+    "uri": "https://pleiades.stoa.org/places/697768",
+    "description": "An ancient place, cited: BAtlas 71 A3 Zoara",
+    "ancientNames": [
+      "Zoara"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "707498": {
+    "id": "707498",
+    "uri": "https://pleiades.stoa.org/places/707498",
+    "description": "Cyprus is the third largest island in the Mediterranean Sea.",
+    "ancientNames": [
+      "Cyprus",
+      "Insula Cypros",
+      "Jadnana, Yadnana",
+      "Adnana",
+      "Jadnanāja, Jadnanāya, Yadnanāja, Yadnanāya"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "707586": {
+    "id": "707586",
+    "uri": "https://pleiades.stoa.org/places/707586",
+    "description": "The legendary birthplace of the goddess Aphrodite, (Nea) Paphos has been a center of activity since the Final Bronze Age when Mycenaeans honored the goddess there. The site was listed on the UNESCO World Heritage List in 1980.",
+    "ancientNames": [
+      "Nea Paphos",
+      "Paphos",
+      "Erythrai",
+      "Erythra",
+      "Sebaste Claudia Flavia Paphos"
+    ],
+    "minDate": -550,
+    "maxDate": 1599
+  },
+  "707617": {
+    "id": "707617",
+    "uri": "https://pleiades.stoa.org/places/707617",
+    "description": "An ancient settlement on the east coast of Cyprus, located northwest of Ammokhostos.",
+    "ancientNames": [
+      "Salamis",
+      "Konstantia",
+      "Silluwa"
+    ],
+    "minDate": -1000,
+    "maxDate": 1199
+  },
+  "716588": {
+    "id": "716588",
+    "uri": "https://pleiades.stoa.org/places/716588",
+    "description": "An ancient region, comprising both coastal and inland areas west of the Nile river and east of Cyrenaica.",
+    "ancientNames": [
+      "Libya"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "725486993": {
+    "id": "725486993",
+    "uri": "https://pleiades.stoa.org/places/725486993",
+    "description": "Iron Age settlement in Syria. The site has been tentatively identified as Hadarikka/Hazrek, the capital of the region of Luhuti/Luash, which became part of the kingdom of Hamath around 796 BCE.",
+    "ancientNames": [
+      "Hazrek, Hazrach",
+      "Hatarikka, Hadarik",
+      "Hadrech",
+      "Tall Āfis"
+    ],
+    "minDate": -1200,
+    "maxDate": 2100
+  },
+  "727070": {
+    "id": "727070",
+    "uri": "https://pleiades.stoa.org/places/727070",
+    "description": "The ancient port city in Egypt's Nile Delta, founded by Alexander the Great in 332/331 BCE.",
+    "ancientNames": [
+      "Alexandria",
+      "Rakote",
+      "al-İskandarīya",
+      "al-Iskandariyya",
+      "al-Iskandarīya, al-Iskandariya, al-Iskandariyah, el-Iskandariya, el-Iskandariyah, al-Iskandariyya, al-Iskandariyyah, el-Iskandariyya, el-Iskandariyyah"
+    ],
+    "minDate": -2010,
+    "maxDate": 2000
+  },
+  "727088": {
+    "id": "727088",
+    "uri": "https://pleiades.stoa.org/places/727088",
+    "description": "Boubastis (also known, in Arabic, as Tell Basta or, in Egyptian, as Per-Bast) was an ancient city in Egypt. It was located in the Nile Delta and served as the capital of the Am-Khent nome (the Bubastite nome), which was the 18th nome of...",
+    "ancientNames": [
+      "Boubastis"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "727103": {
+    "id": "727103",
+    "uri": "https://pleiades.stoa.org/places/727103",
+    "description": "Ancient town of Defenneh in the Egyptian Nile Delta, primarily of the Late Period and Ptolemaic Era.",
+    "ancientNames": [
+      "Kūm Dafnah, Kom Dafana",
+      "Tell Dafana; Tell Defeneh; Tell Defenneh; Tell Dafna; Tell Defenna; Tell Defenne; Tell Defenneh; Tell ed-Defenna",
+      "Daphnai"
+    ],
+    "minDate": -750,
+    "maxDate": 2100
+  },
+  "727117": {
+    "id": "727117",
+    "uri": "https://pleiades.stoa.org/places/727117",
+    "description": "Ancient Heliopolis was the capital of the 13th or Heliopolite Nome of Lower Egypt and served as a major religious center. The site is now located in Ayn Shams, a suburb of Cairo.",
+    "ancientNames": [
+      "Heliopolis",
+      "al-Matarīya",
+      "al-Maṭarīya, al-Matariya, al-Matariyah, al-Matariyya, al-Matariyyah, el-Matariye, el-Matariyeh, el-Matariyye, el-Matariyyeh",
+      "Ōn, On",
+      "Miṣr al-Ǧadīda, Masr el-Jedide, Masr al-Jadida, Misr al-Jadida, Misr el-Jedide, Misr al-Jadidah, Misr el-Jedideh, Masr al-Jadidah, Masr el-Jedideh"
+    ],
+    "minDate": -6000,
+    "maxDate": 2100
+  },
+  "727124": {
+    "id": "727124",
+    "uri": "https://pleiades.stoa.org/places/727124",
+    "description": "Heroonpolis, located at Tell el-Maskhuta, was an ancient Egyptian city of the Nile Delta.",
+    "ancientNames": [
+      "Heroonpolis",
+      "Pithom",
+      "Tall al-Maskhūṭa"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "727152": {
+    "id": "727152",
+    "uri": "https://pleiades.stoa.org/places/727152",
+    "description": "An ancient site in the Sinai that was the location of a series of successive fortresses from the Persian through the Roman periods. It may be identifiable with the Greek name Magdolos and/or the Hebrew name Migdol.",
+    "ancientNames": [
+      "Magdolos",
+      "Migdol",
+      "Tell el-Heir, Tall al-Hair, Tell el-Herr"
+    ],
+    "minDate": -3300,
+    "maxDate": 2100
+  },
+  "727172": {},
+  "727192": {
+    "id": "727192",
+    "uri": "https://pleiades.stoa.org/places/727192",
+    "description": "Pelusium was a fortified ancient city located at the mouth of the eastern-most branch of the Nile river. Its ruins, now land-locked and located approximately 30km southeast of Port Said, are known as Tell Farama.",
+    "ancientNames": [
+      "Pelousion",
+      "Pelusium",
+      "sjnw",
+      "Tall al-Farama",
+      "Tall al-Fāramā"
+    ],
+    "minDate": -2670,
+    "maxDate": 2100
+  },
+  "736920": {
+    "id": "736920",
+    "uri": "https://pleiades.stoa.org/places/736920",
+    "description": "Herakleopolis (also called Herakleopolis Magna) was the capital of the Twentieth nome of Egypt.",
+    "ancientNames": [
+      "Herakleopolis, Heracleopolis",
+      "Ihnasya, Ehnyasa, Ihnyasa, Ehnasya, Ihnāsiyat, Ihnāsiya, Ihnasiyyah"
+    ],
+    "minDate": -330,
+    "maxDate": 2100
+  },
+  "736963": {
+    "id": "736963",
+    "uri": "https://pleiades.stoa.org/places/736963",
+    "description": "A city and capital of Ancient Egypt that remained an important center for most of Egyptian history.",
+    "ancientNames": [
+      "Memphis",
+      "Nof, Noph",
+      "Mempi",
+      "ḥwt-kꜣ-Ptḥ, Hut-ka-Ptah, Hout-ka-Ptah, ḥwt-k3-Ptḥ",
+      "Mefi"
+    ],
+    "minDate": -2950,
+    "maxDate": 2100
+  },
+  "746700": {
+    "id": "746700",
+    "uri": "https://pleiades.stoa.org/places/746700",
+    "description": "The city of Aqaba on the Red Sea.",
+    "ancientNames": [
+      "Aelana",
+      "Aila",
+      "Haila",
+      "Ailana",
+      "Berenike"
+    ],
+    "minDate": -2600000,
+    "maxDate": 2099
+  },
+  "746713": {
+    "id": "746713",
+    "uri": "https://pleiades.stoa.org/places/746713",
+    "description": "An ancient place, cited: BAtlas 76 B3 Arandara",
+    "ancientNames": [
+      "Arandara",
+      "Surandala",
+      "Elim"
+    ],
+    "minDate": -30,
+    "maxDate": 640
+  },
+  "746776": {
+    "id": "746776",
+    "uri": "https://pleiades.stoa.org/places/746776",
+    "description": "An ancient place, cited: BAtlas 76 F4 Madiane/Midian",
+    "ancientNames": [
+      "Madiane",
+      "Midian",
+      "Medyen"
+    ],
+    "minDate": -750,
+    "maxDate": 1599
+  },
+  "746805": {
+    "id": "746805",
+    "uri": "https://pleiades.stoa.org/places/746805",
+    "description": "An ancient place, cited: BAtlas 76 D4 Rephidim",
+    "ancientNames": [
+      "Rephidim"
+    ],
+    "minDate": 300,
+    "maxDate": 640
+  },
+  "753898782": {
+    "id": "753898782",
+    "uri": "https://pleiades.stoa.org/places/753898782",
+    "description": "The Persian or Achaemenid empire based in ancient Iran dominated West Asia and Egypt from 559 to 331 BC.",
+    "ancientNames": [
+      "Achaemenid empire",
+      "Persian Empire"
+    ],
+    "minDate": 1700,
+    "maxDate": 2100
+  },
+  "779967430": {
+    "id": "779967430",
+    "uri": "https://pleiades.stoa.org/places/779967430",
+    "description": "Tel Hazor (Hebrew: תל חצור‎‎) is an archaeological site located in the southern Hula Valley overlooking Lake Merom. From the Middle Bronze Age to the Israelite period in the ninth century B.C., Hazor was the largest fortified city in the...",
+    "ancientNames": [
+      "Tel Hazor",
+      "Hazor"
+    ],
+    "minDate": -1344,
+    "maxDate": 2100
+  },
+  "786017": {
+    "id": "786017",
+    "uri": "https://pleiades.stoa.org/places/786017",
+    "description": "Diospolis Magna/Thebai was known in ancient Egypt as Waset, \"City of the Sceptre\". The site was designated as a UNESCO World Heritage Site in 1979.",
+    "ancientNames": [
+      "Diospolis Magna",
+      "Thebai",
+      "Thebes east",
+      "Luxor",
+      "ḥwt-nṯr n Ḫnsw (m Wꜣst), ḥwt-nṯr n Ḫnsw, ḥwt-nṯr n Ḫnsw m Wꜣst"
+    ],
+    "minDate": -2600000,
+    "maxDate": 2100
+  },
+  "786123": {
+    "id": "786123",
+    "uri": "https://pleiades.stoa.org/places/786123",
+    "description": "The ancient city of Swenett in Egypt, called Syene by the Greeks.",
+    "ancientNames": [
+      "Syene",
+      "Assuan",
+      "Suwān, Suwan",
+      "Uswān, Uswan",
+      "Souan"
+    ],
+    "minDate": -6000,
+    "maxDate": 2100
+  },
+  "814671": {
+    "id": "814671",
+    "uri": "https://pleiades.stoa.org/places/814671",
+    "description": "An ancient place, cited: BAtlas 83 C5 Dedan/al-'Ula",
+    "ancientNames": [
+      "Dedan",
+      "Dadanu"
+    ],
+    "minDate": -750,
+    "maxDate": 300
+  },
+  "814739": {
+    "id": "814739",
+    "uri": "https://pleiades.stoa.org/places/814739",
+    "description": "Thaima or Tayma is an oasis with a long history of human settlement.",
+    "ancientNames": [
+      "Tēma",
+      "Thaima",
+      "Taymā, Tayma"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "827790769": {
+    "id": "827790769",
+    "uri": "https://pleiades.stoa.org/places/827790769",
+    "description": "Kingdom in Nubia centered around Napata, established as an independent kingdom following the end of the New Kingdom period.",
+    "ancientNames": [
+      "Ecôsh, Echôsh",
+      "Qes",
+      "Kush",
+      "kꜣš"
+    ],
+    "minDate": -2010,
+    "maxDate": 640
+  },
+  "841214212": {
+    "id": "841214212",
+    "uri": "https://pleiades.stoa.org/places/841214212",
+    "description": "Bronze Age site near Tel Beit Shemesh in Israel. The site shows signs of habitation from the 17th century BCE-4th century CE.",
+    "ancientNames": [
+      "Tel Yarmut, Tell Yarmut, Tell Yarmouth, Tel Jarmuth"
+    ],
+    "minDate": -2000,
+    "maxDate": 2100
+  },
+  "857287": {
+    "id": "857287",
+    "uri": "https://pleiades.stoa.org/places/857287",
+    "description": "A region of northeastern Anatolia consisting of the southeastern coast of the Black Sea and the surrounding inland region.",
+    "ancientNames": [
+      "Pontus",
+      "Pontus Kappadokikos"
+    ],
+    "minDate": -550,
+    "maxDate": 640
+  },
+  "857932175": {
+    "id": "857932175",
+    "uri": "https://pleiades.stoa.org/places/857932175",
+    "description": "An ancient site, connected with the biblical figures Joseph and Jacob.",
+    "ancientNames": [
+      "Dothaein"
+    ],
+    "minDate": -30,
+    "maxDate": 2100
+  },
+  "86623849": {
+    "id": "86623849",
+    "uri": "https://pleiades.stoa.org/places/86623849",
+    "description": "Sela (also as-Silaʿ and es-Selaʿ) was the the capital of the land Edom. The city is equated with the biblical Joktheel/Jokteel/Jectehel.",
+    "ancientNames": [
+      "as-Silaʿ",
+      "es-Selaʿ",
+      "Selaʾ",
+      "Al-Sila‘"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "874565": {},
+  "874602": {
+    "id": "874602",
+    "uri": "https://pleiades.stoa.org/places/874602",
+    "description": "An important region surrounding the Tigris–Euphrates river system, in the northern part of the Fertile Crescent, roughly corresponding to most of modern Iraq and Kuwait, eastern Syria, and Southeastern Turkey.",
+    "ancientNames": [
+      "Mesopotamia"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "874621": {
+    "id": "874621",
+    "uri": "https://pleiades.stoa.org/places/874621",
+    "description": "This important Mesopotamian city flanks the eastern edge of the Tigris flood plain, opposite modern Mosul, of which it is now a suburb. From the third millennium B.C.",
+    "ancientNames": [
+      "Nineveh",
+      "Nȋnos, Ninos",
+      "Kuyunjik, Kouyounjik",
+      "Nebi Yunus",
+      "Ninive"
+    ],
+    "minDate": -2335,
+    "maxDate": 2100
+  },
+  "87764825": {
+    "id": "87764825",
+    "uri": "https://pleiades.stoa.org/places/87764825",
+    "description": "A multi-period settlement with occupation stretching from the Chalcolithic period to the second century A.D.",
+    "ancientNames": [
+      "Beit Yahweh"
+    ],
+    "minDate": -4000,
+    "maxDate": 640
+  },
+  "889522884": {
+    "id": "889522884",
+    "uri": "https://pleiades.stoa.org/places/889522884",
+    "description": "Gath, Gat, or Geth (Hebrew: גַּת)) is mentioned in the El-Amarna letters as Gimti/Gintu/Gimtu. It was one of the five Philistine city-states. The town is mentioned in Neo-Assyrian sources; the modern site is Tel es-Safī.",
+    "ancientNames": [
+      "Tel Tzafit",
+      "Gimtu"
+    ],
+    "minDate": -2000,
+    "maxDate": 2100
+  },
+  "893951": {
+    "id": "893951",
+    "uri": "https://pleiades.stoa.org/places/893951",
+    "description": "The ancient city of Babylon began as an Akkadian city-state founded by Amorites in 1894 B.C. The city was also the seat of the Neo-Babylonian Empire from 608 to 539 B.C.",
+    "ancientNames": [
+      "Babylon",
+      "Babil",
+      "Babylon, Babylōn",
+      "Bābili",
+      "Bābilim"
+    ],
+    "minDate": -2000,
+    "maxDate": 1599
+  },
+  "893977": {
+    "id": "893977",
+    "uri": "https://pleiades.stoa.org/places/893977",
+    "description": "Kutha or Cutha (modern Tell Ibrahim) is located on the Upper Euphrates, north of Nippur and northeast of Babylon. The archaeological site consists of two tells.",
+    "ancientNames": [
+      "Cutha",
+      "Kūtû",
+      "Tell Ibrahim",
+      "Tall Ībrāhīm"
+    ],
+    "minDate": -2000,
+    "maxDate": 2100
+  },
+  "894019": {
+    "id": "894019",
+    "uri": "https://pleiades.stoa.org/places/894019",
+    "description": "In the ninth century BC, Ashurnasirpal II (r. 883-859 BC) built a new administrative center for himself. Kalhu (biblical Calah) — modern Nimrud, a site identified as Larissa, a city mentioned in Xenophon’s Anabasis — became the capital of...",
+    "ancientNames": [
+      "Calah",
+      "Larisa",
+      "Nimrūd, Nimrud, Tell Nimrud, Tall Nimrud",
+      "Nimrud",
+      "Kalah, Kalaḫ, Kalakh, Kalach, Calah"
+    ],
+    "minDate": -1600,
+    "maxDate": 2100
+  },
+  "903021": {
+    "id": "903021",
+    "uri": "https://pleiades.stoa.org/places/903021",
+    "description": "The capital of Astyages (Istuvegü), captured by Cyrus the Great in 549 BCE. The site served as a summer residence for both Persian and Parthian kings.",
+    "ancientNames": [
+      "Ecbatana",
+      "Hagmatana",
+      "Achmeta",
+      "Epiphaneia",
+      "Ahmadan"
+    ],
+    "minDate": -1200,
+    "maxDate": 2100
+  },
+  "903080": {
+    "id": "903080",
+    "uri": "https://pleiades.stoa.org/places/903080",
+    "description": "Media/Mad(aya) was a region of northwestern Iran.",
+    "ancientNames": [
+      "Media, Media Maior",
+      "Madaya",
+      "Mad"
+    ],
+    "minDate": -750,
+    "maxDate": 640
+  },
+  "905314398": {
+    "id": "905314398",
+    "uri": "https://pleiades.stoa.org/places/905314398",
+    "description": "Capital city built by New Kingdom pharaoh Ramesses II at the modern Egyptian village of Qantir. The site is near the old capital, Avaris.",
+    "ancientNames": [
+      "Qantīr"
+    ],
+    "minDate": -1548,
+    "maxDate": 2100
+  },
+  "907036116": {
+    "id": "907036116",
+    "uri": "https://pleiades.stoa.org/places/907036116",
+    "description": "Phrygia was an ancient kingdom of west-central Anatolia, developing around Gordion beginning in the ninth century BCE. According to Strabo, the Cimmerians defeated and overran the Phrygian kingdom in the seventh century BCE.",
+    "ancientNames": [
+      "Musku, Muski",
+      "Mušku, Muški",
+      "Muskāja, Muskāya",
+      "Muškāja, Muškāya",
+      "Phrygia"
+    ],
+    "minDate": -720,
+    "maxDate": 2100
+  },
+  "912816": {
+    "id": "912816",
+    "uri": "https://pleiades.stoa.org/places/912816",
+    "description": "An ancient region in Mesopotamia.",
+    "ancientNames": [
+      "Karduniaš",
+      "Babylonia",
+      "Babiru"
+    ],
+    "minDate": -1600,
+    "maxDate": 640
+  },
+  "912842": {
+    "id": "912842",
+    "uri": "https://pleiades.stoa.org/places/912842",
+    "description": "An ancient Pre-Iranian civilization located in the west and southwest of modern-day Iran.",
+    "ancientNames": [
+      "Elamtu",
+      "Elammat",
+      "Elam"
+    ],
+    "minDate": -2000,
+    "maxDate": 640
+  },
+  "912849": {
+    "id": "912849",
+    "uri": "https://pleiades.stoa.org/places/912849",
+    "description": "The longest river of Western Asia, the Euphrates flows from the Kara Su and the Murat Su to the confluence with the Tigris river.",
+    "ancientNames": [
+      "Euphrates",
+      "Arahtu",
+      "Buranun",
+      "Purattu",
+      "al-Furāt, al-Furat, el-Furat, al-Forat, el-Forat, Furat, Forat"
+    ],
+    "minDate": -18000,
+    "maxDate": 2000
+  },
+  "912936": {
+    "id": "912936",
+    "uri": "https://pleiades.stoa.org/places/912936",
+    "description": "An ancient city of the Elamite, Persian, and Parthian empires of Iran. Located at modern Shush, Susa was inscribed on the UNESCO World Heritage List in 2015.",
+    "ancientNames": [
+      "Shushan",
+      "Shusha",
+      "Susa",
+      "Seleucia ad Eulaeum",
+      "Shush-i er-Kar"
+    ],
+    "minDate": -6200,
+    "maxDate": 2100
+  },
+  "912964": {
+    "id": "912964",
+    "uri": "https://pleiades.stoa.org/places/912964",
+    "description": "The Tigris river, one of the two great rivers that define Mesopotamia, flows 1,850 km from the Taurus Mountains to the Persian Gulf.",
+    "ancientNames": [
+      "Tigris",
+      "Diglitus",
+      "Idiglat",
+      "Dicle",
+      "Tigrēs, Tigres"
+    ],
+    "minDate": -6200,
+    "maxDate": 2100
+  },
+  "912986": {
+    "id": "912986",
+    "uri": "https://pleiades.stoa.org/places/912986",
+    "description": "Uruk was an ancient Sumerian (and later Babylonian) city located on the Euphrates river. At its height (ca. 2900 BC), Uruk's population may have topped 50,000 people and its walls enclosed an area of more than six square kilometers, making...",
+    "ancientNames": [
+      "Uruk",
+      "Orchoe",
+      "Erech",
+      "Orikut",
+      "Orcheni"
+    ],
+    "minDate": -6200,
+    "maxDate": 2100
+  },
+  "915843": {
+    "id": "915843",
+    "uri": "https://pleiades.stoa.org/places/915843",
+    "description": "Now unlocated, Chaldaea or Chaldea likely refers to a region located in the marshy lands of southern Mesopotamia. The toponym appears in numerous textual sources, including Neo-Assyrian cuneiform, the Hebrew Bible, and Classical Greek...",
+    "ancientNames": [
+      "Chaldaea",
+      "Kaldu"
+    ],
+    "minDate": -720,
+    "maxDate": 640
+  },
+  "925655548": {
+    "id": "925655548",
+    "uri": "https://pleiades.stoa.org/places/925655548",
+    "description": "Tel Batash, an archaeological site located in the Sorek Valley of modern Israel, lies northwest of Beit Shemesh. This site has been identified as the ancient Timnath or Timnah, a Philistine city in Canaan.",
+    "ancientNames": [
+      "Timnah",
+      "Tel Batash"
+    ],
+    "minDate": -2000,
+    "maxDate": 2099
+  },
+  "969121823": {
+    "id": "969121823",
+    "uri": "https://pleiades.stoa.org/places/969121823",
+    "description": "Named after a mythical trial of the god Ares, the Areopagus is a rocky outcropping in Athens located to the northwest of the Acropolis.",
+    "ancientNames": [
+      "Areios Pagos, Areos Pagos"
+    ],
+    "minDate": -550,
+    "maxDate": 300
+  },
+  "976889442": {
+    "id": "976889442",
+    "uri": "https://pleiades.stoa.org/places/976889442",
+    "description": "Find place for cuneiform inscription.",
+    "ancientNames": [
+      "Ṭābor",
+      "Tabor"
+    ],
+    "minDate": 1700,
+    "maxDate": 2100
+  },
+  "981502": {
+    "id": "981502",
+    "uri": "https://pleiades.stoa.org/places/981502",
+    "description": "A Roman province of the early empire, comprising the Peloponnese, central Greece, Euboea, most of the Ionian islands, and other adjacent areas.",
+    "ancientNames": [
+      "Achaia"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "981503": {
+    "id": "981503",
+    "uri": "https://pleiades.stoa.org/places/981503",
+    "description": "The ancient kingdom(s) and region of Egypt as understood by the Egyptians themselves, their neighbors, and their successors. Individual administrative districts, provinces, nomes, and the like have separate place resources in Pleiades.",
+    "ancientNames": [
+      "Muṣri",
+      "Muṣur",
+      "Aegyptus"
+    ],
+    "minDate": -1000,
+    "maxDate": 640
+  },
+  "981509": {
+    "id": "981509",
+    "uri": "https://pleiades.stoa.org/places/981509",
+    "description": "The Roman province of Asia, located on the eastern coast of the Aegean Sea. The region was bequeathed to the Roman Republic by Attalus III of Pergamum in 133 BCE.",
+    "ancientNames": [
+      "Asia"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "981514": {
+    "id": "981514",
+    "uri": "https://pleiades.stoa.org/places/981514",
+    "description": "A Roman province, first established in 102 BCE coincident with the region of the same name on the southern coast of Asia Minor, which by Roman times at least was said to be bounded by the Taurus mountains to the north, the river Melas in...",
+    "ancientNames": [
+      "Cilicia"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "981522": {
+    "id": "981522",
+    "uri": "https://pleiades.stoa.org/places/981522",
+    "description": "A province of the Roman Empire at the death of Trajan (117 CE).",
+    "ancientNames": [
+      "Dalmatia"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "981527": {
+    "id": "981527",
+    "uri": "https://pleiades.stoa.org/places/981527",
+    "description": "The Roman province of Iudaea, incorporating the historical regions of Judea, Samaria, and Idumaea, was established in 6 CE, when the former tetrarchy of Herod Archelaus came under direct Roman administration.",
+    "ancientNames": [
+      "Iudaea"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "981531": {
+    "id": "981531",
+    "uri": "https://pleiades.stoa.org/places/981531",
+    "description": "A province of the Roman empire, formed in the mid-second century BCE, becoming a senatorial province in the mid-first century CE.",
+    "ancientNames": [
+      "Macedonia",
+      "Makkadunayu"
+    ],
+    "minDate": -330,
+    "maxDate": -30
+  },
+  "981550": {
+    "id": "981550",
+    "uri": "https://pleiades.stoa.org/places/981550",
+    "description": "The Roman imperial province of Syria.",
+    "ancientNames": [
+      "Syria"
+    ],
+    "minDate": null,
+    "maxDate": null
+  },
+  "992072": {
+    "id": "992072",
+    "uri": "https://pleiades.stoa.org/places/992072",
+    "description": "A late Roman diocese.",
+    "ancientNames": [
+      "Hispaniae"
+    ],
+    "minDate": null,
+    "maxDate": null
+  }
+}

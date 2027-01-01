@@ -9,17 +9,23 @@ import '../models/atlas_models.dart';
 import '../models/geo.dart';
 import '../theme/atlas_theme.dart';
 
-/// Pre-built [ui.Path] cache in basemap pixel space so panning and zooming
-/// never re-project thousands of vertices on every frame.
+/// Pre-built composite [ui.Path] cache in basemap pixel space.
+///
+/// Merges hundreds of river segments and 14,600+ Roman road segments into just
+/// 4 composite [ui.Path]s (major/minor rivers, main/secondary roads), reducing
+/// per-frame canvas draw calls from ~15,000 to 4.
 class AtlasVectorCache {
   String? _basemapId;
   int _riverCount = -1;
   int _roadCount = -1;
   String? _eraId;
 
-  List<({ui.Path path, int rank})> riverPaths = const [];
-  List<({ui.Path path, AtlasRoadType type, AtlasRoadCertainty certainty})>
-      roadPaths = const [];
+  ui.Path? majorRiversPath;
+  ui.Path? minorRiversPath;
+  ui.Path? mainRoadsPath;
+  ui.Path? secondaryRoadsPath;
+  bool get hasRoads => mainRoadsPath != null || secondaryRoadsPath != null;
+
   List<({ui.Path path, AtlasEraPolygon poly, Offset centroid})> eraPolygons =
       const [];
 
@@ -32,18 +38,52 @@ class AtlasVectorCache {
   }) {
     final basemapChanged = _basemapId != basemapId;
     if (basemapChanged || _riverCount != rivers.length) {
-      riverPaths = rivers.map((r) {
-        final path = _buildPolylinePath(projection, r.points);
-        return (path: path, rank: r.rank);
-      }).toList(growable: false);
+      if (rivers.isEmpty) {
+        majorRiversPath = null;
+        minorRiversPath = null;
+      } else {
+        final major = ui.Path();
+        final minor = ui.Path();
+        var hasMajor = false;
+        var hasMinor = false;
+        for (final r in rivers) {
+          if (r.points.length < 2) continue;
+          if (r.rank <= 3) {
+            _appendPolyline(major, projection, r.points);
+            hasMajor = true;
+          } else {
+            _appendPolyline(minor, projection, r.points);
+            hasMinor = true;
+          }
+        }
+        majorRiversPath = hasMajor ? major : null;
+        minorRiversPath = hasMinor ? minor : null;
+      }
       _riverCount = rivers.length;
     }
 
     if (basemapChanged || _roadCount != roads.length) {
-      roadPaths = roads.map((r) {
-        final path = _buildPolylinePath(projection, r.points);
-        return (path: path, type: r.type, certainty: r.certainty);
-      }).toList(growable: false);
+      if (roads.isEmpty) {
+        mainRoadsPath = null;
+        secondaryRoadsPath = null;
+      } else {
+        final main = ui.Path();
+        final secondary = ui.Path();
+        var hasMain = false;
+        var hasSecondary = false;
+        for (final r in roads) {
+          if (r.points.length < 2) continue;
+          if (r.type == AtlasRoadType.main) {
+            _appendPolyline(main, projection, r.points);
+            hasMain = true;
+          } else {
+            _appendPolyline(secondary, projection, r.points);
+            hasSecondary = true;
+          }
+        }
+        mainRoadsPath = hasMain ? main : null;
+        secondaryRoadsPath = hasSecondary ? secondary : null;
+      }
       _roadCount = roads.length;
     }
 
@@ -81,19 +121,17 @@ class AtlasVectorCache {
     _basemapId = basemapId;
   }
 
-  static ui.Path _buildPolylinePath(
+  static void _appendPolyline(
+    ui.Path path,
     AtlasProjection projection,
-    List<dynamic> points,
+    List<GeoPoint> points,
   ) {
-    final path = ui.Path();
-    if (points.length < 2) return path;
     final first = projection.project(points[0]);
     path.moveTo(first.dx, first.dy);
     for (var i = 1; i < points.length; i++) {
       final pt = projection.project(points[i]);
       path.lineTo(pt.dx, pt.dy);
     }
-    return path;
   }
 }
 
@@ -136,12 +174,14 @@ class AtlasMapPainter extends CustomPainter {
     );
 
     final cam = controller.camera;
-    final camMatrix = controller.cameraMatrix;
     final fullMapRect = Rect.fromLTWH(0, 0, basemap.width, basemap.height);
 
-    // --- LAYER 1: Unified Tiled SRTM 3D WebP Basemap (with 2.5D perspective) ---
+    // --- LAYER 1: Unified Tiled SRTM 3D WebP Basemap ---
     canvas.save();
-    canvas.transform(camMatrix.storage);
+    canvas.translate(size.width / 2.0, size.height / 2.0);
+    canvas.rotate(cam.rotation);
+    canvas.scale(cam.scale);
+    canvas.translate(-cam.center.dx, -cam.center.dy);
 
     // Always draw overview first (guarantees zero blank tiles while high-res tiles load)
     paintImage(
@@ -212,18 +252,21 @@ class AtlasMapPainter extends CustomPainter {
 
     // --- LAYER 2a: Organic Era Empires (pixel-perfectly clipped to 10m coastline!) ---
     if (vectorCache.eraPolygons.isNotEmpty) {
-      _paintClippedEraPolygons(canvas, size, fullMapRect, cam, camMatrix);
+      _paintClippedEraPolygons(canvas, size, fullMapRect, cam);
     }
 
     // --- LAYER 2b–2d: Rivers, Era-Filtered Roman Roads, Journey Route ---
     canvas.save();
-    canvas.transform(camMatrix.storage);
+    canvas.translate(size.width / 2.0, size.height / 2.0);
+    canvas.rotate(cam.rotation);
+    canvas.scale(cam.scale);
+    canvas.translate(-cam.center.dx, -cam.center.dy);
 
     if (controller.showRivers) {
       _paintRivers(canvas, cam.scale);
     }
 
-    if (controller.shouldRenderRoads && vectorCache.roadPaths.isNotEmpty) {
+    if (controller.shouldRenderRoads && vectorCache.hasRoads) {
       _paintRoads(canvas, cam.scale);
     }
 
@@ -280,7 +323,6 @@ class AtlasMapPainter extends CustomPainter {
     Size size,
     Rect fullMapRect,
     AtlasCameraState cam,
-    Matrix4 camMatrix,
   ) {
     final landMask = controller.landMaskImage;
     final viewportBounds = Offset.zero & size;
@@ -290,7 +332,10 @@ class AtlasMapPainter extends CustomPainter {
     }
 
     canvas.save();
-    canvas.transform(camMatrix.storage);
+    canvas.translate(size.width / 2.0, size.height / 2.0);
+    canvas.rotate(cam.rotation);
+    canvas.scale(cam.scale);
+    canvas.translate(-cam.center.dx, -cam.center.dy);
 
     for (final item in vectorCache.eraPolygons) {
       // Soft semi-transparent cartographic wash (terrain relief remains visible!)
@@ -381,36 +426,43 @@ class AtlasMapPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    for (final item in vectorCache.riverPaths) {
-      final baseWidth = item.rank <= 3 ? 1.8 : 1.1;
-      paint.strokeWidth = baseWidth / scale;
-      canvas.drawPath(item.path, paint);
+    final major = vectorCache.majorRiversPath;
+    if (major != null) {
+      paint.strokeWidth = 1.8 / scale;
+      canvas.drawPath(major, paint);
+    }
+    final minor = vectorCache.minorRiversPath;
+    if (minor != null) {
+      paint.strokeWidth = 1.1 / scale;
+      canvas.drawPath(minor, paint);
     }
   }
 
   void _paintRoads(Canvas canvas, double scale) {
-    final mainPaint = Paint()
-      ..color = theme.mainRoadColor.withValues(alpha: 0.78)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4 / scale
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    final main = vectorCache.mainRoadsPath;
+    if (main != null) {
+      canvas.drawPath(
+        main,
+        Paint()
+          ..color = theme.mainRoadColor.withValues(alpha: 0.78)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4 / scale
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
 
-    final secondaryPaint = Paint()
-      ..color = theme.secondaryRoadColor.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.85 / scale
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final showSecondary = scale >= controller.minScale * 2.0;
-
-    for (final item in vectorCache.roadPaths) {
-      if (item.type == AtlasRoadType.main) {
-        canvas.drawPath(item.path, mainPaint);
-      } else if (showSecondary) {
-        canvas.drawPath(item.path, secondaryPaint);
-      }
+    final secondary = vectorCache.secondaryRoadsPath;
+    if (secondary != null && scale >= controller.minScale * 2.0) {
+      canvas.drawPath(
+        secondary,
+        Paint()
+          ..color = theme.secondaryRoadColor.withValues(alpha: 0.45)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.85 / scale
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
   }
 

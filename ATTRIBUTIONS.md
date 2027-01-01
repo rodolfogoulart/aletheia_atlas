@@ -15,4 +15,14 @@
 ## 3. Coastlines, Rivers & Physical Geography
 - **Source:** [Natural Earth](https://www.naturalearthdata.com/) (1:10m / 1:50m Cultural & Physical Vector/Raster Data)
 - **License:** Public Domain
-- **Changes made:** Clipped to the Biblical World and Holy Land bounding boxes and rendered into regional WebP basemaps and simplified river polylines (`assets/data/rivers.json`).
+- **Changes made:** Clipped to the expanded Biblical World bounding box and rendered into regional WebP basemaps and simplified river polylines (`assets/data/rivers.json`).
+
+## 4. Biblical Events, People, Books Written & Summaries
+- **Source:** [Viz.Bible / Theographic Bible Metadata](https://github.com/robertrouse/theographic-bible-metadata) (incorporating Public Domain *Easton's Bible Dictionary*)
+- **License:** [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- **Changes made:** Extracted concise summaries, biblical events, linked people, and books written per place into compact localized JSON assets (`assets/data/place_knowledge_en.json`, `assets/data/place_knowledge_pt.json`).
+
+## 5. Ancient Names & Archaeological Gazetteer Links
+- **Source:** [Pleiades Gazetteer of the Ancient World](https://pleiades.stoa.org/)
+- **License:** [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- **Changes made:** Cross-linked ancient names, short archaeological descriptions, and canonical Pleiades place URIs for biblical sites into `place_knowledge_*.json`.

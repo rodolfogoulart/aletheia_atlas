@@ -80,11 +80,11 @@ void main() {
       expect(basemaps.first.width, 15360);
       expect(basemaps.first.height, 9728);
       expect(basemaps.first.hasTiles, isTrue);
-      expect(basemaps.first.tileCols, 6);
-      expect(basemaps.first.tileRows, 4);
+      expect(basemaps.first.tileCols, 12);
+      expect(basemaps.first.tileRows, 8);
       expect(basemaps.first.detailLayer, isNotNull);
-      expect(basemaps.first.detailLayer!.tileCols, 3);
-      expect(basemaps.first.detailLayer!.tileRows, 3);
+      expect(basemaps.first.detailLayer!.tileCols, 6);
+      expect(basemaps.first.detailLayer!.tileRows, 6);
       expect(basemaps.first.landMaskAssetPath, isNotNull);
 
       // 100% of all 1,309 OpenBible places with coordinates are now included!
@@ -119,6 +119,16 @@ void main() {
         abana.bibleMapperImageFinderUrl.toString(),
         contains('locid=1015'),
       );
+
+      // Verify Viz.Bible + Pleiades enriched detail loading (EN & PT)
+      final detailPt = await dataSource.loadPlaceDetail(
+        jerusalem,
+        locale: const Locale('pt', 'BR'),
+      );
+      expect(detailPt, isNotNull);
+      expect(detailPt!.description, isNotEmpty);
+      expect(detailPt.events, isNotEmpty);
+      expect(detailPt.hasPeople, isTrue);
       expect(eras.first.localizedName(const Locale('pt')), 'Os Patriarcas');
       expect(journeys.last.localizedName(const Locale('pt')), 'Viagem a Roma');
     });
@@ -168,9 +178,8 @@ void main() {
       expect(controller.activeEra?.id, exodusJourney.eraId);
       expect(controller.shouldRenderRoads, isFalse);
 
-      // Camera round-trip with rotation AND 2.5D perspective tilt (pitch)
+      // Camera round-trip with rotation and zoom
       controller.setRotation(math.pi / 6);
-      controller.setPitch(0.65);
       controller.zoomIn();
       const sampleMapPt = Offset(5800, 3400);
       final screenPt = controller.mapToScreen(sampleMapPt);
@@ -179,7 +188,6 @@ void main() {
       expect(back.dy, closeTo(sampleMapPt.dy, 1e-4));
 
       controller.resetNorth(animate: false);
-      expect(controller.pitch, 0.0);
       expect(controller.rotation, 0.0);
 
       controller.dispose();

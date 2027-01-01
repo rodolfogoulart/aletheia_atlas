@@ -103,7 +103,7 @@ class AtlasZoomControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = controller.strings;
-    final isTiltedOrRotated = controller.isTiltedOrRotated;
+    final isRotated = controller.isRotated;
     return Container(
       decoration: _hudDecoration(theme),
       child: Column(
@@ -113,13 +113,13 @@ class AtlasZoomControls extends StatelessWidget {
             IconButton(
               tooltip: s.resetNorth,
               visualDensity: VisualDensity.compact,
-              onPressed: isTiltedOrRotated ? controller.resetNorth : null,
+              onPressed: isRotated ? controller.resetNorth : null,
               icon: Transform.rotate(
                 angle: controller.rotation,
                 child: Icon(
                   Icons.explore_outlined,
                   size: 20,
-                  color: isTiltedOrRotated
+                  color: isRotated
                       ? theme.accentColor
                       : theme.hudForegroundColor.withValues(alpha: 0.45),
                 ),
@@ -896,9 +896,10 @@ class AtlasPlaceDetailCard extends StatelessWidget {
     final photos = place.photos;
     final bmUrl = place.bibleMapperImageFinderUrl;
     final nearby = controller.nearbyPlaces(place);
+    final pleiadesUrl = detail?.pleiadesUrl;
 
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 350, maxHeight: 370),
+      constraints: const BoxConstraints(maxWidth: 360, maxHeight: 410),
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: _hudDecoration(theme),
@@ -965,7 +966,9 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (photos.isNotEmpty || (onOpenLink != null && bmUrl != null)) ...[
+              if (photos.isNotEmpty ||
+                  (onOpenLink != null &&
+                      (bmUrl != null || pleiadesUrl != null))) ...[
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -1023,7 +1026,39 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                    if (onOpenLink != null && pleiadesUrl != null)
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: theme.hudForegroundColor,
+                          side: BorderSide(color: theme.hudBorderColor),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                        ),
+                        onPressed: () => onOpenLink!(pleiadesUrl),
+                        icon: const Icon(Icons.public, size: 14),
+                        label: const Text(
+                          'Pleiades',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
                   ],
+                ),
+              ],
+              if (detail != null && detail!.ancientNames.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '${s.ancientNames}: ${detail!.ancientNames.join(', ')}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontStyle: FontStyle.italic,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.72),
+                  ),
                 ),
               ],
               if (detail?.description != null &&
@@ -1032,9 +1067,79 @@ class AtlasPlaceDetailCard extends StatelessWidget {
                 Text(
                   detail!.description!,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12.2,
+                    height: 1.35,
                     color: theme.hudForegroundColor,
                   ),
+                ),
+              ],
+              if (detail != null && detail!.booksWritten.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  s.booksWrittenHere,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: detail!.booksWritten
+                      .map((b) => _MetaPill(label: b, theme: theme))
+                      .toList(growable: false),
+                ),
+              ],
+              if (detail != null && detail!.events.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(
+                  s.eventsHere,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                ...detail!.events.take(5).map(
+                      (ev) => Padding(
+                        padding: const EdgeInsets.only(bottom: 3),
+                        child: Text(
+                          ev.year != null
+                              ? '• ${s.formatYear(ev.year!)} — ${ev.title}'
+                              : '• ${ev.title}',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: theme.hudForegroundColor,
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+              if (detail != null && detail!.hasPeople) ...[
+                const SizedBox(height: 10),
+                Text(
+                  s.peopleLinked,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.75),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    ...detail!.peopleBorn,
+                    ...detail!.peopleVisited,
+                    ...detail!.peopleDied,
+                  ]
+                      .take(10)
+                      .map((person) => _MetaPill(label: person, theme: theme))
+                      .toList(growable: false),
                 ),
               ],
               if (isLoading)
@@ -1561,6 +1666,7 @@ class _AtlasPlacePhotoGalleryDialogState
                       maxScale: 4.0,
                       child: Image.network(
                         photo.url,
+                        cacheWidth: 1280,
                         fit: BoxFit.contain,
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;

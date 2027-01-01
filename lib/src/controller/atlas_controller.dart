@@ -17,10 +17,9 @@ class AtlasCameraState {
     required this.center,
     required this.scale,
     required this.rotation,
-    this.pitch = 0.0,
   });
 
-  /// Center point in basemap pixel space (`0..10240`, `0..5952`).
+  /// Center point in basemap pixel space (`0..15360`, `0..9728`).
   final Offset center;
 
   /// Zoom scale (screen pixels per basemap pixel).
@@ -28,9 +27,6 @@ class AtlasCameraState {
 
   /// Clockwise rotation in radians (0 = North up).
   final double rotation;
-
-  /// 2.5D perspective tilt in radians (`0.0` flat top-down to `~0.90` ≈ 52°).
-  final double pitch;
 
   static AtlasCameraState lerp(
     AtlasCameraState a,
@@ -41,7 +37,6 @@ class AtlasCameraState {
       center: Offset.lerp(a.center, b.center, t)!,
       scale: ui.lerpDouble(a.scale, b.scale, t)!,
       rotation: ui.lerpDouble(a.rotation, b.rotation, t)!,
-      pitch: ui.lerpDouble(a.pitch, b.pitch, t)!,
     );
   }
 }
@@ -68,8 +63,8 @@ typedef AtlasCameraAnimateCallback = void Function(
   Duration duration,
 );
 
-/// Manages map data, tiled high-resolution SRTM basemap loading, 2.5D camera
-/// transform (pan/zoom/rotate/pitch), localization (`Locale`), 14-era timeline,
+/// Manages map data, tiled high-resolution SRTM basemap loading, 2D camera
+/// transform (pan/zoom/rotate), localization (`Locale`), 14-era timeline,
 /// era-filtered Roman roads, journey synchronization, and distance measurement.
 class AtlasController extends ChangeNotifier {
   AtlasController({
@@ -78,9 +73,8 @@ class AtlasController extends ChangeNotifier {
     Locale locale = const Locale('en'),
     this.minScaleFactor = 0.85,
     this.maxScale = 14.0,
-    this.maxPitchRadians = 0.90,
-    this.maxCachedLevel1Tiles = 8,
-    this.maxCachedLevel2Tiles = 6,
+    this.maxCachedLevel1Tiles = 16,
+    this.maxCachedLevel2Tiles = 12,
   })  : dataSource = dataSource ?? AssetAtlasDataSource(),
         _locale = locale;
 
@@ -88,7 +82,6 @@ class AtlasController extends ChangeNotifier {
   final String initialBasemapId;
   final double minScaleFactor;
   final double maxScale;
-  final double maxPitchRadians;
   final int maxCachedLevel1Tiles;
   final int maxCachedLevel2Tiles;
 
@@ -149,7 +142,8 @@ class AtlasController extends ChangeNotifier {
     final bm = _activeBasemap;
     if (bm == null || _landMaskImage != null || _isLoadingLandMask) return;
     _isLoadingLandMask = true;
-    dataSource.loadLandMaskImage(bm).then((img) {
+    // Decode coastal mask at 2048px width (~10.6 MB instead of 42.5 MB)
+    dataSource.loadLandMaskImage(bm, targetWidth: 2048).then((img) {
       _isLoadingLandMask = false;
       if (_disposed || _activeEra == null || _activeBasemap?.id != bm.id) {
         img?.dispose();
@@ -214,7 +208,6 @@ class AtlasController extends ChangeNotifier {
     center: Offset.zero,
     scale: 1.0,
     rotation: 0.0,
-    pitch: 0.0,
   );
   AtlasCameraAnimateCallback? onAnimateCamera;
 
@@ -269,9 +262,7 @@ class AtlasController extends ChangeNotifier {
   AtlasCameraState get camera => _camera;
   double get scale => _camera.scale;
   double get rotation => _camera.rotation;
-  double get pitch => _camera.pitch;
-  bool get isTiltedOrRotated =>
-      _camera.rotation.abs() > 0.02 || _camera.pitch.abs() > 0.02;
+  bool get isRotated => _camera.rotation.abs() > 0.02;
 
   bool get showPlaces => _showPlaces;
   bool get showRivers => _showRivers;
@@ -385,6 +376,11 @@ class AtlasController extends ChangeNotifier {
     }
     _locale = locale;
     _placeTranslations = await dataSource.loadPlaceTranslations(locale);
+    final selected = _selectedPlace;
+    if (selected != null) {
+      _selectedPlaceDetail =
+          await dataSource.loadPlaceDetail(selected, locale: _locale);
+    }
     notifyListeners();
   }
 
@@ -491,7 +487,6 @@ class AtlasController extends ChangeNotifier {
         center: centerPx,
         scale: baseScale * basemap.defaultZoom,
         rotation: 0.0,
-        pitch: 0.0,
       ),
     );
   }
@@ -529,6 +524,8 @@ class AtlasController extends ChangeNotifier {
     final rStart = (minY / tileH).floor().clamp(0, bm.tileRows - 1);
     final rEnd = (maxY / tileH).floor().clamp(0, bm.tileRows - 1);
 
+    // Adaptive decode width: 640px (~1.5 MB/tile) at medium zoom, full 1280px (~6.2 MB/tile) when zoomed in
+    final desiredL1Width = _camera.scale < 0.55 ? 640 : 1280;
     final visibleL1 = <String>{};
     for (var r = rStart; r <= rEnd; r++) {
       for (var c = cStart; c <= cEnd; c++) {
@@ -536,14 +533,18 @@ class AtlasController extends ChangeNotifier {
         visibleL1.add(key);
         final existing = _loadedTiles.remove(key);
         if (existing != null) {
-          // Mark as most-recently-used
           _loadedTiles[key] = existing;
-          continue;
+          // Keep existing tile visible; only upgrade if we zoomed in past half-res
+          if (existing.width >= desiredL1Width - 64) {
+            continue;
+          }
         }
-        if (_loadingTiles.contains(key)) continue;
-        _loadingTiles.add(key);
-        dataSource.loadBasemapTile(bm, c, r).then((img) {
-          _loadingTiles.remove(key);
+        final loadKey = '${key}_$desiredL1Width';
+        if (_loadingTiles.contains(loadKey)) continue;
+        _loadingTiles.add(loadKey);
+        final targetW = desiredL1Width < 1280 ? desiredL1Width : null;
+        dataSource.loadBasemapTile(bm, c, r, targetWidth: targetW).then((img) {
+          _loadingTiles.remove(loadKey);
           if (img == null) return;
           if (_disposed ||
               _activeBasemap?.id != bm.id ||
@@ -551,6 +552,13 @@ class AtlasController extends ChangeNotifier {
             img.dispose();
             return;
           }
+          final prev = _loadedTiles[key];
+          if (prev != null && prev.width > img.width) {
+            // Do not downgrade an already-decoded full-res tile
+            img.dispose();
+            return;
+          }
+          prev?.dispose();
           _loadedTiles[key] = img;
           _evictLru(_loadedTiles, visibleL1, maxCachedLevel1Tiles);
           _safeNotify();
@@ -595,6 +603,7 @@ class AtlasController extends ChangeNotifier {
         .floor()
         .clamp(0, detail.tileRows - 1);
 
+    final desiredL2Width = _camera.scale < 2.2 ? 640 : 1280;
     final visibleL2 = <String>{};
     for (var r = drStart; r <= drEnd; r++) {
       for (var c = dcStart; c <= dcEnd; c++) {
@@ -603,12 +612,16 @@ class AtlasController extends ChangeNotifier {
         final existing = _loadedDetailTiles.remove(key);
         if (existing != null) {
           _loadedDetailTiles[key] = existing;
-          continue;
+          if (existing.width >= desiredL2Width - 64) {
+            continue;
+          }
         }
-        if (_loadingDetailTiles.contains(key)) continue;
-        _loadingDetailTiles.add(key);
-        dataSource.loadDetailTile(detail, c, r).then((img) {
-          _loadingDetailTiles.remove(key);
+        final loadKey = '${key}_$desiredL2Width';
+        if (_loadingDetailTiles.contains(loadKey)) continue;
+        _loadingDetailTiles.add(loadKey);
+        final targetW = desiredL2Width < 1280 ? desiredL2Width : null;
+        dataSource.loadDetailTile(detail, c, r, targetWidth: targetW).then((img) {
+          _loadingDetailTiles.remove(loadKey);
           if (img == null) return;
           if (_disposed ||
               _activeBasemap?.id != bm.id ||
@@ -616,6 +629,12 @@ class AtlasController extends ChangeNotifier {
             img.dispose();
             return;
           }
+          final prev = _loadedDetailTiles[key];
+          if (prev != null && prev.width > img.width) {
+            img.dispose();
+            return;
+          }
+          prev?.dispose();
           _loadedDetailTiles[key] = img;
           _evictLru(_loadedDetailTiles, visibleL2, maxCachedLevel2Tiles);
           _safeNotify();
@@ -625,66 +644,34 @@ class AtlasController extends ChangeNotifier {
     _evictLru(_loadedDetailTiles, visibleL2, maxCachedLevel2Tiles);
   }
 
-  // --- 2.5D Perspective Matrix & exact homography transforms ---
+  // --- 2D Coordinate transforms ---
 
-  /// Full 4x4 transform from basemap pixel space (`z=0`) to screen space,
-  /// supporting pan, zoom, rotation, and 2.5D perspective tilt ([pitch]).
-  Matrix4 get cameraMatrix {
-    final m = Matrix4.identity()
-      ..translateByDouble(
-        _viewportSize.width / 2.0,
-        _viewportSize.height / 2.0,
-        0.0,
-        1.0,
-      );
-    if (_camera.pitch.abs() > 1e-5) {
-      m.setEntry(3, 2, 0.0011);
-      m.rotateX(_camera.pitch);
-    }
-    m
-      ..rotateZ(_camera.rotation)
-      ..scaleByDouble(_camera.scale, _camera.scale, 1.0, 1.0)
-      ..translateByDouble(-_camera.center.dx, -_camera.center.dy, 0.0, 1.0);
-    return m;
-  }
-
-  /// Projects a point in basemap pixel space to screen coordinates (including 2.5D perspective).
+  /// Projects a point in basemap pixel space to screen coordinates.
   Offset mapToScreen(Offset mapPoint) {
-    return MatrixUtils.transformPoint(cameraMatrix, mapPoint);
+    final dx = (mapPoint.dx - _camera.center.dx) * _camera.scale;
+    final dy = (mapPoint.dy - _camera.center.dy) * _camera.scale;
+    final cosR = math.cos(_camera.rotation);
+    final sinR = math.sin(_camera.rotation);
+    final rx = dx * cosR - dy * sinR;
+    final ry = dx * sinR + dy * cosR;
+    return Offset(
+      rx + _viewportSize.width / 2.0,
+      ry + _viewportSize.height / 2.0,
+    );
   }
 
-  /// Unprojects a screen coordinate back onto the basemap `z=0` plane via
-  /// exact 3x3 projective homography inversion.
+  /// Unprojects a screen coordinate back into basemap pixel space.
   Offset screenToMap(Offset screenPoint) {
-    final s = cameraMatrix.storage;
-    // Column-major 4x4 -> 3x3 homography H for (x, y, 1) -> (x', y', w')
-    final a = s[0], b = s[4], c = s[12];
-    final d = s[1], e = s[5], f = s[13];
-    final g = s[3], h = s[7], i = s[15];
-
-    final det =
-        a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g);
-    if (det.abs() < 1e-12) return _camera.center;
-    final invDet = 1.0 / det;
-
-    final sx = screenPoint.dx;
-    final sy = screenPoint.dy;
-
-    final mx = ((e * i - f * h) * sx +
-            (c * h - b * i) * sy +
-            (b * f - c * e)) *
-        invDet;
-    final my = ((f * g - d * i) * sx +
-            (a * i - c * g) * sy +
-            (c * d - a * f)) *
-        invDet;
-    final mw = ((d * h - e * g) * sx +
-            (b * g - a * h) * sy +
-            (a * e - b * d)) *
-        invDet;
-
-    if (mw.abs() < 1e-9) return _camera.center;
-    return Offset(mx / mw, my / mw);
+    final sx = screenPoint.dx - _viewportSize.width / 2.0;
+    final sy = screenPoint.dy - _viewportSize.height / 2.0;
+    final cosR = math.cos(-_camera.rotation);
+    final sinR = math.sin(-_camera.rotation);
+    final rx = sx * cosR - sy * sinR;
+    final ry = sx * sinR + sy * cosR;
+    return Offset(
+      rx / _camera.scale + _camera.center.dx,
+      ry / _camera.scale + _camera.center.dy,
+    );
   }
 
   Offset? geoToScreen(GeoPoint point) {
@@ -716,18 +703,20 @@ class AtlasController extends ChangeNotifier {
 
   void panBy(Offset screenDelta) {
     if (_camera.scale <= 0) return;
-    final centerScreen =
-        Offset(_viewportSize.width / 2.0, _viewportSize.height / 2.0);
-    final before = screenToMap(centerScreen);
-    final after = screenToMap(centerScreen - screenDelta);
-    final nextCenter = _camera.center + (after - before);
+    final cosR = math.cos(-_camera.rotation);
+    final sinR = math.sin(-_camera.rotation);
+    final rx = screenDelta.dx * cosR - screenDelta.dy * sinR;
+    final ry = screenDelta.dx * sinR + screenDelta.dy * cosR;
+    final nextCenter = Offset(
+      _camera.center.dx - rx / _camera.scale,
+      _camera.center.dy - ry / _camera.scale,
+    );
 
     _camera = _clampCamera(
       AtlasCameraState(
         center: nextCenter,
         scale: _camera.scale,
         rotation: _camera.rotation,
-        pitch: _camera.pitch,
       ),
     );
     _requestVisibleTiles();
@@ -739,22 +728,23 @@ class AtlasController extends ChangeNotifier {
     final nextScale = (_camera.scale * scaleFactor).clamp(minScale, maxScale);
     if ((nextScale - _camera.scale).abs() < 1e-6) return;
 
-    // Temporarily update scale and re-align focal point on the z=0 plane
-    _camera = AtlasCameraState(
-      center: _camera.center,
-      scale: nextScale,
-      rotation: _camera.rotation,
-      pitch: _camera.pitch,
+    final sx = screenFocalPoint.dx - _viewportSize.width / 2.0;
+    final sy = screenFocalPoint.dy - _viewportSize.height / 2.0;
+    final cosR = math.cos(-_camera.rotation);
+    final sinR = math.sin(-_camera.rotation);
+    final rx = sx * cosR - sy * sinR;
+    final ry = sx * sinR + sy * cosR;
+
+    final nextCenter = Offset(
+      beforeMap.dx - rx / nextScale,
+      beforeMap.dy - ry / nextScale,
     );
-    final afterMap = screenToMap(screenFocalPoint);
-    final nextCenter = _camera.center + (beforeMap - afterMap);
 
     _camera = _clampCamera(
       AtlasCameraState(
         center: nextCenter,
         scale: nextScale,
         rotation: _camera.rotation,
-        pitch: _camera.pitch,
       ),
     );
     _requestVisibleTiles();
@@ -777,30 +767,16 @@ class AtlasController extends ChangeNotifier {
       center: _camera.center,
       scale: _camera.scale,
       rotation: radians,
-      pitch: _camera.pitch,
     );
     notifyListeners();
   }
 
-  void setPitch(double radians) {
-    final clamped = radians.clamp(0.0, maxPitchRadians);
-    if ((clamped - _camera.pitch).abs() < 1e-5) return;
-    _camera = AtlasCameraState(
-      center: _camera.center,
-      scale: _camera.scale,
-      rotation: _camera.rotation,
-      pitch: clamped,
-    );
-    notifyListeners();
-  }
-
-  /// Resets both rotation (North up) and 2.5D tilt (flat top-down).
+  /// Resets rotation back to North up.
   void resetNorth({bool animate = true}) {
     final target = AtlasCameraState(
       center: _camera.center,
       scale: _camera.scale,
       rotation: 0.0,
-      pitch: 0.0,
     );
     _moveTo(target, animate: animate);
   }
@@ -822,7 +798,6 @@ class AtlasController extends ChangeNotifier {
           center: mapPt,
           scale: nextScale,
           rotation: 0.0,
-          pitch: _camera.pitch,
         ),
       ),
       animate: animate,
@@ -859,7 +834,6 @@ class AtlasController extends ChangeNotifier {
           center: center,
           scale: targetScale,
           rotation: 0.0,
-          pitch: _camera.pitch,
         ),
       ),
       animate: animate,
@@ -890,7 +864,6 @@ class AtlasController extends ChangeNotifier {
       center: Offset(cx, cy),
       scale: clampedScale,
       rotation: state.rotation,
-      pitch: state.pitch.clamp(0.0, maxPitchRadians),
     );
   }
 
@@ -1209,7 +1182,7 @@ class AtlasController extends ChangeNotifier {
       await flyTo(place.location);
     }
     try {
-      final detail = await dataSource.loadPlaceDetail(place);
+      final detail = await dataSource.loadPlaceDetail(place, locale: _locale);
       if (_selectedPlace?.id == place.id) {
         _selectedPlaceDetail = detail;
       }
