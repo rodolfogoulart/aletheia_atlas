@@ -497,11 +497,11 @@ class AtlasController extends ChangeNotifier {
 
       if (refFilter != null) {
         if (!_activeReferencePlaceIds.contains(p.id)) return false;
-      } else if (_activePersonFilter != null) {
-        if (!_activePersonPlaceIds.contains(p.id)) return false;
       } else {
-        final isJourneyStop = journeyIds.contains(p.id);
-        if (!isJourneyStop) {
+        final isPinned = journeyIds.contains(p.id) ||
+            (_activePersonFilter != null &&
+                _activePersonPlaceIds.contains(p.id));
+        if (!isPinned) {
           if (_bookFilter != null && _bookFilter!.isNotEmpty) {
             if (!p.books.contains(_bookFilter)) return false;
           } else if (era != null) {

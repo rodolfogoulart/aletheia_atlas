@@ -302,6 +302,15 @@ class AtlasMapPainter extends CustomPainter {
         placedRects,
         renderedTargets,
       );
+      if (controller.activePersonFilter != null) {
+        _paintHighlightedPersonPlaces(
+          canvas,
+          size,
+          projection,
+          placedRects,
+          renderedTargets,
+        );
+      }
     }
 
     if (vectorCache.eraPolygons.isNotEmpty) {
@@ -693,6 +702,124 @@ class AtlasMapPainter extends CustomPainter {
     );
   }
 
+  /// Draws places where the currently focused biblical person lived/acted
+  /// with high visual priority (accent marker + crisp label pill) before
+  /// softened era context cities are painted underneath.
+  void _paintHighlightedPersonPlaces(
+    Canvas canvas,
+    Size size,
+    AtlasProjection projection,
+    List<Rect> placedRects,
+    List<AtlasRenderedHitTarget> renderedTargets,
+  ) {
+    final ids = controller.activePersonPlaceIds;
+    if (ids.isEmpty) return;
+    final selectedId = controller.selectedPlace?.id;
+    final viewport = Rect.fromLTWH(-24, -24, size.width + 48, size.height + 48);
+    final pinColor = theme.selectedPlaceColor;
+    final lang = controller.locale.languageCode;
+
+    final places = ids
+        .where((id) => id != selectedId)
+        .map(controller.placeById)
+        .whereType<AtlasPlace>()
+        .toList(growable: false);
+
+    // Pass 1: Draw all highlighted person pins
+    final positions = <(AtlasPlace, Offset)>[];
+    for (final place in places) {
+      final pos = controller.mapToScreen(projection.project(place.location));
+      if (!viewport.contains(pos)) continue;
+      positions.add((place, pos));
+      canvas.drawCircle(
+        pos,
+        8.5,
+        Paint()..color = pinColor.withValues(alpha: 0.22),
+      );
+      canvas.drawCircle(pos, 5.2, Paint()..color = pinColor);
+      canvas.drawCircle(
+        pos,
+        5.2,
+        Paint()
+          ..color = const Color(0xFFFFFFFF)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+      placedRects.add(Rect.fromCircle(center: pos, radius: 7.0));
+    }
+
+    // Pass 2: Collision-avoided bold labels + clickable hit targets
+    for (final (place, pos) in positions) {
+      final name = controller.placeName(place);
+      final tp = _getTextPainter(
+        key: 'pfocus_${lang}_${place.id}_$name',
+        text: name,
+        style: TextStyle(
+          fontFamily: theme.fontFamily,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: theme.hudForegroundColor,
+        ),
+      );
+
+      const gap = 9.0;
+      const padH = 5.0;
+      const padV = 2.0;
+      final w = tp.width + padH * 2;
+      final h = tp.height + padV * 2;
+
+      final candidates = <Offset>[
+        Offset(pos.dx + gap, pos.dy - h / 2),
+        Offset(pos.dx - gap - w, pos.dy - h / 2),
+        Offset(pos.dx - w / 2, pos.dy - gap - h),
+        Offset(pos.dx - w / 2, pos.dy + gap),
+      ];
+
+      Rect? placedBox;
+      Offset? chosen;
+      for (final cand in candidates) {
+        final rect = Rect.fromLTWH(cand.dx, cand.dy, w, h);
+        if (rect.left < 4 ||
+            rect.right > size.width - 4 ||
+            rect.top < 4 ||
+            rect.bottom > size.height - 4) {
+          continue;
+        }
+        if (!placedRects.any((r) => r.overlaps(rect))) {
+          chosen = cand;
+          placedBox = rect;
+          break;
+        }
+      }
+
+      if (chosen != null && placedBox != null) {
+        placedRects.add(placedBox);
+        final rrect =
+            RRect.fromRectAndRadius(placedBox, const Radius.circular(4));
+        canvas.drawRRect(
+          rrect,
+          Paint()..color = theme.labelHaloColor.withValues(alpha: 0.90),
+        );
+        canvas.drawRRect(
+          rrect,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9
+            ..color = pinColor.withValues(alpha: 0.55),
+        );
+        tp.paint(canvas, Offset(chosen.dx + padH, chosen.dy + padV));
+      }
+
+      renderedTargets.add(
+        AtlasRenderedHitTarget(
+          place: place,
+          markerPos: pos,
+          labelRect: placedBox,
+        ),
+      );
+    }
+  }
+
   void _paintPlacesAndLabels(
     Canvas canvas,
     Size size,
@@ -704,17 +831,18 @@ class AtlasMapPainter extends CustomPainter {
     final selectedId = controller.selectedPlace?.id;
     final hasActiveJourney = controller.activeJourney != null;
     final journeyPlaceIds = controller.activeJourneyPlaceIds;
+    final hasPersonFocus = controller.activePersonFilter != null;
+    final personPlaceIds = controller.activePersonPlaceIds;
+    final dimContext = hasActiveJourney || hasPersonFocus;
     final zoomRatio = controller.scale / math.max(0.01, controller.minScale);
 
-    final maxLabels = hasActiveJourney
-        ? 36
-        : zoomRatio < 1.8
-            ? 45
-            : zoomRatio < 3.5
-                ? 100
-                : zoomRatio < 6.0
-                    ? 190
-                    : 360;
+    final maxLabels = zoomRatio < 1.8
+        ? 45
+        : zoomRatio < 3.5
+            ? 100
+            : zoomRatio < 6.0
+                ? 190
+                : 360;
 
     final dotFill = Paint()..style = PaintingStyle.fill;
     final dotStroke = Paint()
@@ -729,16 +857,10 @@ class AtlasMapPainter extends CustomPainter {
       if (place.id == selectedId) continue;
 
       final isJourneyStop = journeyPlaceIds.contains(place.id);
-
-      if (hasActiveJourney &&
-          !isJourneyStop &&
-          controller.searchQuery.isEmpty &&
-          place.verseCount < 25) {
-        continue;
-      }
+      if (hasActiveJourney && isJourneyStop) continue;
+      if (hasPersonFocus && personPlaceIds.contains(place.id)) continue;
 
       if (controller.searchQuery.isEmpty &&
-          !isJourneyStop &&
           zoomRatio < 2.2 &&
           place.verseCount < 3) {
         continue;
@@ -767,13 +889,13 @@ class AtlasMapPainter extends CustomPainter {
           place: place,
           isMajor: isMajor,
           isSelected: false,
+          isDimmed: dimContext,
           placedRects: placedRects,
         );
         if (labelRect != null) labelsDrawn++;
       }
 
-      final markerDrawn =
-          !isRegion && (labelRect != null || isMajor || isJourneyStop);
+      final markerDrawn = !isRegion && (labelRect != null || isMajor);
       if (markerDrawn) {
         _drawPlaceMarker(
           canvas: canvas,
@@ -781,6 +903,7 @@ class AtlasMapPainter extends CustomPainter {
           place: place,
           isMajor: isMajor,
           isSelected: false,
+          isDimmed: dimContext,
           fillPaint: dotFill,
           strokePaint: dotStroke,
         );
@@ -805,12 +928,15 @@ class AtlasMapPainter extends CustomPainter {
     required AtlasPlace place,
     required bool isMajor,
     required bool isSelected,
+    bool isDimmed = false,
     required Paint fillPaint,
     required Paint strokePaint,
   }) {
     final radius = isSelected ? 6.2 : (isMajor ? 4.4 : 2.8);
-    final baseColor =
+    final rawBaseColor =
         isSelected ? theme.selectedPlaceColor : theme.placeDotColor;
+    final baseColor =
+        isDimmed ? rawBaseColor.withValues(alpha: 0.45) : rawBaseColor;
     final sub = place.subtype?.toLowerCase();
 
     if (isSelected) {
@@ -955,6 +1081,7 @@ class AtlasMapPainter extends CustomPainter {
     required AtlasPlace place,
     required bool isMajor,
     required bool isSelected,
+    bool isDimmed = false,
     required List<Rect> placedRects,
     bool forceDraw = false,
   }) {
@@ -974,20 +1101,21 @@ class AtlasMapPainter extends CustomPainter {
 
     final lang = controller.locale.languageCode;
     final styleKey =
-        '${lang}_${place.id}_${isSelected ? 's' : 'n'}_${isMajor ? 'm' : 'r'}';
+        '${lang}_${place.id}_${isSelected ? 's' : 'n'}_${isMajor ? 'm' : 'r'}_${isDimmed ? 'd' : 'f'}';
+    final rawColor = isSelected
+        ? theme.selectedPlaceColor
+        : isRegion
+            ? theme.regionLabelColor
+            : isWater
+                ? theme.riverColor
+                : theme.labelColor;
     final textStyle = TextStyle(
       fontFamily: theme.fontFamily,
       fontSize: fontSize,
       fontWeight: isSelected || isMajor ? FontWeight.w600 : FontWeight.w400,
       fontStyle: isWater || isRegion ? FontStyle.italic : FontStyle.normal,
       letterSpacing: isRegion ? 1.4 : 0.1,
-      color: isSelected
-          ? theme.selectedPlaceColor
-          : isRegion
-              ? theme.regionLabelColor
-              : isWater
-                  ? theme.riverColor
-                  : theme.labelColor,
+      color: isDimmed ? rawColor.withValues(alpha: 0.55) : rawColor,
     );
 
     final tp = _getTextPainter(

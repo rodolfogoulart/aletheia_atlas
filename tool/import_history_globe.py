@@ -245,8 +245,8 @@ def build_ancient_sources_assets() -> tuple[int, int]:
             author_pt = _loc(item.get("author"), "pt")
             work_en = _loc(item.get("work"), "en")
             work_pt = _loc(item.get("work"), "pt")
-            summary_en = _loc(item.get("summary"), "en")
-            summary_pt = _loc(item.get("summary"), "pt")
+            summary_en = _loc(item.get("note") or item.get("summary"), "en")
+            summary_pt = _loc(item.get("note") or item.get("summary"), "pt")
             passage = str(item.get("passage") or "").strip()
             url = str(item.get("url") or "").strip()
             if not author_en and not summary_en:

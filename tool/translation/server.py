@@ -259,6 +259,9 @@ class AtlasDatasetCache:
         self.journeys: list[dict[str, Any]] = []
         self.rivers: list[dict[str, Any]] = []
         self.basemaps: list[dict[str, Any]] = []
+        self.battles: list[dict[str, Any]] = []
+        self.ancient_sources: list[dict[str, Any]] = []
+        self.timeline_events: list[dict[str, Any]] = []
         self.reload()
 
     def reload(self) -> None:
@@ -585,6 +588,80 @@ class AtlasDatasetCache:
             {"id": bm["id"], "name": bm.get("name") or ""} for bm in raw_bm
         ]
 
+        # Battles
+        raw_battles = (
+            _read_json(DATA_DIR / "battles.json").get("battles") or []
+            if (DATA_DIR / "battles.json").exists()
+            else []
+        )
+        self.battles = []
+        for b in raw_battles:
+            pl_id = b.get("placeId") or ""
+            pl = places_by_id.get(pl_id)
+            self.battles.append(
+                {
+                    "id": b["id"],
+                    "placeId": pl_id,
+                    "placeName": pl["name"] if pl else pl_id,
+                    "year": b.get("year"),
+                    "title": b.get("title") or "",
+                    "sides": b.get("sides") or "",
+                    "outcome": b.get("outcome") or "",
+                    "ref": b.get("ref") or "",
+                }
+            )
+
+        # Ancient sources (flattened as "<placeId>#<index>" for clean editing)
+        raw_anc = (
+            _read_json(DATA_DIR / "ancient_sources.json").get("places") or {}
+            if (DATA_DIR / "ancient_sources.json").exists()
+            else {}
+        )
+        self.ancient_sources = []
+        for pid, lst in raw_anc.items():
+            pl = places_by_id.get(pid)
+            p_name = pl["name"] if pl else pid
+            vc = pl["verseCount"] if pl else 0
+            for idx, item in enumerate(lst or []):
+                self.ancient_sources.append(
+                    {
+                        "id": f"{pid}#{idx}",
+                        "placeId": pid,
+                        "placeName": p_name,
+                        "verseCount": vc,
+                        "author": item.get("author") or "",
+                        "work": item.get("work") or "",
+                        "passage": item.get("passage") or "",
+                        "summary": item.get("summary") or "",
+                        "url": item.get("url") or "",
+                    }
+                )
+        self.ancient_sources.sort(
+            key=lambda x: (-x["verseCount"], x["placeName"], x["author"])
+        )
+
+        # Timeline events
+        raw_te = (
+            _read_json(DATA_DIR / "timeline_events.json").get("events") or []
+            if (DATA_DIR / "timeline_events.json").exists()
+            else []
+        )
+        self.timeline_events = []
+        for ev in raw_te:
+            pl_id = ev.get("placeId") or ""
+            pl = places_by_id.get(pl_id)
+            self.timeline_events.append(
+                {
+                    "id": ev["id"],
+                    "key": ev["id"],
+                    "year": ev.get("year"),
+                    "title": ev.get("title") or "",
+                    "isBattle": bool(ev.get("isBattle")),
+                    "placeId": pl_id,
+                    "placeName": pl["name"] if pl else "",
+                }
+            )
+
 
 BASE_DATA = AtlasDatasetCache()
 BIBLE_VERSES = BibleVerseIndex()
@@ -620,6 +697,9 @@ def _create_lang(lang: str, display_name: str) -> dict[str, Any]:
         "journeys": {},
         "rivers": {},
         "basemaps": {},
+        "battles": {},
+        "ancient_sources": {},
+        "timeline_events": {},
     }
     _write_json_atomic(path, payload)
     return payload
@@ -667,6 +747,17 @@ def _compute_stats(tr: dict[str, Any]) -> dict[str, dict[str, int]]:
             else people_map.get(p["id"])
         )
     )
+    battles_done = sum(
+        1
+        for b in BASE_DATA.battles
+        if _has_val((tr.get("battles") or {}).get(b["id"], {}).get("title"))
+    )
+    anc_done = sum(
+        1
+        for a in BASE_DATA.ancient_sources
+        if _has_val((tr.get("ancient_sources") or {}).get(a["id"], {}).get("summary"))
+        or _has_val((tr.get("ancient_sources") or {}).get(a["id"], {}).get("author"))
+    )
     return {
         "places": count_flat("places", len(BASE_DATA.places)),
         "summaries": count_flat("summaries", len(BASE_DATA.summaries)),
@@ -684,6 +775,9 @@ def _compute_stats(tr: dict[str, Any]) -> dict[str, dict[str, int]]:
             "reviewed": journeys_done,
         },
         "rivers": count_flat("rivers", len(BASE_DATA.rivers)),
+        "battles": {"total": len(BASE_DATA.battles), "done": battles_done, "reviewed": battles_done},
+        "ancient_sources": {"total": len(BASE_DATA.ancient_sources), "done": anc_done, "reviewed": anc_done},
+        "timeline_events": count_flat("timeline_events", len(BASE_DATA.timeline_events)),
     }
 
 
@@ -695,11 +789,21 @@ def _apply_edit(tr: dict[str, Any], edit: dict[str, Any]) -> None:
     now = _now_iso()
     entry = {"value": value, "status": status, "updatedAt": now}
 
-    if cat in ("places", "summaries", "events", "books", "rivers", "basemaps"):
+    if cat in ("places", "summaries", "events", "books", "rivers", "basemaps", "timeline_events"):
         bucket = tr.setdefault(cat, {})
         if value:
             bucket[key] = entry
         else:
+            bucket.pop(key, None)
+    elif cat in ("battles", "ancient_sources"):
+        bucket = tr.setdefault(cat, {})
+        cur = bucket.setdefault(key, {})
+        field = edit.get("field") or ("title" if cat == "battles" else "summary")
+        if value:
+            cur[field] = entry
+        else:
+            cur.pop(field, None)
+        if not cur:
             bucket.pop(key, None)
     elif cat == "people":
         bucket = tr.setdefault("people", {})
@@ -821,6 +925,13 @@ def _build_batch_export(
             if only_pending and _has_val(bucket.get(rv["key"])):
                 continue
             items.append({"key": rv["key"], "source": rv["key"]})
+            if len(items) >= limit:
+                break
+    elif category == "timeline_events":
+        for ev in BASE_DATA.timeline_events:
+            if only_pending and _has_val(bucket.get(ev["id"])):
+                continue
+            items.append({"key": ev["id"], "source": ev["title"], "year": ev["year"]})
             if len(items) >= limit:
                 break
 
@@ -1055,6 +1166,9 @@ class TranslationStudioHandler(BaseHTTPRequestHandler):
                             "journeys": BASE_DATA.journeys,
                             "rivers": BASE_DATA.rivers,
                             "basemaps": BASE_DATA.basemaps,
+                            "battles": BASE_DATA.battles,
+                            "ancient_sources": BASE_DATA.ancient_sources,
+                            "timeline_events": BASE_DATA.timeline_events,
                         },
                         "translations": tr,
                     },

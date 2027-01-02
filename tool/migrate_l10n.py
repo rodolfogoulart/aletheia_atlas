@@ -324,6 +324,63 @@ def export_language(lang: str) -> dict[str, int]:
         out_dir / "basemaps.json", {"lang": lang, "basemaps": basemaps}, minify=True
     )
 
+    # 7. battles.json
+    battles_out: dict[str, dict[str, str]] = {}
+    for bid, bobj in (raw.get("battles") or {}).items():
+        if not isinstance(bobj, dict):
+            continue
+        clean_b: dict[str, str] = {}
+        for f in ("title", "sides", "outcome"):
+            if v := _val(bobj.get(f)):
+                clean_b[f] = v
+        if clean_b:
+            battles_out[bid] = clean_b
+    _write_json(
+        out_dir / "battles.json",
+        {"lang": lang, "battles": battles_out},
+        minify=True,
+    )
+
+    # 8. ancient_sources.json (reconstruct list per placeId matching base order)
+    base_ancient = (
+        _read_json(DATA_DIR / "ancient_sources.json").get("places") or {}
+        if (DATA_DIR / "ancient_sources.json").exists()
+        else {}
+    )
+    raw_anc = raw.get("ancient_sources") or {}
+    ancient_out: dict[str, list[dict[str, str]]] = {}
+    for pid, base_list in base_ancient.items():
+        out_list: list[dict[str, str]] = []
+        any_tr = False
+        for idx, b_item in enumerate(base_list):
+            key = f"{pid}#{idx}"
+            tr_obj = raw_anc.get(key) if isinstance(raw_anc.get(key), dict) else {}
+            author = _val(tr_obj.get("author")) or str(b_item.get("author") or "")
+            work = _val(tr_obj.get("work")) or str(b_item.get("work") or "")
+            summary = _val(tr_obj.get("summary")) or str(b_item.get("summary") or "")
+            if tr_obj:
+                any_tr = True
+            out_list.append({"author": author, "work": work, "summary": summary})
+        if any_tr and out_list:
+            ancient_out[pid] = out_list
+    _write_json(
+        out_dir / "ancient_sources.json",
+        {"lang": lang, "places": ancient_out},
+        minify=True,
+    )
+
+    # 9. timeline_events.json
+    timeline_events = {
+        k: v
+        for k, obj in (raw.get("timeline_events") or {}).items()
+        if (v := _val(obj))
+    }
+    _write_json(
+        out_dir / "timeline_events.json",
+        {"lang": lang, "events": timeline_events},
+        minify=True,
+    )
+
     ensure_pubspec_asset(lang)
 
     return {
@@ -335,6 +392,9 @@ def export_language(lang: str) -> dict[str, int]:
         "eras": len(eras_out),
         "journeys": len(journeys_out),
         "rivers": len(rivers),
+        "battles": len(battles_out),
+        "ancient_sources": sum(len(v) for v in ancient_out.values()),
+        "timeline_events": len(timeline_events),
     }
 
 
@@ -462,9 +522,63 @@ def sync_people_pt_seed() -> int:
     return added
 
 
+def sync_history_globe_pt_seed() -> dict[str, int]:
+    """Seeds `battles`, `ancient_sources`, and `timeline_events` into
+    `tool/raw_data/l10n/pt/translations.json` from `assets/data/l10n/pt/`
+    without overwriting any existing entries.
+    """
+    pt_path = RAW_L10N_DIR / "pt" / "translations.json"
+    if not pt_path.exists():
+        return {}
+    raw = _read_json(pt_path)
+    now = _now_iso()
+    counts = {"battles": 0, "ancient_sources": 0, "timeline_events": 0}
+
+    def ent(val: str) -> dict[str, Any]:
+        return {"value": val.strip(), "status": "reviewed", "updatedAt": now}
+
+    # Battles
+    bp = ASSET_L10N_DIR / "pt" / "battles.json"
+    if bp.exists():
+        b_map = raw.setdefault("battles", {})
+        for bid, bobj in (_read_json(bp).get("battles") or {}).items():
+            cur = b_map.setdefault(bid, {})
+            for f in ("title", "sides", "outcome"):
+                if bobj.get(f) and not _val(cur.get(f)):
+                    cur[f] = ent(bobj[f])
+            counts["battles"] += 1
+
+    # Ancient sources (keyed by "<placeId>#<index>")
+    ap = ASSET_L10N_DIR / "pt" / "ancient_sources.json"
+    if ap.exists():
+        a_map = raw.setdefault("ancient_sources", {})
+        for pid, lst in (_read_json(ap).get("places") or {}).items():
+            for idx, item in enumerate(lst or []):
+                key = f"{pid}#{idx}"
+                cur = a_map.setdefault(key, {})
+                for f in ("author", "work", "summary"):
+                    if item.get(f) and not _val(cur.get(f)):
+                        cur[f] = ent(item[f])
+                counts["ancient_sources"] += 1
+
+    # Timeline events
+    tp = ASSET_L10N_DIR / "pt" / "timeline_events.json"
+    if tp.exists():
+        t_map = raw.setdefault("timeline_events", {})
+        for eid, title in (_read_json(tp).get("events") or {}).items():
+            if title and not _val(t_map.get(eid)):
+                t_map[eid] = ent(title)
+                counts["timeline_events"] += 1
+
+    raw["updatedAt"] = now
+    _write_json(pt_path, raw, minify=False)
+    return counts
+
+
 if __name__ == "__main__":
     seed_pt_from_legacy()
     added = sync_people_pt_seed()
+    hg_counts = sync_history_globe_pt_seed()
     stats = export_language("pt")
     strip_legacy_pt_fields_from_base()
-    print(f"Synced PT people seed (+{added}). Exported assets/data/l10n/pt/:", stats)
+    print(f"Synced PT people (+{added}) & HG ({hg_counts}). Exported assets/data/l10n/pt/:", stats)

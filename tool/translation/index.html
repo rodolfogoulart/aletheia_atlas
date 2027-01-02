@@ -334,6 +334,9 @@ const TABS = [
   { id: 'eras', label: 'Eras & Impérios' },
   { id: 'journeys', label: 'Jornadas' },
   { id: 'rivers', label: 'Rios' },
+  { id: 'battles', label: 'Batalhas' },
+  { id: 'ancient_sources', label: 'Fontes Antigas' },
+  { id: 'timeline_events', label: 'Timeline' },
 ];
 
 let state = {
@@ -386,14 +389,27 @@ function getPersonEntry(personId, field = 'name') {
   return { value: f.value || '', status: f.value ? (f.status || 'reviewed') : 'pending' };
 }
 
+function getNestedEntry(cat, id, field) {
+  const f = state.data?.translations?.[cat]?.[id]?.[field];
+  if (!f) return { value: '', status: 'pending' };
+  if (typeof f === 'string') return { value: f, status: 'reviewed' };
+  return { value: f.value || '', status: f.value ? (f.status || 'reviewed') : 'pending' };
+}
+
 function getItemKey(tab, item) {
-  return (tab === 'places' || tab === 'summaries' || tab === 'people' || tab === 'eras' || tab === 'journeys')
+  return (['places', 'summaries', 'people', 'eras', 'journeys', 'battles', 'ancient_sources', 'timeline_events'].includes(tab))
     ? item.id : item.key;
 }
 
 function getItemStatus(tab, item) {
   const k = getItemKey(tab, item);
   if (tab === 'people') return getPersonEntry(k, 'name').status;
+  if (tab === 'battles') return getNestedEntry('battles', k, 'title').status;
+  if (tab === 'ancient_sources') {
+    const s = getNestedEntry('ancient_sources', k, 'summary');
+    if (s.value) return s.status;
+    return getNestedEntry('ancient_sources', k, 'author').status;
+  }
   if (tab === 'eras') {
     const e = state.data.translations.eras?.[k]?.name;
     return e?.value ? (e.status || 'reviewed') : 'pending';
@@ -454,10 +470,14 @@ function applyFilterAndRenderList() {
     if (state.statusFilter !== 'all' && st !== state.statusFilter) return false;
     if (!q) return true;
     const k = getItemKey(state.tab, item).toLowerCase();
-    const title = (item.name || item.placeName || item.key || '').toLowerCase();
-    const mod = (item.modernName || '').toLowerCase();
+    const title = (item.name || item.placeName || item.title || item.key || '').toLowerCase();
+    const mod = (item.modernName || item.author || '').toLowerCase();
     const trVal = (state.tab === 'people'
       ? getPersonEntry(item.id, 'name').value
+      : state.tab === 'battles'
+      ? getNestedEntry('battles', item.id, 'title').value
+      : state.tab === 'ancient_sources'
+      ? getNestedEntry('ancient_sources', item.id, 'summary').value
       : state.tab === 'eras'
       ? state.data.translations.eras?.[item.id]?.name?.value
       : state.tab === 'journeys'
@@ -475,7 +495,9 @@ function applyFilterAndRenderList() {
     const k = getItemKey(state.tab, item);
     const st = getItemStatus(state.tab, item);
     const sel = k === state.selectedKey ? ' selected' : '';
-    const enTitle = item.name || item.placeName || item.key;
+    const enTitle = state.tab === 'ancient_sources'
+      ? `${item.placeName} · ${item.author}`
+      : (item.name || item.title || item.placeName || item.key);
     let sub = '';
     if (state.tab === 'places') {
       const tr = getEntry('places', k).value;
@@ -499,6 +521,15 @@ function applyFilterAndRenderList() {
       sub = state.data.translations.eras?.[k]?.name?.value || `${item.yearStart}..${item.yearEnd}`;
     } else if (state.tab === 'journeys') {
       sub = state.data.translations.journeys?.[k]?.name?.value || `${item.stops.length} paradas`;
+    } else if (state.tab === 'battles') {
+      const tr = getNestedEntry('battles', k, 'title').value;
+      sub = tr ? `→ ${tr}` : `${item.placeName} · ${item.year ?? ''}`;
+    } else if (state.tab === 'ancient_sources') {
+      const tr = getNestedEntry('ancient_sources', k, 'summary').value;
+      sub = tr ? `→ ${tr.slice(0, 52)}...` : `${item.work} ${item.passage}`;
+    } else if (state.tab === 'timeline_events') {
+      const tr = getEntry('timeline_events', k).value;
+      sub = tr ? `→ ${tr}` : `${item.year ?? ''} ${item.isBattle ? '· batalha' : ''}`;
     } else {
       sub = getEntry(state.tab, k).value || '';
     }
@@ -678,7 +709,10 @@ function buildAiItemPayload(category, item) {
       bio: item.summary ? item.summary.slice(0, 220) : undefined,
     };
   }
-  return { key, source: item.key || item.name };
+  if (category === 'timeline_events') {
+    return { key, source: item.title, year: item.year ?? undefined };
+  }
+  return { key, source: item.key || item.name || item.title };
 }
 
 function jumpToPerson(personId) {
@@ -1087,6 +1121,96 @@ function renderEditor() {
     return;
   }
 
+  if (state.tab === 'battles') {
+    const trTitle = getNestedEntry('battles', item.id, 'title');
+    const trSides = getNestedEntry('battles', item.id, 'sides');
+    const trOutcome = getNestedEntry('battles', item.id, 'outcome');
+    const ptPlace = getEntry('places', item.placeId).value || item.placeName;
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(item.title)} <span class="chip">${esc(ptPlace)}</span> ${item.year != null ? `<span class="chip">${item.year}</span>` : ''}</h2>
+        ${item.ref ? renderVerseChips([item.ref]) : ''}
+        <div class="field-group" style="margin-top:10px">
+          <label>Título (${esc(state.lang)}) — EN: ${esc(item.title)}</label>
+          <input type="text" id="bTitle" value="${esc(trTitle.value)}" />
+        </div>
+        <div class="field-group">
+          <label>Lados envolvidos (${esc(state.lang)}) — EN: ${esc(item.sides)}</label>
+          <input type="text" id="bSides" value="${esc(trSides.value)}" />
+        </div>
+        <div class="field-group">
+          <label>Desfecho (${esc(state.lang)}) — EN: ${esc(item.outcome)}</label>
+          <textarea id="bOutcome" style="min-height:70px">${esc(trOutcome.value)}</textarea>
+        </div>
+        <div class="action-row">
+          <button class="primary" onclick="saveBattle('${esc(item.id)}')">Salvar Batalha (Ctrl+S)</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.tab === 'ancient_sources') {
+    const trAuthor = getNestedEntry('ancient_sources', item.id, 'author');
+    const trWork = getNestedEntry('ancient_sources', item.id, 'work');
+    const trSum = getNestedEntry('ancient_sources', item.id, 'summary');
+    const ptPlace = getEntry('places', item.placeId).value || item.placeName;
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(ptPlace)} · ${esc(item.author)} <span class="chip">${esc(item.work)} ${esc(item.passage)}</span></h2>
+        ${item.url ? `<div style="margin-bottom:10px;font-size:12px"><a href="${esc(item.url)}" target="_blank">Fonte original ↗</a></div>` : ''}
+        <div class="field-group">
+          <label>Autor (${esc(state.lang)}) — EN: ${esc(item.author)}</label>
+          <input type="text" id="aAuthor" value="${esc(trAuthor.value)}" />
+        </div>
+        <div class="field-group">
+          <label>Obra (${esc(state.lang)}) — EN: ${esc(item.work)}</label>
+          <input type="text" id="aWork" value="${esc(trWork.value)}" />
+        </div>
+        <div class="field-group">
+          <label>Resumo Original (EN)</label>
+          <div class="source-box">${esc(item.summary)}</div>
+        </div>
+        <div class="field-group">
+          <label>Resumo Traduzido (${esc(state.lang)})</label>
+          <textarea id="aSummary" style="min-height:95px">${esc(trSum.value)}</textarea>
+        </div>
+        <div class="action-row">
+          <button class="primary" onclick="saveAncientSource('${esc(item.id)}')">Salvar Fonte (Ctrl+S)</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.tab === 'timeline_events') {
+    const tr = getEntry('timeline_events', item.id);
+    const ptPlace = item.placeId ? (getEntry('places', item.placeId).value || item.placeName) : '';
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${item.year != null ? `<span class="chip">${item.year}</span>` : ''} ${item.isBattle ? `<span class="chip">Batalha</span>` : ''} ${ptPlace ? `<span class="chip">${esc(ptPlace)}</span>` : ''}</h2>
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.title)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução (${esc(state.lang)})</label>
+          <input type="text" id="edSimpleVal" value="${esc(tr.value)}" />
+        </div>
+        <div class="action-row">
+          <select id="edSimpleStatus">
+            <option value="reviewed" ${tr.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${tr.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${tr.status === 'machine' ? `<button class="ok" onclick="markReviewed('timeline_events', '${esc(item.id)}', 'edSimpleVal')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveSimple('timeline_events', '${esc(item.id)}')">Salvar (Ctrl+S)</button>
+          <button class="ai" onclick="aiTranslateCurrent('timeline_events', 'edSimpleVal', 'edSimpleStatus')">Traduzir com IA</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>`;
+    return;
+  }
+
   if (state.tab === 'eras') {
     const trEra = state.data.translations.eras?.[item.id] || {};
     pane.innerHTML = `
@@ -1161,10 +1285,15 @@ async function commitEdits(edits) {
   // Update local cache
   for (const ed of edits) {
     const tr = state.data.translations;
-    if (['places','summaries','events','books','rivers','basemaps'].includes(ed.category)) {
+    if (['places','summaries','events','books','rivers','basemaps','timeline_events'].includes(ed.category)) {
       tr[ed.category] = tr[ed.category] || {};
       if (ed.value) tr[ed.category][ed.key] = { value: ed.value, status: ed.status || 'reviewed' };
       else delete tr[ed.category][ed.key];
+    } else if (ed.category === 'battles' || ed.category === 'ancient_sources') {
+      tr[ed.category] = tr[ed.category] || {};
+      tr[ed.category][ed.key] = tr[ed.category][ed.key] || {};
+      if (ed.value) tr[ed.category][ed.key][ed.field] = { value: ed.value, status: ed.status || 'reviewed' };
+      else delete tr[ed.category][ed.key][ed.field];
     } else if (ed.category === 'people') {
       tr.people = tr.people || {};
       const cur = tr.people[ed.key];
@@ -1267,6 +1396,22 @@ async function saveSimple(category, key) {
     value: document.getElementById('edSimpleVal').value.trim(),
     status: document.getElementById('edSimpleStatus').value,
   }]);
+}
+
+async function saveBattle(battleId) {
+  await commitEdits([
+    { category: 'battles', key: battleId, field: 'title', value: document.getElementById('bTitle').value.trim(), status: 'reviewed' },
+    { category: 'battles', key: battleId, field: 'sides', value: document.getElementById('bSides').value.trim(), status: 'reviewed' },
+    { category: 'battles', key: battleId, field: 'outcome', value: document.getElementById('bOutcome').value.trim(), status: 'reviewed' },
+  ]);
+}
+
+async function saveAncientSource(keyId) {
+  await commitEdits([
+    { category: 'ancient_sources', key: keyId, field: 'author', value: document.getElementById('aAuthor').value.trim(), status: 'reviewed' },
+    { category: 'ancient_sources', key: keyId, field: 'work', value: document.getElementById('aWork').value.trim(), status: 'reviewed' },
+    { category: 'ancient_sources', key: keyId, field: 'summary', value: document.getElementById('aSummary').value.trim(), status: 'reviewed' },
+  ]);
 }
 
 async function saveEra(eraId) {
@@ -1423,8 +1568,8 @@ async function aiTranslateItemPayload(category, payloadItem, inputId, statusId) 
 }
 
 async function aiTranslateBatch(countArg) {
-  if (!['places', 'summaries', 'events', 'people', 'rivers'].includes(state.tab)) {
-    return toast('Tradução em lote por IA disponível em Locais, Resumos, Eventos, Personagens e Rios.');
+  if (!['places', 'summaries', 'events', 'people', 'rivers', 'timeline_events'].includes(state.tab)) {
+    return toast('Tradução em lote por IA disponível em Locais, Resumos, Eventos, Personagens, Rios e Timeline.');
   }
   const cfg = getApiConfig();
   if (!cfg.apiKey && cfg.provider !== 'openai_compat') {
@@ -1550,6 +1695,8 @@ document.addEventListener('keydown', e => {
     if (!item) return;
     if (state.tab === 'places') saveCurrentPlace();
     else if (state.tab === 'people') saveCurrentPerson();
+    else if (state.tab === 'battles') saveBattle(item.id);
+    else if (state.tab === 'ancient_sources') saveAncientSource(item.id);
     else if (state.tab === 'eras') saveEra(item.id);
     else if (state.tab === 'journeys') saveJourney(item.id);
     else saveSimple(state.tab, getItemKey(state.tab, item));

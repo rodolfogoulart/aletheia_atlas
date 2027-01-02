@@ -20,6 +20,7 @@ class AtlasStrings {
     required this.journeys,
     required this.hideJourney,
     required this.secure,
+    required this.confidenceScoreTooltip,
     required this.probable,
     required this.proposed,
     required this.scriptureReferences,
@@ -38,6 +39,7 @@ class AtlasStrings {
     required this.photoOfflineError,
     required this.close,
     required this.photoCreditPrefix,
+    required this.openInBrowser,
     required this.moreOnBibleMapper,
     required this.alsoAtLocation,
     required this.eventsHere,
@@ -86,6 +88,7 @@ class AtlasStrings {
   final String journeys;
   final String hideJourney;
   final String secure;
+  final String confidenceScoreTooltip;
   final String probable;
   final String proposed;
   final String scriptureReferences;
@@ -104,6 +107,7 @@ class AtlasStrings {
   final String photoOfflineError;
   final String close;
   final String photoCreditPrefix;
+  final String openInBrowser;
   final String moreOnBibleMapper;
   final String alsoAtLocation;
   final String eventsHere;
@@ -162,6 +166,7 @@ class AtlasStrings {
     journeys: 'Journeys',
     hideJourney: 'Hide Journey',
     secure: 'Secure',
+    confidenceScoreTooltip: 'Confidence score from https://www.openbible.info/',
     probable: 'Probable',
     proposed: 'Proposed',
     scriptureReferences: 'Scripture references',
@@ -180,6 +185,7 @@ class AtlasStrings {
     photoOfflineError: 'Unable to load photo. Check your internet connection.',
     close: 'Close',
     photoCreditPrefix: 'Photo',
+    openInBrowser: 'Open in browser',
     moreOnBibleMapper: 'More photos (BibleMapper)',
     alsoAtLocation: 'Also at this location',
     eventsHere: 'Events here',
@@ -229,6 +235,7 @@ class AtlasStrings {
     journeys: 'Jornadas',
     hideJourney: 'Ocultar Jornada',
     secure: 'Seguro',
+    confidenceScoreTooltip: 'Pontuação de https://www.openbible.info/',
     probable: 'Provável',
     proposed: 'Proposto',
     scriptureReferences: 'Referências bíblicas',
@@ -244,9 +251,11 @@ class AtlasStrings {
     clearMeasurement: 'Limpar medição',
     selectJourneyTooltip: 'Selecionar jornada bíblica',
     viewPhoto: 'Ver foto real',
-    photoOfflineError: 'Não foi possível carregar a foto. Verifique sua conexão com a internet.',
+    photoOfflineError:
+        'Não foi possível carregar a foto. Verifique sua conexão com a internet.',
     close: 'Fechar',
     photoCreditPrefix: 'Foto',
+    openInBrowser: 'Abrir no navegador',
     moreOnBibleMapper: 'Mais fotos (BibleMapper)',
     alsoAtLocation: 'Também neste local',
     eventsHere: 'Eventos neste local',

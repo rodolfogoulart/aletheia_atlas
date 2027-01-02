@@ -314,7 +314,7 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
       builder: (context, _) {
         final s = _controller.strings;
         final bottomStackHeight = (ui.hasAnyBottomBarControl ? 56.0 : 0.0) +
-            (ui.showTimeline ? 92.0 : 0.0);
+            (ui.showTimeline ? 100.0 : 0.0);
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -487,10 +487,11 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
                       (ui.showScaleBar || ui.showConfidenceLegend) &&
                       _controller.activeJourney == null)
                     Positioned(
-                      bottom: bottomStackHeight + 16,
+                      bottom: bottomStackHeight + 18,
                       left: 12,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           if (ui.showScaleBar)
                             AtlasScaleBar(

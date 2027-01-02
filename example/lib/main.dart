@@ -1,5 +1,6 @@
 import 'package:aletheia_atlas/aletheia_atlas.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 void main() {
   runApp(const AtlasExampleApp());
@@ -83,6 +84,8 @@ class _AtlasHomePageState extends State<AtlasHomePage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Open external link: $uri')),
           );
+          //launch the uri
+          launchUrl(uri);
         },
         // Add the translation needed
         //this is the portuguese bible translation

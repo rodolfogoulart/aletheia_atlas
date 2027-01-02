@@ -546,229 +546,237 @@ class _AtlasTimelineBarState extends State<AtlasTimelineBar> {
         ? controller.nearestTimelineEvent(activeYear, maxDiff: 35)
         : null;
 
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 820),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      decoration: _hudDecoration(theme),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              // Prominent Year + Era + Nearest Event readout
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(
-                      isShowAll
-                          ? s.allEras
-                          : s.formatYear(activeYear ?? activeEra.yearStart),
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                        color: theme.hudForegroundColor,
+    return LayoutBuilder(builder: (context, constraints) {
+      return Container(
+        // constraints: const BoxConstraints(maxWidth: 820),
+        constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: _hudDecoration(theme),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                // Prominent Year + Era + Nearest Event readout
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        isShowAll
+                            ? s.allEras
+                            : s.formatYear(activeYear ?? activeEra.yearStart),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                          color: theme.hudForegroundColor,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            isShowAll
-                                ? s.formatYearRange(
-                                    eras.first.yearStart,
-                                    eras.last.yearEnd,
-                                  )
-                                : '${controller.eraName(activeEra)} · ${s.formatYearRange(activeEra.yearStart, activeEra.yearEnd)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.8,
-                              fontWeight: FontWeight.w700,
-                              color: theme.hudForegroundColor
-                                  .withValues(alpha: 0.85),
-                            ),
-                          ),
-                          if (nearestEv != null && !isShowAll)
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             Text(
-                              '${s.formatYear(nearestEv.year)} — ${controller.timelineEventTitle(nearestEv)}',
+                              isShowAll
+                                  ? s.formatYearRange(
+                                      eras.first.yearStart,
+                                      eras.last.yearEnd,
+                                    )
+                                  : '${controller.eraName(activeEra)} · ${s.formatYearRange(activeEra.yearStart, activeEra.yearEnd)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 10.8,
-                                color: theme.accentColor.withValues(alpha: 0.9),
+                                fontSize: 11.8,
+                                fontWeight: FontWeight.w700,
+                                color: theme.hudForegroundColor
+                                    .withValues(alpha: 0.85),
                               ),
                             ),
-                        ],
+                            if (nearestEv != null && !isShowAll)
+                              Text(
+                                '${s.formatYear(nearestEv.year)} — ${controller.timelineEventTitle(nearestEv)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.8,
+                                  color:
+                                      theme.accentColor.withValues(alpha: 0.9),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // Show all toggle
+                _ToggleChip(
+                  label: s.showEverything,
+                  icon: Icons.public,
+                  selected: isShowAll,
+                  theme: theme,
+                  onTap: () {
+                    _stopPlay();
+                    controller.showAllEras();
+                    widget.onEraSelected?.call(null);
+                  },
+                ),
+                const SizedBox(width: 4),
+                // Previous / Play-Pause / Next era controls
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 28, minHeight: 28),
+                  onPressed: () {
+                    _stopPlay();
+                    controller.stepEra(-1);
+                    widget.onEraSelected?.call(controller.activeEra);
+                  },
+                  icon: Icon(
+                    Icons.chevron_left,
+                    color: theme.hudForegroundColor,
+                  ),
+                ),
+                Material(
+                  color: theme.accentColor,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: _togglePlay,
+                    child: Tooltip(
+                      message: _playing ? s.pauseTimeline : s.playTimeline,
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Icon(
+                          _playing ? Icons.pause : Icons.play_arrow,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 28, minHeight: 28),
+                  onPressed: () {
+                    _stopPlay();
+                    controller.stepEra(1);
+                    widget.onEraSelected?.call(controller.activeEra);
+                  },
+                  icon: Icon(
+                    Icons.chevron_right,
+                    color: theme.hudForegroundColor,
+                  ),
+                ),
+                // Quick era menu selector
+                PopupMenuButton<String>(
+                  tooltip: s.allEras,
+                  padding: EdgeInsets.zero,
+                  icon: Icon(
+                    Icons.list_alt,
+                    size: 18,
+                    color: theme.hudForegroundColor,
+                  ),
+                  onSelected: (id) {
+                    _stopPlay();
+                    if (id == '__all__') {
+                      controller.showAllEras();
+                      widget.onEraSelected?.call(null);
+                    } else {
+                      final era = eras.where((e) => e.id == id).firstOrNull;
+                      controller.setActiveEra(era);
+                      widget.onEraSelected?.call(era);
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                        value: '__all__', child: Text(s.showEverything)),
+                    const PopupMenuDivider(),
+                    ...eras.map(
+                      (era) => PopupMenuItem(
+                        value: era.id,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              controller.eraName(era),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              s.formatYearRange(era.yearStart, era.yearEnd),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Theme.of(context).colorScheme.outline,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              // Show all toggle
-              _ToggleChip(
-                label: s.showEverything,
-                icon: Icons.public,
-                selected: isShowAll,
-                theme: theme,
-                onTap: () {
-                  _stopPlay();
-                  controller.showAllEras();
-                  widget.onEraSelected?.call(null);
-                },
-              ),
-              const SizedBox(width: 4),
-              // Previous / Play-Pause / Next era controls
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                iconSize: 18,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                onPressed: () {
-                  _stopPlay();
-                  controller.stepEra(-1);
-                  widget.onEraSelected?.call(controller.activeEra);
-                },
-                icon: Icon(
-                  Icons.chevron_left,
-                  color: theme.hudForegroundColor,
-                ),
-              ),
-              Material(
-                color: theme.accentColor,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: _togglePlay,
-                  child: Tooltip(
-                    message: _playing ? s.pauseTimeline : s.playTimeline,
-                    child: Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: Icon(
-                        _playing ? Icons.pause : Icons.play_arrow,
-                        size: 16,
-                        color: Colors.white,
-                      ),
-                    ),
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  padding: EdgeInsets.zero,
+                  constraints:
+                      const BoxConstraints(minWidth: 26, minHeight: 26),
+                  onPressed: () => setState(() => _collapsed = !_collapsed),
+                  icon: Icon(
+                    _collapsed
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: theme.hudForegroundColor.withValues(alpha: 0.7),
                   ),
                 ),
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                iconSize: 18,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                onPressed: () {
-                  _stopPlay();
-                  controller.stepEra(1);
-                  widget.onEraSelected?.call(controller.activeEra);
-                },
-                icon: Icon(
-                  Icons.chevron_right,
-                  color: theme.hudForegroundColor,
-                ),
-              ),
-              // Quick era menu selector
-              PopupMenuButton<String>(
-                tooltip: s.allEras,
-                padding: EdgeInsets.zero,
-                icon: Icon(
-                  Icons.list_alt,
-                  size: 18,
-                  color: theme.hudForegroundColor,
-                ),
-                onSelected: (id) {
-                  _stopPlay();
-                  if (id == '__all__') {
-                    controller.showAllEras();
-                    widget.onEraSelected?.call(null);
-                  } else {
-                    final era = eras.where((e) => e.id == id).firstOrNull;
-                    controller.setActiveEra(era);
-                    widget.onEraSelected?.call(era);
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                      value: '__all__', child: Text(s.showEverything)),
-                  const PopupMenuDivider(),
-                  ...eras.map(
-                    (era) => PopupMenuItem(
-                      value: era.id,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            controller.eraName(era),
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          Text(
-                            s.formatYearRange(era.yearStart, era.yearEnd),
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Theme.of(context).colorScheme.outline,
-                            ),
-                          ),
-                        ],
+              ],
+            ),
+            if (!_collapsed) ...[
+              const SizedBox(height: 6),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final trackWidth = constraints.maxWidth;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: (d) => _scrubAt(d.localPosition.dx, trackWidth),
+                    onHorizontalDragUpdate: (d) =>
+                        _scrubAt(d.localPosition.dx, trackWidth),
+                    child: SizedBox(
+                      height: 44,
+                      width: trackWidth,
+                      child: CustomPaint(
+                        painter: _AtlasTimelineTrackPainter(
+                          eras: eras,
+                          events: controller.timelineEvents,
+                          bandColors: _eraBandColors,
+                          activeEraId: activeEra?.id,
+                          position: pos,
+                          theme: theme,
+                          strings: s,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                iconSize: 18,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
-                onPressed: () => setState(() => _collapsed = !_collapsed),
-                icon: Icon(
-                  _collapsed
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: theme.hudForegroundColor.withValues(alpha: 0.7),
-                ),
+                  );
+                },
               ),
             ],
-          ),
-          if (!_collapsed) ...[
-            const SizedBox(height: 6),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final trackWidth = constraints.maxWidth;
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: (d) => _scrubAt(d.localPosition.dx, trackWidth),
-                  onHorizontalDragUpdate: (d) =>
-                      _scrubAt(d.localPosition.dx, trackWidth),
-                  child: SizedBox(
-                    height: 44,
-                    width: trackWidth,
-                    child: CustomPaint(
-                      painter: _AtlasTimelineTrackPainter(
-                        eras: eras,
-                        events: controller.timelineEvents,
-                        bandColors: _eraBandColors,
-                        activeEraId: activeEra?.id,
-                        position: pos,
-                        theme: theme,
-                        strings: s,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
           ],
-        ],
-      ),
-    );
+        ),
+      );
+    });
   }
 }
 
@@ -849,7 +857,8 @@ class _AtlasTimelineTrackPainter extends CustomPainter {
       final rect = Rect.fromLTWH(padX + i * segW, barTop, segW + 0.5, barH);
       canvas.drawRect(
         rect,
-        Paint()..color = isSel ? theme.accentColor.withValues(alpha: 0.55) : baseCol,
+        Paint()
+          ..color = isSel ? theme.accentColor.withValues(alpha: 0.55) : baseCol,
       );
       if (i > 0) {
         canvas.drawLine(
@@ -1281,7 +1290,12 @@ class _AtlasPlaceDetailCardState extends State<AtlasPlaceDetailCard> {
     AtlasThemeData theme,
   ) {
     // Merge events & battles sorted chronologically by year
-    final items = <({int? year, bool isBattle, AtlasPlaceEvent? ev, AtlasBattle? battle})>[
+    final items = <({
+      int? year,
+      bool isBattle,
+      AtlasPlaceEvent? ev,
+      AtlasBattle? battle
+    })>[
       for (final ev in detail.events)
         (year: ev.year, isBattle: false, ev: ev, battle: null),
       for (final b in detail.battles)
@@ -1439,7 +1453,8 @@ class _AtlasPlaceDetailCardState extends State<AtlasPlaceDetailCard> {
           decoration: BoxDecoration(
             color: theme.hudForegroundColor.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: theme.hudBorderColor.withValues(alpha: 0.6)),
+            border:
+                Border.all(color: theme.hudBorderColor.withValues(alpha: 0.6)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1516,8 +1531,12 @@ class _AtlasPlaceDetailCardState extends State<AtlasPlaceDetailCard> {
         ),
       if (detail != null && detail.hasPeople) (_PlaceTab.people, s.tabPeople),
       if (detail != null && detail.ancientSources.isNotEmpty)
-        (_PlaceTab.ancient, '${s.tabAncient} (${detail.ancientSources.length})'),
-      if (refs.isNotEmpty) (_PlaceTab.verses, '${s.tabVerses} (${place.verseCount})'),
+        (
+          _PlaceTab.ancient,
+          '${s.tabAncient} (${detail.ancientSources.length})'
+        ),
+      if (refs.isNotEmpty)
+        (_PlaceTab.verses, '${s.tabVerses} (${place.verseCount})'),
     ];
     if (!availableTabs.any((t) => t.$1 == _activeTab)) {
       _activeTab = _PlaceTab.overview;
@@ -1579,21 +1598,25 @@ class _AtlasPlaceDetailCardState extends State<AtlasPlaceDetailCard> {
               ),
             if (availableTabs.length > 1) ...[
               const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (var i = 0; i < availableTabs.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 5),
-                      _buildTabPill(
-                        availableTabs[i].$1,
-                        availableTabs[i].$2,
-                        theme,
-                      ),
-                    ],
+              // SingleChildScrollView(
+              // scrollDirection: Axis.horizontal,
+              // child:
+              Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (var i = 0; i < availableTabs.length; i++) ...[
+                    // if (i > 0) const SizedBox(width: 5),
+                    _buildTabPill(
+                      availableTabs[i].$1,
+                      availableTabs[i].$2,
+                      theme,
+                    ),
                   ],
-                ),
+                ],
               ),
+              // ),
+              const Divider(),
             ],
             const SizedBox(height: 9),
             Expanded(
@@ -1615,6 +1638,7 @@ class _AtlasPlaceDetailCardState extends State<AtlasPlaceDetailCard> {
                               label:
                                   '${s.confidenceLabel(place.confidence)} (${place.score})',
                               theme: theme,
+                              tooltip: s.confidenceScoreTooltip,
                             ),
                             _MetaPill(
                               label: '${place.verseCount} ${s.versesSuffix}',
@@ -1893,14 +1917,15 @@ class _AtlasPlaceDetailCardState extends State<AtlasPlaceDetailCard> {
 }
 
 class _MetaPill extends StatelessWidget {
-  const _MetaPill({required this.label, required this.theme});
+  const _MetaPill({required this.label, required this.theme, this.tooltip});
 
   final String label;
   final AtlasThemeData theme;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final Widget widget = Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: theme.hudBorderColor.withValues(alpha: 0.35),
@@ -1915,6 +1940,13 @@ class _MetaPill extends StatelessWidget {
         ),
       ),
     );
+    if (tooltip != null) {
+      return Tooltip(
+        message: tooltip,
+        child: widget,
+      );
+    }
+    return widget;
   }
 }
 
@@ -1949,7 +1981,7 @@ class AtlasConfidenceLegend extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: _hudDecoration(theme),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           item(
@@ -2242,6 +2274,53 @@ class _AtlasPlacePhotoGalleryDialog extends StatefulWidget {
 class _AtlasPlacePhotoGalleryDialogState
     extends State<_AtlasPlacePhotoGalleryDialog> {
   int _index = 0;
+  final Set<String> _failedThumbUrls = <String>{};
+
+  /// Returns a Wikimedia Commons thumbnail URL for [url] when applicable.
+  ///
+  /// Uses a standard MediaWiki thumbnail step (`960px`):
+  /// https://www.mediawiki.org/wiki/Common_thumbnail_sizes
+  static String _getWikimediaThumbUrl(String url, {int width = 960}) {
+    final uri = Uri.tryParse(url);
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host != 'upload.wikimedia.org') {
+      return url;
+    }
+
+    const commonsPrefix = '/wikipedia/commons/';
+    final path = uri.path;
+    if (!path.startsWith(commonsPrefix)) return url;
+
+    final rest = path.substring(commonsPrefix.length);
+    if (rest.isEmpty ||
+        rest.startsWith('thumb/') ||
+        rest.startsWith('archive/') ||
+        rest.endsWith('/')) {
+      return url;
+    }
+
+    final fileName = rest.split('/').last;
+    if (fileName.isEmpty) return url;
+
+    final lower = fileName.toLowerCase();
+    final String thumbName;
+    if (lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.gif') ||
+        lower.endsWith('.webp')) {
+      thumbName = '${width}px-$fileName';
+    } else if (lower.endsWith('.svg')) {
+      thumbName = '${width}px-$fileName.png';
+    } else if (lower.endsWith('.tif') || lower.endsWith('.tiff')) {
+      thumbName = 'lossy-page1-${width}px-$fileName.jpg';
+    } else {
+      return url;
+    }
+
+    return 'https://${uri.host}/wikipedia/commons/thumb/$rest/$thumbName';
+  }
 
   void _prev() {
     setState(() {
@@ -2261,6 +2340,10 @@ class _AtlasPlacePhotoGalleryDialogState
     final hasMulti = widget.photos.length > 1;
     final theme = widget.theme;
     final strings = widget.strings;
+    final thumbUrl = _getWikimediaThumbUrl(photo.url);
+    final useOriginal =
+        _failedThumbUrls.contains(photo.url) || thumbUrl == photo.url;
+    final imageUrl = useOriginal ? photo.url : thumbUrl;
 
     return Dialog(
       backgroundColor: theme.hudSurfaceColor,
@@ -2336,7 +2419,7 @@ class _AtlasPlacePhotoGalleryDialogState
                       minScale: 1.0,
                       maxScale: 4.0,
                       child: Image.network(
-                        photo.url,
+                        imageUrl,
                         cacheWidth: 1280,
                         fit: BoxFit.contain,
                         loadingBuilder: (context, child, progress) {
@@ -2352,6 +2435,21 @@ class _AtlasPlacePhotoGalleryDialogState
                           );
                         },
                         errorBuilder: (context, error, stackTrace) {
+                          if (!useOriginal) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted &&
+                                  !_failedThumbUrls.contains(photo.url)) {
+                                setState(() {
+                                  _failedThumbUrls.add(photo.url);
+                                });
+                              }
+                            });
+                            return Center(
+                              child: CircularProgressIndicator(
+                                color: theme.accentColor,
+                              ),
+                            );
+                          }
                           return Center(
                             child: Padding(
                               padding: const EdgeInsets.all(24),
@@ -2434,8 +2532,8 @@ class _AtlasPlacePhotoGalleryDialogState
                   ],
                   Row(
                     children: [
-                      Expanded(
-                        child: Text(
+                      Builder(builder: (context) {
+                        Widget child = Text(
                           [
                             '${strings.photoCreditPrefix}: ${photo.credit}',
                             if (photo.license.isNotEmpty) photo.license,
@@ -2446,8 +2544,25 @@ class _AtlasPlacePhotoGalleryDialogState
                             color: theme.hudForegroundColor
                                 .withValues(alpha: 0.65),
                           ),
-                        ),
-                      ),
+                        );
+                        if (widget.onOpenLink != null && photo.url.isNotEmpty) {
+                          //
+                          child = TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: theme.accentColor,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            onPressed: () =>
+                                widget.onOpenLink!(Uri.parse(photo.url)),
+                            icon: Tooltip(
+                                message: strings.openInBrowser,
+                                child: const Icon(Icons.open_in_new, size: 14)),
+                            label: child,
+                          );
+                        }
+                        return child;
+                      }),
+                      const Spacer(),
                       if (widget.onOpenLink != null &&
                           widget.bibleMapperUrl != null)
                         TextButton.icon(
@@ -2457,7 +2572,9 @@ class _AtlasPlacePhotoGalleryDialogState
                           ),
                           onPressed: () =>
                               widget.onOpenLink!(widget.bibleMapperUrl!),
-                          icon: const Icon(Icons.open_in_new, size: 14),
+                          icon: Tooltip(
+                              message: strings.openInBrowser,
+                              child: const Icon(Icons.open_in_new, size: 14)),
                           label: Text(
                             strings.moreOnBibleMapper,
                             style: const TextStyle(fontSize: 11.5),
@@ -2566,8 +2683,7 @@ class _PlacePeopleWrap extends StatelessWidget {
       }
       final bio = controller.personSummary(p);
       if (bio != null && bio.isNotEmpty) {
-        final shortBio =
-            bio.length > 150 ? '${bio.substring(0, 147)}...' : bio;
+        final shortBio = bio.length > 150 ? '${bio.substring(0, 147)}...' : bio;
         lines.add(shortBio);
       }
       lines.add(strings.clickForDetails);
@@ -2754,11 +2870,13 @@ class _AtlasPersonModalState extends State<_AtlasPersonModal> {
     lines.add(header.toString());
     if (linked.birthPlaceId != null) {
       final bp = widget.controller.placeById(linked.birthPlaceId!);
-      if (bp != null) lines.add('${s.bornIn}: ${widget.controller.placeName(bp)}');
+      if (bp != null)
+        lines.add('${s.bornIn}: ${widget.controller.placeName(bp)}');
     }
     if (linked.deathPlaceId != null) {
       final dp = widget.controller.placeById(linked.deathPlaceId!);
-      if (dp != null) lines.add('${s.diedIn}: ${widget.controller.placeName(dp)}');
+      if (dp != null)
+        lines.add('${s.diedIn}: ${widget.controller.placeName(dp)}');
     }
     final bio = widget.controller.personSummary(linked);
     if (bio != null && bio.isNotEmpty) {
@@ -2993,7 +3111,9 @@ class _AtlasPersonModalState extends State<_AtlasPersonModal> {
                         ),
                         const SizedBox(height: 12),
                       ],
-                      if (widget.controller.journeysForPerson(p).isNotEmpty) ...[
+                      if (widget.controller
+                          .journeysForPerson(p)
+                          .isNotEmpty) ...[
                         Text(
                           s.journeysLinked.toUpperCase(),
                           style: TextStyle(
@@ -3078,7 +3198,9 @@ class _AtlasPersonModalState extends State<_AtlasPersonModal> {
                                   runSpacing: 4,
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
-                                    for (var i = 0; i < p.lineage.length; i++) ...[
+                                    for (var i = 0;
+                                        i < p.lineage.length;
+                                        i++) ...[
                                       if (i == 1 && p.lineageSkipped > 0) ...[
                                         Text(
                                           '→ ${s.moreGenerations(p.lineageSkipped)} →',
@@ -3297,8 +3419,7 @@ class _AtlasPersonModalState extends State<_AtlasPersonModal> {
                                         color: theme.hudForegroundColor,
                                       ),
                                     ),
-                                    onPressed: () =>
-                                        widget.onNavigatePlace(pl),
+                                    onPressed: () => widget.onNavigatePlace(pl),
                                   ),
                                 )
                                 .toList(growable: false),
