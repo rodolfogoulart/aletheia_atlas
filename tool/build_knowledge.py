@@ -26,7 +26,7 @@ PLEIADES_CACHE_FILE = RAW_PLEIADES / "pleiades_cache.json"
 
 PLACES_JSON = ROOT / "assets" / "data" / "places.json"
 OUT_EN = ROOT / "assets" / "data" / "place_knowledge_en.json"
-OUT_PT = ROOT / "assets" / "data" / "place_knowledge_pt.json"
+OUT_PEOPLE = ROOT / "assets" / "data" / "people.json"
 
 HEADERS = {"User-Agent": "AletheiaAtlasBuilder/0.6 (biblical-atlas; open-data)"}
 TRAILING_NUM_RE = re.compile(r"\s+\d+$")
@@ -102,6 +102,25 @@ PEOPLE_PT = {
     "Cornelius": "Cornélio", "Lydia": "Lídia", "Aquila": "Áquila",
     "Priscilla": "Priscila", "Apollos": "Apolo", "Philemon": "Filemom",
     "Onesimus": "Onésimo", "Agrippa": "Agripa", "Felix": "Félix", "Festus": "Festo",
+    "Jesse": "Jessé", "Zipporah": "Zípora", "Jochebed": "Joquebede",
+    "Amram": "Anrão", "Gershom": "Gérson", "Eliezer": "Eliézer",
+    "Abigail": "Abigail", "Tamar": "Tamar", "Michal": "Mical", "Ahinoam": "Ainoã",
+    "Naamah": "Naamá", "Basmath": "Basemate", "Taphath": "Tafate",
+    "Eglah": "Eglá", "Haggith": "Hagite", "Abital": "Abital",
+    "Amnon": "Amnom", "Adonijah": "Adonias", "Mephibosheth": "Mefibosete",
+    "Obed": "Obede", "Laban": "Labão", "Dinah": "Diná", "Dan": "Dã",
+    "Naphtali": "Naftali", "Gad": "Gade", "Asher": "Aser", "Issachar": "Issacar",
+    "Zebulun": "Zebulom", "Ephraim": "Efraim", "Asenath": "Azenate",
+    "Terah": "Terá", "Nahor": "Naor", "Haran": "Harã", "Keturah": "Quetura",
+    "Elisheba": "Eliseba", "Nadab": "Nadabe", "Abihu": "Abiú",
+    "Eleazar": "Eleazar", "Ithamar": "Itamar", "Phinehas": "Fineias",
+    "Uriah": "Urias", "Asahel": "Asael", "Abishai": "Abisai", "Zeruiah": "Zeruia",
+    "Abner": "Abner", "Athaliah": "Atalia", "Ahaz": "Acaz", "Amaziah": "Amazias",
+    "Jotham": "Jotão", "Ahaziah": "Acazias", "Jehoram": "Jeorão",
+    "Jehoahaz": "Jeoacaz", "Jehoiakim": "Jeoaquim", "Jehoiachin": "Joaquim",
+    "Elkanah": "Elcana", "Kish": "Quis", "Zebedee": "Zebedeu",
+    "Salome": "Salomé", "Herodias": "Herodias", "Drusilla": "Drusila",
+    "Bernice": "Berenice", "Eunice": "Eunice", "Lois": "Loide",
 }
 
 
@@ -213,20 +232,21 @@ def main():
     viz_books = json.loads((RAW_VIZ / "books.json").read_text(encoding="utf-8"))
 
     events_by_id = {e["id"]: e["fields"] for e in viz_events}
-    people_by_id = {p["id"]: p["fields"] for p in viz_people}
+    people_by_rec_id = {p["id"]: p["fields"] for p in viz_people}
     books_by_id = {b["id"]: b["fields"] for b in viz_books}
 
-    # Index viz_places by slug & normalized name
-    viz_by_key: dict[str, list[dict]] = {}
+    # Index viz_places by slug & normalized name (keeping Airtable record id)
+    viz_by_key: dict[str, list[tuple[str, dict]]] = {}
     pleiades_ids_needed: set[str] = set()
     for vp in viz_places:
+        rec_id = vp["id"]
         f = vp["fields"]
         keys = set()
         for k in ("slug", "displayTitle", "esvName", "kjvName"):
             if f.get(k):
                 keys.add(norm_key(str(f[k])))
         for k in keys:
-            viz_by_key.setdefault(k, []).append(f)
+            viz_by_key.setdefault(k, []).append((rec_id, f))
         puri = f.get("pleiadesUri") or ""
         if "/places/" in puri:
             pid_num = puri.rstrip("/").split("/")[-1]
@@ -235,21 +255,20 @@ def main():
 
     pleiades_cache = load_or_fetch_pleiades(sorted(pleiades_ids_needed))
 
-    knowledge_en: dict[str, dict] = {}
-    knowledge_pt: dict[str, dict] = {}
-    matched = 0
-    with_events = 0
-    with_people = 0
-    with_books = 0
-    with_pleiades = 0
-
+    # First pass: match our places to Viz.Bible places so we have rec_id -> our_place_id
+    our_to_viz: dict[str, tuple[str, dict]] = {}
+    viz_rec_to_our_id: dict[str, str] = {}
     for p in our_places:
         pid = p["id"]
         lat, lon = p["lat"], p["lon"]
-        candidates = viz_by_key.get(norm_key(p["slug"])) or viz_by_key.get(norm_key(p["name"])) or []
-        best_vp = None
+        candidates = (
+            viz_by_key.get(norm_key(p["slug"]))
+            or viz_by_key.get(norm_key(p["name"]))
+            or []
+        )
+        best_pair = None
         best_dist = 999.0
-        for cand in candidates:
+        for rec_id, cand in candidates:
             try:
                 clat = float(cand.get("latitude") or cand.get("openBibleLat") or 999)
                 clon = float(cand.get("longitude") or cand.get("openBibleLong") or 999)
@@ -258,14 +277,32 @@ def main():
                 dist = 0.5
             if dist < best_dist:
                 best_dist = dist
-                best_vp = cand
+                best_pair = (rec_id, cand)
+        if best_pair is not None and best_dist <= 1.5:
+            our_to_viz[pid] = best_pair
+            viz_rec_to_our_id.setdefault(best_pair[0], pid)
 
-        if best_vp is None or best_dist > 1.5:
+    knowledge_en: dict[str, dict] = {}
+    linked_people_rec_ids: set[str] = set()
+    person_places_map: dict[str, set[str]] = {}  # person_rec_id -> set of our place_ids
+
+    matched = len(our_to_viz)
+    with_events = 0
+    with_people = 0
+    with_books = 0
+    with_pleiades = 0
+
+    for p in our_places:
+        pid = p["id"]
+        pair = our_to_viz.get(pid)
+        if pair is None:
             continue
-        matched += 1
+        _, best_vp = pair
 
         # 1. Summary (Easton's dictText or Pleiades description)
-        easton_summary = clean_summary(best_vp.get("dictText") or best_vp.get("dictionaryText") or "", max_len=320)
+        easton_summary = clean_summary(
+            best_vp.get("dictText") or best_vp.get("dictionaryText") or "", max_len=320
+        )
 
         # 2. Pleiades enrichment
         pleiades_rec = None
@@ -277,10 +314,13 @@ def main():
                 pleiades_rec = cand_pl
                 with_pleiades += 1
 
-        summary_en = easton_summary or (pleiades_rec["description"] if pleiades_rec else "")
+        summary_en = easton_summary or (
+            pleiades_rec["description"] if pleiades_rec else ""
+        )
 
-        # 3. Events here
+        # 3. Events here + event participants
         ev_list_en = []
+        ev_participant_recs: list[str] = []
         ev_ids = best_vp.get("eventsHere") or []
         for eid in ev_ids:
             ef = events_by_id.get(eid)
@@ -288,34 +328,42 @@ def main():
                 continue
             yr = parse_year(ef.get("startDate"))
             ev_list_en.append({"title": ef["title"].strip(), "year": yr})
+            for part_rid in ef.get("participants") or []:
+                ev_participant_recs.append(part_rid)
         ev_list_en.sort(key=lambda e: (e["year"] is None, e["year"] or 0))
         ev_list_en = ev_list_en[:10]
         if ev_list_en:
             with_events += 1
 
-        # 4. People linked (born, died, visited)
-        def resolve_people(rec_ids: list[str], limit: int) -> list[str]:
-            items = []
-            seen_n = set()
+        # 4. People linked (born, died, visited/events) by canonical personLookup ID
+        def resolve_person_ids(rec_ids: list[str], limit: int) -> list[str]:
+            items: list[tuple[int, str, str]] = []
+            seen_lookup: set[str] = set()
             for rid in rec_ids:
-                pf = people_by_id.get(rid)
+                pf = people_by_rec_id.get(rid)
                 if not pf or not pf.get("name"):
                     continue
-                nm = TRAILING_NUM_RE.sub("", pf["name"]).strip()
-                if nm.lower() in seen_n:
+                lookup = str(pf.get("personLookup") or rid).strip()
+                if lookup in seen_lookup:
                     continue
-                seen_n.add(nm.lower())
-                items.append((-(pf.get("verseCount") or 0), nm))
+                seen_lookup.add(lookup)
+                items.append((-(int(pf.get("verseCount") or 0)), lookup, rid))
             items.sort()
-            return [nm for _, nm in items[:limit]]
+            out_ids: list[str] = []
+            for _, lookup, rid in items[:limit]:
+                linked_people_rec_ids.add(rid)
+                person_places_map.setdefault(rid, set()).add(pid)
+                out_ids.append(lookup)
+            return out_ids
 
-        born_en = resolve_people(best_vp.get("peopleBorn") or [], 6)
-        died_en = resolve_people(best_vp.get("peopleDied") or [], 6)
-        visited_en = resolve_people(best_vp.get("hasBeenHere") or [], 10)
-        # Deduplicate visited against born/died
-        already = {x.lower() for x in born_en + died_en}
-        visited_en = [x for x in visited_en if x.lower() not in already][:8]
-        if born_en or died_en or visited_en:
+        born_ids = resolve_person_ids(best_vp.get("peopleBorn") or [], 8)
+        died_ids = resolve_person_ids(best_vp.get("peopleDied") or [], 8)
+        visited_pool = list(best_vp.get("hasBeenHere") or []) + ev_participant_recs
+        visited_ids = resolve_person_ids(visited_pool, 14)
+        # Keep visited separate from born/died so chips show distinct roles cleanly
+        born_died_set = set(born_ids) | set(died_ids)
+        visited_ids = [x for x in visited_ids if x not in born_died_set][:10]
+        if born_ids or died_ids or visited_ids:
             with_people += 1
 
         # 5. Books written here
@@ -328,51 +376,202 @@ def main():
             with_books += 1
 
         entry_en: dict = {}
-        entry_pt: dict = {}
-
         if summary_en:
             entry_en["summary"] = summary_en
-            entry_pt["summary"] = summary_en  # fallback EN until localized/overridden by host DB
         if ev_list_en:
             entry_en["events"] = ev_list_en
-            entry_pt["events"] = ev_list_en
-        if born_en:
-            entry_en["peopleBorn"] = born_en
-            entry_pt["peopleBorn"] = [translate_person_pt(x) for x in born_en]
-        if died_en:
-            entry_en["peopleDied"] = died_en
-            entry_pt["peopleDied"] = [translate_person_pt(x) for x in died_en]
-        if visited_en:
-            entry_en["peopleVisited"] = visited_en
-            entry_pt["peopleVisited"] = [translate_person_pt(x) for x in visited_en]
+        if born_ids:
+            entry_en["peopleBorn"] = born_ids
+        if died_ids:
+            entry_en["peopleDied"] = died_ids
+        if visited_ids:
+            entry_en["peopleVisited"] = visited_ids
         if books_en:
             entry_en["booksWritten"] = books_en
-            entry_pt["booksWritten"] = [BOOKS_PT.get(b, b) for b in books_en]
         if pleiades_rec:
             if pleiades_rec.get("ancientNames"):
                 entry_en["ancientNames"] = pleiades_rec["ancientNames"]
-                entry_pt["ancientNames"] = pleiades_rec["ancientNames"]
             entry_en["pleiadesUrl"] = pleiades_rec["uri"]
-            entry_pt["pleiadesUrl"] = pleiades_rec["uri"]
 
         if entry_en:
             knowledge_en[pid] = entry_en
-            knowledge_pt[pid] = entry_pt
+
+    # Also ensure every person in viz_people whose birthPlace or deathPlace maps to our atlas is included
+    for vp_rec in viz_people:
+        rid = vp_rec["id"]
+        pf = vp_rec["fields"]
+        for field in ("birthPlace", "deathPlace"):
+            for pl_rid in pf.get(field) or []:
+                our_pid = viz_rec_to_our_id.get(pl_rid)
+                if our_pid:
+                    linked_people_rec_ids.add(rid)
+                    person_places_map.setdefault(rid, set()).add(our_pid)
+
+    # Expand 1-hop immediate relatives (father, mother, ALL partners, ALL children) so every
+    # relative chip in the modal has full bio, hover tooltip, clickable profile, and l10n
+    one_hop_relatives: set[str] = set()
+    for rid in list(linked_people_rec_ids):
+        pf = people_by_rec_id.get(rid)
+        if not pf:
+            continue
+        for field in ("father", "mother", "partners", "children"):
+            for rel_rid in pf.get(field) or []:
+                if rel_rid in people_by_rec_id:
+                    one_hop_relatives.add(rel_rid)
+    linked_people_rec_ids.update(one_hop_relatives)
+
+    # Build compact assets/data/people.json for all linked biblical people + 1-hop relatives
+    linked_lookup_by_rec: dict[str, str] = {}
+    for rid in linked_people_rec_ids:
+        pf = people_by_rec_id.get(rid)
+        if pf and pf.get("name"):
+            linked_lookup_by_rec[rid] = str(pf.get("personLookup") or rid).strip()
+
+    def _rel_name(rid: str) -> str | None:
+        pf = people_by_rec_id.get(rid)
+        if not pf or not pf.get("name"):
+            return None
+        return TRAILING_NUM_RE.sub("", str(pf["name"])).strip()
+
+    def _rel_list(rec_ids: list[str] | None, limit: int = 8) -> list[dict]:
+        out = []
+        seen = set()
+        for rid in rec_ids or []:
+            nm = _rel_name(rid)
+            if not nm or nm.lower() in seen:
+                continue
+            seen.add(nm.lower())
+            item = {"name": nm}
+            if rid in linked_lookup_by_rec:
+                item["id"] = linked_lookup_by_rec[rid]
+            out.append(item)
+            if len(out) >= limit:
+                break
+        return out
+
+    people_out: dict[str, dict] = {}
+    for rid in sorted(
+        linked_people_rec_ids,
+        key=lambda r: (
+            -(int((people_by_rec_id.get(r) or {}).get("verseCount") or 0)),
+            str((people_by_rec_id.get(r) or {}).get("name") or ""),
+        ),
+    ):
+        pf = people_by_rec_id.get(rid)
+        if not pf or not pf.get("name"):
+            continue
+        lookup = linked_lookup_by_rec[rid]
+        clean_name = TRAILING_NUM_RE.sub("", str(pf["name"])).strip()
+        display_title = str(pf.get("displayTitle") or clean_name).strip()
+        also_called = [
+            s.strip()
+            for s in str(pf.get("alsoCalled") or "").split(",")
+            if s.strip() and s.strip().lower() != clean_name.lower()
+        ]
+        gender_raw = str(pf.get("gender") or "").strip().lower()
+        gender = "M" if gender_raw == "male" else ("F" if gender_raw == "female" else "")
+
+        birth_place_id = None
+        for bp_rid in pf.get("birthPlace") or []:
+            if bp_rid in viz_rec_to_our_id:
+                birth_place_id = viz_rec_to_our_id[bp_rid]
+                break
+        death_place_id = None
+        for dp_rid in pf.get("deathPlace") or []:
+            if dp_rid in viz_rec_to_our_id:
+                death_place_id = viz_rec_to_our_id[dp_rid]
+                break
+
+        bio = clean_summary(
+            pf.get("dictText") or pf.get("dictionaryText") or "", max_len=520
+        )
+
+        rec: dict = {
+            "id": lookup,
+            "id_viz": rid,
+            "name": clean_name,
+        }
+        if display_title and display_title != clean_name:
+            rec["displayTitle"] = display_title
+        if also_called:
+            rec["alsoCalled"] = also_called[:4]
+        if gender:
+            rec["gender"] = gender
+        vc = int(pf.get("verseCount") or 0)
+        if vc:
+            rec["verseCount"] = vc
+        by = parse_year(pf.get("birthYear"))
+        dy = parse_year(pf.get("deathYear"))
+        if by is not None:
+            rec["birthYear"] = by
+        if dy is not None:
+            rec["deathYear"] = dy
+        if birth_place_id:
+            rec["birthPlaceId"] = birth_place_id
+        if death_place_id:
+            rec["deathPlaceId"] = death_place_id
+
+        fathers = _rel_list(pf.get("father"), 1)
+        if fathers:
+            rec["father"] = fathers[0]
+        mothers = _rel_list(pf.get("mother"), 1)
+        if mothers:
+            rec["mother"] = mothers[0]
+        partners = _rel_list(pf.get("partners"), 30)
+        if partners:
+            rec["partners"] = partners
+        children = _rel_list(pf.get("children"), 40)
+        if children:
+            rec["children"] = children
+
+        # Full patrilineal lineage chain (walking `father` upward to Adam)
+        chain: list[dict] = []
+        cur_f = pf
+        seen_chain = {rid}
+        while cur_f.get("father") and len(chain) < 60:
+            f_rid = cur_f["father"][0]
+            if f_rid in seen_chain or f_rid not in people_by_rec_id:
+                break
+            seen_chain.add(f_rid)
+            cur_f = people_by_rec_id[f_rid]
+            fnm = _rel_name(f_rid)
+            if not fnm or fnm.lower() == "god":
+                break
+            node: dict = {"name": fnm}
+            if f_rid in linked_lookup_by_rec:
+                node["id"] = linked_lookup_by_rec[f_rid]
+            chain.append(node)
+        if len(chain) >= 2:
+            # Ordered from earliest ancestor -> immediate father
+            ordered = list(reversed(chain))
+            if len(ordered) > 6:
+                rec["lineage"] = [ordered[0]] + ordered[-5:]
+                rec["lineageSkipped"] = len(ordered) - 6
+            else:
+                rec["lineage"] = ordered
+
+        if bio:
+            rec["summary"] = bio
+        related_places = sorted(person_places_map.get(rid) or set())
+        if related_places:
+            rec["placeIds"] = related_places[:24]
+
+        people_out[lookup] = rec
 
     OUT_EN.write_text(
         json.dumps({"places": knowledge_en}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
-    OUT_PT.write_text(
-        json.dumps({"places": knowledge_pt}, ensure_ascii=False, separators=(",", ":")),
+    OUT_PEOPLE.write_text(
+        json.dumps({"people": people_out}, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
     print(
         f"[knowledge] Matched {matched}/{len(our_places)} places "
-        f"(events={with_events}, people={with_people}, books={with_books}, pleiades={with_pleiades})"
+        f"(events={with_events}, people_places={with_people}, books={with_books}, pleiades={with_pleiades})"
     )
+    print(f"[people] Exported {len(people_out)} linked biblical people -> {OUT_PEOPLE.name} ({OUT_PEOPLE.stat().st_size / 1024:.1f} KB)")
     print(f"  -> {OUT_EN.name}: {OUT_EN.stat().st_size / 1024:.1f} KB")
-    print(f"  -> {OUT_PT.name}: {OUT_PT.stat().st_size / 1024:.1f} KB")
 
 
 if __name__ == "__main__":

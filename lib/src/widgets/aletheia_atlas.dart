@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controller/atlas_controller.dart';
 import '../data/atlas_data_source.dart';
+import '../geo/scripture_ref.dart';
 import '../models/atlas_models.dart';
 import '../rendering/atlas_painter.dart';
 import '../theme/atlas_theme.dart';
@@ -27,6 +28,8 @@ class AletheiaAtlas extends StatefulWidget {
     this.controller,
     this.dataSource,
     this.locale,
+    this.bookNames,
+    this.scriptureReferenceFormatter,
     this.initialReference,
     this.theme,
     this.uiConfig = const AtlasUiConfig.full(),
@@ -48,6 +51,23 @@ class AletheiaAtlas extends StatefulWidget {
   /// When omitted, automatically follows `Localizations.maybeLocaleOf(context)`.
   final Locale? locale;
 
+  /// Optional map of localized Bible book names or abbreviations keyed by
+  /// canonical 3-letter USFM book identifiers (`GEN`, `EXO`, `JDG`, `RUT`, ..., `REV`).
+  ///
+  /// Uses the USFM Book Identification standard:
+  /// https://ubsicap.github.io/usfm/identification/books.html
+  ///
+  /// When omitted, the widget uses built-in abbreviations for the active [locale]
+  /// (e.g. `Gn`, `Jz`, `Rt` for `pt`; `Gen`, `Judg`, `Ruth` for `en`).
+  /// Also enables searching scripture references using these custom book names.
+  ///
+  /// Check `canonicalUsfmBooks` in `scripture_ref.dart` for the default book names.
+  final Map<String, String>? bookNames;
+
+  /// Optional custom formatter for scripture reference labels displayed in the UI.
+  /// Receives an [AtlasScriptureRef] normalized to USFM (`bookUsfm`, `chapter`, `verse`).
+  final String Function(AtlasScriptureRef ref)? scriptureReferenceFormatter;
+
   /// Optional initial scripture reference to focus on (USFM or OSIS,
   /// e.g. `'GEN 12'`, `'GEN 12:10'`, `'Gen.12'`, `'ACT 16:12'`).
   final String? initialReference;
@@ -61,7 +81,10 @@ class AletheiaAtlas extends StatefulWidget {
   /// Called when the user taps a place marker on the map.
   final ValueChanged<AtlasPlace?>? onPlaceSelected;
 
-  /// Called when the user taps a scripture reference chip (OSIS format, e.g. `Gen.12.10`).
+  /// Called when the user taps a scripture reference chip.
+  ///
+  /// Emits the reference in canonical USFM format (e.g. `'GEN 35:19'`, `'JDG 17:7'`),
+  /// following https://ubsicap.github.io/usfm/identification/books.html.
   final ValueChanged<String>? onVerseReferenceTap;
 
   /// Called when the active historical era changes.
@@ -122,6 +145,15 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
     if (widget.locale != oldWidget.locale) {
       _syncLocale();
     }
+    if (widget.bookNames != oldWidget.bookNames) {
+      _controller.setBookNames(widget.bookNames);
+    }
+    if (widget.scriptureReferenceFormatter !=
+        oldWidget.scriptureReferenceFormatter) {
+      _controller.setScriptureReferenceFormatter(
+        widget.scriptureReferenceFormatter,
+      );
+    }
     if (widget.initialReference != oldWidget.initialReference &&
         widget.initialReference != null) {
       _controller.focusOnReference(widget.initialReference!);
@@ -132,8 +164,9 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
   }
 
   void _syncLocale() {
-    final resolved =
-        widget.locale ?? Localizations.maybeLocaleOf(context) ?? const Locale('en');
+    final resolved = widget.locale ??
+        Localizations.maybeLocaleOf(context) ??
+        const Locale('en');
     _controller.setLocale(resolved);
   }
 
@@ -141,10 +174,20 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
     if (external != null) {
       _controller = external;
       _ownsController = false;
+      if (widget.bookNames != null) {
+        _controller.setBookNames(widget.bookNames);
+      }
+      if (widget.scriptureReferenceFormatter != null) {
+        _controller.setScriptureReferenceFormatter(
+          widget.scriptureReferenceFormatter,
+        );
+      }
     } else {
       _controller = AtlasController(
         dataSource: widget.dataSource,
         locale: widget.locale ?? const Locale('en'),
+        bookNames: widget.bookNames,
+        scriptureReferenceFormatter: widget.scriptureReferenceFormatter,
       );
       _ownsController = true;
     }
@@ -152,7 +195,8 @@ class _AletheiaAtlasState extends State<AletheiaAtlas>
     if (_controller.isLoading && _controller.basemaps.isEmpty) {
       _controller.initialize().then((_) {
         if (mounted && widget.initialReference != null) {
-          _controller.focusOnReference(widget.initialReference!, animate: false);
+          _controller.focusOnReference(widget.initialReference!,
+              animate: false);
         }
       });
     } else if (widget.initialReference != null) {

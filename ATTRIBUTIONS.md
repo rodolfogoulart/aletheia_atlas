@@ -25,4 +25,9 @@
 ## 5. Ancient Names & Archaeological Gazetteer Links
 - **Source:** [Pleiades Gazetteer of the Ancient World](https://pleiades.stoa.org/)
 - **License:** [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
-- **Changes made:** Cross-linked ancient names, short archaeological descriptions, and canonical Pleiades place URIs for biblical sites into `place_knowledge_*.json`.
+- **Changes made:** Cross-linked ancient names, short archaeological descriptions, and canonical Pleiades place URIs for biblical sites into `place_knowledge_en.json`.
+
+## 6. Multilingual Place Names, Historical Battles & Extra-Biblical Ancient Sources
+- **Source:** [History Globe](https://historyglobe.app/) by Vadym Arnaut (`https://historyglobe.app/api/v1/`)
+- **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (strictly limited to the CC BY 4.0 structured API datasets; CC BY-NC-ND articles and AGPL source code are not used)
+- **Changes made:** Imported multilingual place names into `assets/data/l10n/<lang>/places.json`, historical battles/sieges into `assets/data/battles.json`, and extra-biblical ancient author citations (Josephus, Tacitus, Herodotus, Strabo, etc.) into `assets/data/ancient_sources.json`.

@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aletheia Atlas — Translation Studio</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --surface: #fffdf8;
+    --surface-2: #efe7d8;
+    --border: #dccfb8;
+    --text: #2a2118;
+    --muted: #6e5f4f;
+    --accent: #8c3d22;
+    --accent-hover: #702e17;
+    --ok: #2e6f40;
+    --ai: #2b5b84;
+    --warn: #a66a14;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 700; color: var(--accent); letter-spacing: 0.2px; }
+  .spacer { flex: 1; }
+  select, input[type="text"], input[type="password"], input[type="number"], textarea {
+    font: inherit; color: var(--text); background: #fff; border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 10px; outline: none;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  button {
+    font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 6px 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button:hover { background: var(--surface-2); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { background: var(--accent-hover); }
+  button.ai { background: var(--ai); color: #fff; border-color: var(--ai); }
+  button.ai:hover { opacity: 0.92; }
+  button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .tabs {
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+    padding: 6px 16px 0; display: flex; gap: 4px; overflow-x: auto;
+  }
+  .tab {
+    padding: 8px 13px; border: 1px solid transparent; border-bottom: none;
+    border-radius: 8px 8px 0 0; cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--muted); background: transparent; white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--bg); color: var(--accent); border-color: var(--border);
+  }
+  .tab .badge {
+    font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+    background: rgba(0,0,0,0.07); margin-left: 5px;
+  }
+  .tab.active .badge { background: rgba(140,61,34,0.14); color: var(--accent); }
+
+  main { flex: 1; display: grid; grid-template-columns: 360px 1fr; min-height: 0; }
+  .sidebar {
+    border-right: 1px solid var(--border); background: var(--surface);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .filters { padding: 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+  .pill-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pill {
+    font-size: 11.5px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; color: var(--muted); font-weight: 600;
+  }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .list-meta { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+  .item-list { flex: 1; overflow-y: auto; }
+  .list-row {
+    padding: 9px 12px; border-bottom: 1px solid #f0e8da; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .list-row:hover { background: #faf5eb; }
+  .list-row.selected { background: #f3e6d4; border-left: 3px solid var(--accent); padding-left: 9px; }
+  .list-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .list-title { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot.pending { background: #ccc2b2; }
+  .dot.machine { background: var(--ai); }
+  .dot.reviewed { background: var(--ok); }
+
+  .editor { padding: 20px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--accent); }
+  .meta-grid { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .thumb {
+    width: 140px; height: 96px; object-fit: cover; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface-2); flex-shrink: 0;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .chip {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.verse-btn {
+    cursor: pointer; font-weight: 600; transition: background 0.12s, border-color 0.12s;
+  }
+  .chip.verse-btn:hover {
+    background: #eadcc4; border-color: var(--accent); color: var(--accent);
+  }
+  .verse-line {
+    padding: 7px 10px; border-radius: 7px; font-size: 14px; line-height: 1.55;
+    margin-bottom: 4px;
+  }
+  .verse-line.target {
+    background: #f5e6cf; border-left: 3px solid var(--accent); font-weight: 700;
+  }
+  .verse-num {
+    display: inline-block; min-width: 24px; font-size: 11.5px; font-weight: 700;
+    color: var(--accent); margin-right: 6px;
+  }
+  .ctx-block {
+    margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+    background: #faf6ee; border: 1px solid #eadfcd; font-size: 13px; line-height: 1.45;
+  }
+  .ctx-tr {
+    margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--border);
+    color: var(--ok); font-weight: 500;
+  }
+  .river-map-wrap {
+    position: relative; width: 100%; max-width: 640px; border-radius: 8px;
+    overflow: hidden; border: 1px solid var(--border); background: #d9e6ee;
+  }
+  .river-map-wrap canvas {
+    display: block; width: 100%; height: auto;
+  }
+  .ext-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .ext-links a {
+    font-size: 12px; font-weight: 600; color: var(--ai); text-decoration: none;
+    padding: 4px 9px; border-radius: 6px; border: 1px solid var(--border); background: #fff;
+  }
+  .ext-links a:hover { background: var(--surface-2); border-color: var(--ai); }
+  .field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .field-group label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .source-box {
+    background: #faf6ee; border: 1px dashed var(--border); border-radius: 7px;
+    padding: 9px 11px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap;
+  }
+  textarea { width: 100%; min-height: 92px; resize: vertical; line-height: 1.5; }
+  .action-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .kbd { font-size: 11px; color: var(--muted); }
+  .sub-item {
+    border: 1px solid #eadfcd; border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 8px; background: #fdfaf3;
+  }
+  .sub-item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(30,22,14,0.45);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    width: min(720px, 92vw); max-height: 88vh; overflow-y: auto; padding: 20px 22px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 17px; color: var(--accent); }
+  .toast {
+    position: fixed; bottom: 18px; right: 20px; background: #2a2118; color: #fff;
+    padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; z-index: 80;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aletheia Atlas · Translation Studio</h1>
+  <select id="langSelect" title="Idioma alvo"></select>
+  <button onclick="openNewLangModal()">+ Idioma</button>
+  <div class="spacer"></div>
+  <button onclick="openBatchModal()">Lote (Exportar / Importar)</button>
+  <button class="ai" onclick="openApiModal()">Configurar API (IA)</button>
+  <button class="primary" onclick="publishLanguage()">Publicar para assets/data/</button>
+</header>
+
+<div class="tabs" id="tabsBar"></div>
+
+<main>
+  <aside class="sidebar">
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Buscar por nome, ID ou original..." />
+      <div class="pill-row" id="statusPills">
+        <button class="pill active" data-status="all">Todos</button>
+        <button class="pill" data-status="pending">Pendentes</button>
+        <button class="pill" data-status="machine">IA/Auto</button>
+        <button class="pill" data-status="reviewed">Revisados</button>
+      </div>
+      <div class="list-meta">
+        <span id="listCount">0 itens</span>
+        <div style="display:flex;align-items:center;gap:4px">
+          <select id="aiBatchSize" style="padding:2px 5px;font-size:11.5px" title="Quantidade de itens por chamada à API">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+          <button class="ai" id="aiBatchBtn" style="padding:3px 8px;font-size:11.5px" onclick="aiTranslateBatch()" title="Traduz os próximos pendentes desta aba em 1 única chamada à API">IA: Próx. 10</button>
+        </div>
+      </div>
+    </div>
+    <div class="item-list" id="itemList"></div>
+  </aside>
+
+  <section class="editor" id="editorPane">
+    <div class="card"><p>Carregando dados do Aletheia Atlas...</p></div>
+  </section>
+</main>
+
+<!-- Modal: Novo Idioma -->
+<div class="modal-backdrop" id="newLangModal">
+  <div class="modal">
+    <h2>Adicionar Novo Idioma</h2>
+    <div class="field-group">
+      <label>Código ISO (ex.: es, fr, de, it, pt_PT)</label>
+      <input type="text" id="newLangCode" placeholder="es" />
+    </div>
+    <div class="field-group">
+      <label>Nome de exibição</label>
+      <input type="text" id="newLangName" placeholder="Español" />
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="createLanguage()">Criar idioma</button>
+      <button onclick="closeModal('newLangModal')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Configurar API -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal">
+    <h2>Tradução Assistida por API (Opcional)</h2>
+    <p style="font-size:13px;color:var(--muted);margin-top:0">
+      Sua chave fica salva <b>apenas no localStorage do navegador</b> (nunca é gravada no repositório).
+    </p>
+    <div class="field-group">
+      <label>Provedor</label>
+      <select id="apiProvider" onchange="onProviderChange()">
+        <option value="gemini">Google Gemini (generativelanguage.googleapis.com)</option>
+        <option value="openai">OpenAI (api.openai.com)</option>
+        <option value="openai_compat">OpenAI-Compatível (OpenRouter / Ollama / Local)</option>
+        <option value="deepl">DeepL API (Free ou Pro)</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>API Key</label>
+      <input type="password" id="apiKey" placeholder="Cole sua chave de API aqui..." />
+    </div>
+    <div class="field-group" id="apiModelGroup">
+      <label>Modelo</label>
+      <input type="text" id="apiModel" placeholder="gemini-2.5-flash" />
+    </div>
+    <div class="field-group" id="apiBaseUrlGroup" style="display:none">
+      <label>URL Base (endpoint completo)</label>
+      <input type="text" id="apiBaseUrl" placeholder="http://localhost:11434/v1/chat/completions" />
+    </div>
+    <div class="action-row">
+      <button class="primary" onclick="saveApiConfig()">Salvar no navegador</button>
+      <button onclick="closeModal('apiModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Lote Exportar / Importar -->
+<div class="modal-backdrop" id="batchModal">
+  <div class="modal">
+    <h2>Tradução em Lote (Exportar / Importar JSON)</h2>
+    <div class="action-row" style="margin-bottom:12px">
+      <label style="font-size:13px">Categoria: <b id="batchCatLabel"></b></label>
+      <label style="font-size:13px">Qtd pendentes:</label>
+      <input type="number" id="batchLimit" value="50" min="1" max="500" style="width:80px" />
+      <button class="primary" onclick="generateBatchExport()">Gerar Lote</button>
+      <button onclick="copyBatchPrompt()">Copiar Prompt + JSON</button>
+    </div>
+    <div class="field-group">
+      <label>Lote gerado (copie e envie para qualquer IA ou tradutor)</label>
+      <textarea id="batchOut" readonly style="min-height:130px;font-family:monospace;font-size:12px"></textarea>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0" />
+    <div class="field-group">
+      <label>Importar traduções (cole um objeto JSON {"key": "tradução", ...})</label>
+      <textarea id="batchIn" placeholder='{"a7c2b": "Jerusalém", ...}' style="min-height:130px;font-family:monospace;font-size:12px"></textarea>
+    </div>
+    <div class="action-row">
+      <select id="batchImportStatus">
+        <option value="machine">Marcar como IA/Auto (para revisão)</option>
+        <option value="reviewed">Marcar como Revisado</option>
+      </select>
+      <button class="ok" onclick="importBatchJson()">Importar Lote</button>
+      <button onclick="closeModal('batchModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Visualizador de Versículo com Contexto -->
+<div class="modal-backdrop" id="verseModal" onclick="if(event.target===this) closeModal('verseModal')">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2 id="verseModalTitle" style="margin:0">Versículo</h2>
+      <button onclick="closeModal('verseModal')">Fechar</button>
+    </div>
+    <div id="verseModalBody">Carregando...</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TABS = [
+  { id: 'places', label: 'Locais' },
+  { id: 'summaries', label: 'Resumos' },
+  { id: 'events', label: 'Eventos' },
+  { id: 'people', label: 'Personagens' },
+  { id: 'books', label: 'Livros' },
+  { id: 'eras', label: 'Eras & Impérios' },
+  { id: 'journeys', label: 'Jornadas' },
+  { id: 'rivers', label: 'Rios' },
+];
+
+let state = {
+  lang: 'pt',
+  langName: 'Português (Brasil)',
+  tab: 'places',
+  statusFilter: 'all',
+  search: '',
+  selectedKey: null,
+  personHistory: [],
+  data: null,
+  filtered: [],
+};
+
+function toast(msg, ms = 2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), ms);
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+  return json;
+}
+
+function getEntry(cat, key) {
+  const m = state.data?.translations?.[cat] || {};
+  const v = m[key];
+  if (!v) return { value: '', status: 'pending' };
+  if (typeof v === 'string') return { value: v, status: 'reviewed' };
+  return { value: v.value || '', status: v.value ? (v.status || 'reviewed') : 'pending' };
+}
+
+function getPersonEntry(personId, field = 'name') {
+  const raw = state.data?.translations?.people?.[personId];
+  if (!raw) return { value: '', status: 'pending' };
+  if (typeof raw === 'string') return field === 'name' ? { value: raw, status: 'reviewed' } : { value: '', status: 'pending' };
+  if ('value' in raw) return field === 'name' ? { value: raw.value || '', status: raw.value ? (raw.status || 'reviewed') : 'pending' } : { value: '', status: 'pending' };
+  const f = raw[field];
+  if (!f) return { value: '', status: 'pending' };
+  return { value: f.value || '', status: f.value ? (f.status || 'reviewed') : 'pending' };
+}
+
+function getItemKey(tab, item) {
+  return (tab === 'places' || tab === 'summaries' || tab === 'people' || tab === 'eras' || tab === 'journeys')
+    ? item.id : item.key;
+}
+
+function getItemStatus(tab, item) {
+  const k = getItemKey(tab, item);
+  if (tab === 'people') return getPersonEntry(k, 'name').status;
+  if (tab === 'eras') {
+    const e = state.data.translations.eras?.[k]?.name;
+    return e?.value ? (e.status || 'reviewed') : 'pending';
+  }
+  if (tab === 'journeys') {
+    const j = state.data.translations.journeys?.[k]?.name;
+    return j?.value ? (j.status || 'reviewed') : 'pending';
+  }
+  return getEntry(tab, k).status;
+}
+
+async function loadLanguages() {
+  const res = await api('/api/languages');
+  const sel = document.getElementById('langSelect');
+  sel.innerHTML = res.languages.map(l =>
+    `<option value="${esc(l.lang)}">${esc(l.name)} (${esc(l.lang)})</option>`
+  ).join('');
+  if (res.languages.some(l => l.lang === state.lang)) {
+    sel.value = state.lang;
+  } else if (res.languages.length) {
+    state.lang = res.languages[0].lang;
+    sel.value = state.lang;
+  }
+}
+
+async function loadData() {
+  state.data = await api(`/api/data?lang=${encodeURIComponent(state.lang)}`);
+  state.langName = state.data.langName;
+  renderTabs();
+  applyFilterAndRenderList();
+}
+
+function renderTabs() {
+  const stats = state.data?.stats || {};
+  const bar = document.getElementById('tabsBar');
+  bar.innerHTML = TABS.map(t => {
+    const st = stats[t.id] || { done: 0, total: 0 };
+    const cls = t.id === state.tab ? 'tab active' : 'tab';
+    return `<button class="${cls}" onclick="switchTab('${t.id}')">
+      ${esc(t.label)} <span class="badge">${st.done}/${st.total}</span>
+    </button>`;
+  }).join('');
+}
+
+function switchTab(tabId) {
+  state.tab = tabId;
+  state.selectedKey = null;
+  renderTabs();
+  applyFilterAndRenderList();
+}
+
+function applyFilterAndRenderList() {
+  const baseList = state.data?.base?.[state.tab] || [];
+  const q = state.search.trim().toLowerCase();
+
+  state.filtered = baseList.filter(item => {
+    const st = getItemStatus(state.tab, item);
+    if (state.statusFilter !== 'all' && st !== state.statusFilter) return false;
+    if (!q) return true;
+    const k = getItemKey(state.tab, item).toLowerCase();
+    const title = (item.name || item.placeName || item.key || '').toLowerCase();
+    const mod = (item.modernName || '').toLowerCase();
+    const trVal = (state.tab === 'people'
+      ? getPersonEntry(item.id, 'name').value
+      : state.tab === 'eras'
+      ? state.data.translations.eras?.[item.id]?.name?.value
+      : state.tab === 'journeys'
+      ? state.data.translations.journeys?.[item.id]?.name?.value
+      : getEntry(state.tab, getItemKey(state.tab, item)).value) || '';
+    return k.includes(q) || title.includes(q) || mod.includes(q) || trVal.toLowerCase().includes(q);
+  });
+
+  document.getElementById('listCount').textContent = `${state.filtered.length} itens`;
+  const listEl = document.getElementById('itemList');
+  const maxShow = 300;
+  const slice = state.filtered.slice(0, maxShow);
+
+  listEl.innerHTML = slice.map(item => {
+    const k = getItemKey(state.tab, item);
+    const st = getItemStatus(state.tab, item);
+    const sel = k === state.selectedKey ? ' selected' : '';
+    const enTitle = item.name || item.placeName || item.key;
+    let sub = '';
+    if (state.tab === 'places') {
+      const tr = getEntry('places', k).value;
+      sub = tr ? `→ ${tr} · ${item.verseCount} refs` : `${item.subtype || item.type} · ${item.verseCount} refs`;
+    } else if (state.tab === 'summaries') {
+      sub = `${item.verseCount} refs · ${item.summary.slice(0, 52)}...`;
+    } else if (state.tab === 'events') {
+      const tr = getEntry('events', k).value;
+      sub = tr ? `→ ${tr}` : `${item.places.length} local(is)`;
+    } else if (state.tab === 'people') {
+      const tr = getPersonEntry(k, 'name').value;
+      const hasSum = !!getPersonEntry(k, 'summary').value;
+      const relTag = !item.places?.length ? ' · familiar' : '';
+      sub = tr
+        ? `→ ${tr} · ${item.verseCount} refs${relTag}${hasSum ? ' · bio ✓' : ''}`
+        : `${item.verseCount} refs${relTag}${item.roles?.length ? ' · ' + item.roles.join(', ') : ''}`;
+    } else if (state.tab === 'rivers') {
+      const tr = getEntry('rivers', k).value;
+      sub = tr ? `→ ${tr}` : `rank ${item.rank} · ${item.segments} seg.`;
+    } else if (state.tab === 'eras') {
+      sub = state.data.translations.eras?.[k]?.name?.value || `${item.yearStart}..${item.yearEnd}`;
+    } else if (state.tab === 'journeys') {
+      sub = state.data.translations.journeys?.[k]?.name?.value || `${item.stops.length} paradas`;
+    } else {
+      sub = getEntry(state.tab, k).value || '';
+    }
+    return `<div class="list-row${sel}" data-key="${esc(k)}" onclick="selectItem(${JSON.stringify(k).replace(/"/g, '&quot;')})">
+      <div class="list-row-top">
+        <span class="list-title">${esc(enTitle)}</span>
+        <span class="dot ${st}" title="${st}"></span>
+      </div>
+      <div class="list-sub">${esc(sub)}</div>
+    </div>`;
+  }).join('') + (state.filtered.length > maxShow
+    ? `<div style="padding:10px;text-align:center;font-size:12px;color:var(--muted)">Mostrando ${maxShow} de ${state.filtered.length}. Use a busca para filtrar.</div>`
+    : '');
+
+  if (state.filtered.length && (!state.selectedKey || !state.filtered.some(it => getItemKey(state.tab, it) === state.selectedKey))) {
+    selectItem(getItemKey(state.tab, state.filtered[0]));
+  } else if (state.selectedKey) {
+    renderEditor();
+  } else {
+    document.getElementById('editorPane').innerHTML = `<div class="card"><p>Nenhum item encontrado neste filtro.</p></div>`;
+  }
+}
+
+function selectItem(key) {
+  state.selectedKey = key;
+  document.querySelectorAll('.list-row').forEach(r => {
+    r.classList.toggle('selected', r.dataset.key === key);
+  });
+  renderEditor();
+}
+
+function findSelectedItem() {
+  return (state.data?.base?.[state.tab] || []).find(it => getItemKey(state.tab, it) === state.selectedKey);
+}
+
+function renderVerseChips(verses) {
+  if (!verses || !verses.length) return '';
+  const hasBible = !!state.data?.hasBibleVerses;
+  return `<div class="chips">${verses.map(v => {
+    const qv = JSON.stringify(v).replace(/"/g, '&quot;');
+    return hasBible
+      ? `<button type="button" class="chip verse-btn" onclick="openVerseModal(${qv})" title="Clique para ver o versículo com contexto">${esc(v)}</button>`
+      : `<span class="chip">${esc(v)}</span>`;
+  }).join('')}</div>`;
+}
+
+async function openVerseModal(ref) {
+  document.getElementById('verseModalTitle').textContent = ref;
+  document.getElementById('verseModalBody').innerHTML = '<p style="color:var(--muted)">Carregando versículo...</p>';
+  openModal('verseModal');
+  try {
+    const data = await api(`/api/verse?ref=${encodeURIComponent(ref)}&context=3`);
+    if (data.error) {
+      document.getElementById('verseModalBody').innerHTML = `<p style="color:var(--accent)">${esc(data.error)}</p>`;
+      return;
+    }
+    document.getElementById('verseModalTitle').textContent = `${data.displayRef} (${ref})`;
+    document.getElementById('verseModalBody').innerHTML = (data.verses || []).map(v => `
+      <div class="verse-line${v.isTarget ? ' target' : ''}">
+        <span class="verse-num">${v.verse}</span>${esc(v.text)}
+      </div>
+    `).join('');
+  } catch (e) {
+    document.getElementById('verseModalBody').innerHTML = `<p style="color:var(--accent)">Erro: ${esc(e.message)}</p>`;
+  }
+}
+
+let overviewImg = null;
+function getOverviewImage() {
+  if (overviewImg) return Promise.resolve(overviewImg);
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => { overviewImg = img; resolve(img); };
+    img.onerror = () => resolve(null);
+    img.src = '/assets/world_overview.webp';
+  });
+}
+
+function drawRiverMinimap(canvasId, river) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !river) return;
+  const W = 640, H = 406;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Web Mercator projection matching assets/data/basemaps.json (-11..74 lon, 10..54 lat)
+  const minLon = -11.0, maxLon = 74.0, minLat = 10.0, maxLat = 54.0;
+  const mercY = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI / 180) / 2));
+  const yTop = mercY(maxLat), yBot = mercY(minLat);
+  const project = (lat, lon) => [
+    ((lon - minLon) / (maxLon - minLon)) * W,
+    ((yTop - mercY(lat)) / (yTop - yBot)) * H,
+  ];
+
+  getOverviewImage().then(img => {
+    ctx.clearRect(0, 0, W, H);
+    if (img) ctx.drawImage(img, 0, 0, W, H);
+    else { ctx.fillStyle = '#dce8ef'; ctx.fillRect(0, 0, W, H); }
+
+    // Highlight river polylines with white halo + vivid crimson/blue stroke
+    const paths = river.paths || [];
+    for (const stroke of [
+      { color: 'rgba(255,255,255,0.9)', width: 5.5 },
+      { color: '#c62828', width: 2.8 },
+    ]) {
+      ctx.strokeStyle = stroke.color;
+      ctx.lineWidth = stroke.width;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const seg of paths) {
+        if (!seg.length) continue;
+        ctx.beginPath();
+        seg.forEach(([la, lo], i) => {
+          const [x, y] = project(la, lo);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+    }
+
+    // Center marker ring
+    if (river.centerLat || river.centerLon) {
+      const [cx, cy] = project(river.centerLat, river.centerLon);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx.strokeStyle = '#c62828';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  });
+}
+
+function buildAiItemPayload(category, item) {
+  const key = getItemKey(category, item);
+  if (category === 'places') {
+    return {
+      key,
+      source: item.name,
+      modernName: item.modernName || undefined,
+      subtype: item.subtype || item.type || undefined,
+      verses: (item.verses || []).slice(0, 4),
+    };
+  }
+  if (category === 'summaries') {
+    return { key, source: item.summary, place: item.placeName };
+  }
+  if (category === 'rivers') {
+    return {
+      key,
+      source: item.key,
+      altName: item.altName || undefined,
+      coords: `${item.centerLat}, ${item.centerLon}`,
+      nearbyPlaces: (item.nearbyPlaces || []).map(p => `${p.name} (${p.distKm} km)`),
+    };
+  }
+  if (category === 'events') {
+    return {
+      key,
+      source: item.key,
+      year: item.year ?? undefined,
+      places: (item.places || []).slice(0, 4).map(p => p.name),
+    };
+  }
+  if (category === 'people') {
+    return {
+      key,
+      source: item.name,
+      roles: item.roles,
+      places: (item.places || []).slice(0, 4).map(p => p.name),
+      bio: item.summary ? item.summary.slice(0, 220) : undefined,
+    };
+  }
+  return { key, source: item.key || item.name };
+}
+
+function jumpToPerson(personId) {
+  if (!personId) return;
+  if (state.tab === 'people' && state.selectedKey && state.selectedKey !== personId) {
+    state.personHistory.push(state.selectedKey);
+  }
+  state.tab = 'people';
+  state.selectedKey = personId;
+  renderTabs();
+  applyFilterAndRenderList();
+}
+
+function goBackPerson() {
+  const prev = state.personHistory.pop();
+  if (!prev) return;
+  state.selectedKey = prev;
+  applyFilterAndRenderList();
+}
+
+function renderRelativeChips(relList) {
+  if (!relList || !relList.length) return '';
+  return relList.map(r => {
+    if (!r || !r.name) return '';
+    if (r.id) {
+      const tr = getPersonEntry(r.id, 'name');
+      const label = tr.value ? `${r.name} → ${tr.value}` : r.name;
+      const qid = JSON.stringify(r.id).replace(/"/g, '&quot;');
+      return `<button type="button" class="chip verse-btn" onclick="jumpToPerson(${qid})" title="Clique para editar ${esc(r.name)}">
+        <span class="dot ${tr.status}" style="display:inline-block;margin-right:4px"></span>${esc(label)}
+      </button>`;
+    }
+    return `<span class="chip">${esc(r.name)}</span>`;
+  }).join(' ');
+}
+
+function renderEditor() {
+  const item = findSelectedItem();
+  const pane = document.getElementById('editorPane');
+  if (!item) {
+    pane.innerHTML = `<div class="card"><p>Selecione um item na lista à esquerda.</p></div>`;
+    return;
+  }
+
+  if (state.tab === 'places') {
+    const trName = getEntry('places', item.id);
+    const trSum = getEntry('summaries', item.id);
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(item.name)} <span class="chip">${esc(item.subtype || item.type)}</span> <span class="chip">${item.verseCount} versículos</span></h2>
+        <div class="meta-grid">
+          ${item.photoUrl ? `<img class="thumb" src="${esc(item.photoUrl)}" loading="lazy" alt="" />` : ''}
+          <div style="flex:1;min-width:220px">
+            <div style="font-size:13px;color:var(--muted)">
+              ID: <code>${esc(item.id)}</code> · Coords: ${item.lat?.toFixed(3)}, ${item.lon?.toFixed(3)}
+              ${item.modernName ? `<br/>Nome moderno: <b>${esc(item.modernName)}</b>` : ''}
+              ${item.ancientNames?.length ? `<br/>Nomes antigos (Pleiades): ${esc(item.ancientNames.slice(0, 6).join(', '))}` : ''}
+              ${item.pleiadesUrl ? ` · <a href="${esc(item.pleiadesUrl)}" target="_blank">Pleiades ↗</a>` : ''}
+            </div>
+            ${renderVerseChips(item.verses)}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Nome do Local (${esc(state.lang)})</h3>
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.name)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução (${esc(state.lang)})</label>
+          <input type="text" id="edPlaceName" value="${esc(trName.value)}" placeholder="Digite o nome traduzido..." />
+        </div>
+        <div class="action-row">
+          <select id="edPlaceStatus">
+            <option value="reviewed" ${trName.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${trName.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${trName.status === 'machine' ? `<button class="ok" onclick="markReviewed('places', '${esc(item.id)}', 'edPlaceName')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveCurrentPlace()">Salvar (Ctrl+S)</button>
+          <button class="ai" onclick="aiTranslateSingle('places', '${esc(item.id)}', ${JSON.stringify(item.name).replace(/"/g,'&quot;')}, 'edPlaceName', 'edPlaceStatus')">Traduzir Nome com IA</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>
+
+      ${item.summary ? `
+      <div class="card">
+        <h3>Resumo Histórico vinculado (${esc(state.lang)})</h3>
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.summary)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução do Resumo (${esc(state.lang)})</label>
+          <textarea id="edPlaceSummary" placeholder="Traduza o resumo histórico...">${esc(trSum.value)}</textarea>
+        </div>
+        <div class="action-row">
+          <select id="edSumStatus">
+            <option value="reviewed" ${trSum.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${trSum.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${trSum.status === 'machine' ? `<button class="ok" onclick="markReviewed('summaries', '${esc(item.id)}', 'edPlaceSummary')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveCurrentPlace()">Salvar Nome + Resumo</button>
+          <button class="ai" onclick="aiTranslateSingle('summaries', '${esc(item.id)}', ${JSON.stringify(item.summary).replace(/"/g,'&quot;')}, 'edPlaceSummary', 'edSumStatus')">Traduzir Resumo com IA</button>
+        </div>
+      </div>` : ''}
+    `;
+    return;
+  }
+
+  if (state.tab === 'summaries') {
+    const tr = getEntry('summaries', item.id);
+    const ptName = getEntry('places', item.id).value || item.placeName;
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(ptName)} <span class="chip">${esc(item.placeName)}</span> <span class="chip">${item.verseCount} versículos</span></h2>
+        ${renderVerseChips(item.verses)}
+        <div class="field-group" style="margin-top:10px">
+          <label>Resumo Original (EN)</label>
+          <div class="source-box">${esc(item.summary)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução (${esc(state.lang)})</label>
+          <textarea id="edSimpleVal" style="min-height:150px">${esc(tr.value)}</textarea>
+        </div>
+        <div class="action-row">
+          <select id="edSimpleStatus">
+            <option value="reviewed" ${tr.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${tr.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${tr.status === 'machine' ? `<button class="ok" onclick="markReviewed('summaries', '${esc(item.id)}', 'edSimpleVal')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveSimple('summaries', '${esc(item.id)}')">Salvar (Ctrl+S)</button>
+          <button class="ai" onclick="aiTranslateSingle('summaries', '${esc(item.id)}', ${JSON.stringify(item.summary).replace(/"/g,'&quot;')}, 'edSimpleVal', 'edSimpleStatus')">Traduzir com IA</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.tab === 'rivers') {
+    const tr = getEntry('rivers', item.key);
+    const osmUrl = `https://www.openstreetmap.org/#map=7/${item.centerLat}/${item.centerLon}`;
+    const wikiPt = `https://pt.wikipedia.org/w/index.php?search=${encodeURIComponent(item.key + ' rio')}`;
+    const wikiEn = `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(item.key + ' river')}`;
+    const nearbyHtml = (item.nearbyPlaces || []).map(p => {
+      const ptName = getEntry('places', p.id).value;
+      const lbl = ptName ? `${ptName} (${p.name})` : p.name;
+      return `<span class="chip">${esc(lbl)} · ${p.distKm} km</span>`;
+    }).join('');
+
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(item.key)} <span class="chip">Rank ${item.rank}</span> <span class="chip">~${item.lengthKm} km</span> ${item.featurecla ? `<span class="chip">${esc(item.featurecla)}</span>` : ''}</h2>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">
+          Coords centrais: <code>${item.centerLat}, ${item.centerLon}</code> · ${item.segments} segmento(s)
+          ${item.altName ? ` · Nome alt. (NE): <b>${esc(item.altName)}</b>` : ''}
+        </div>
+        <div class="river-map-wrap">
+          <canvas id="riverMiniMap"></canvas>
+        </div>
+        <div class="ext-links">
+          <a href="${osmUrl}" target="_blank">OpenStreetMap ↗</a>
+          <a href="${wikiPt}" target="_blank">Wikipédia (PT) ↗</a>
+          <a href="${wikiEn}" target="_blank">Wikipedia (EN) ↗</a>
+        </div>
+        ${nearbyHtml ? `
+          <div style="margin-top:12px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Locais bíblicos mais próximos</div>
+            <div class="chips">${nearbyHtml}</div>
+          </div>` : ''}
+        ${item.matchedVerses?.length ? `
+          <div style="margin-top:10px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Versículos vinculados (${esc(item.key)})</div>
+            ${renderVerseChips(item.matchedVerses)}
+          </div>` : ''}
+        ${item.matchedSummary ? `<div class="ctx-block" style="margin-top:10px"><b>Resumo bíblico:</b> ${esc(item.matchedSummary)}</div>` : ''}
+      </div>
+
+      <div class="card">
+        <h3>Tradução do Rio (${esc(state.lang)})</h3>
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.key)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução (${esc(state.lang)})</label>
+          <input type="text" id="edSimpleVal" value="${esc(tr.value)}" placeholder="Ex.: Rio Jordão, Eufrates, Tibre..." />
+        </div>
+        <div class="action-row">
+          <select id="edSimpleStatus">
+            <option value="reviewed" ${tr.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${tr.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${tr.status === 'machine' ? `<button class="ok" onclick="markReviewed('rivers', ${JSON.stringify(item.key).replace(/"/g,'&quot;')}, 'edSimpleVal')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveSimple('rivers', ${JSON.stringify(item.key).replace(/"/g,'&quot;')})">Salvar (Ctrl+S)</button>
+          <button class="ai" onclick="aiTranslateCurrent('rivers', 'edSimpleVal', 'edSimpleStatus')">Traduzir com IA (com contexto)</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>`;
+    drawRiverMinimap('riverMiniMap', item);
+    return;
+  }
+
+  if (state.tab === 'people') {
+    const trName = getPersonEntry(item.id, 'name');
+    const trSum = getPersonEntry(item.id, 'summary');
+    const roleLabel = r => ({ born: 'nasceu', died: 'morreu', visited: 'eventos' }[r] || r);
+    const bpName = item.birthPlace ? (getEntry('places', item.birthPlace.id).value || item.birthPlace.name) : '';
+    const dpName = item.deathPlace ? (getEntry('places', item.deathPlace.id).value || item.deathPlace.name) : '';
+    const linkedCards = (item.places || []).map(p => {
+      const ptPlace = getEntry('places', p.id).value;
+      const ptSum = getEntry('summaries', p.id).value;
+      const eventsHtml = (p.events || []).length
+        ? `<div style="margin-top:8px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Eventos vinculados (${p.events.length})</div>
+            ${p.events.map(evTitle => {
+              const ptEv = getEntry('events', evTitle).value;
+              return `<div class="ctx-block">
+                <div><b>EN:</b> ${esc(evTitle)}</div>
+                ${ptEv ? `<div class="ctx-tr"><b>${esc(state.lang.toUpperCase())}:</b> ${esc(ptEv)}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`
+        : '';
+      const summaryHtml = p.summary
+        ? `<div style="margin-top:10px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Resumo do local</div>
+            <div class="ctx-block">
+              <div><b>EN:</b> ${esc(p.summary)}</div>
+              ${ptSum ? `<div class="ctx-tr"><b>${esc(state.lang.toUpperCase())}:</b> ${esc(ptSum)}</div>` : ''}
+            </div>
+          </div>`
+        : '';
+      return `<div class="sub-item">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+          <b>${esc(p.name)}</b>
+          ${ptPlace ? `<span class="chip" style="color:var(--ok);font-weight:600">→ ${esc(ptPlace)}</span>` : ''}
+          ${p.role ? `<span class="chip">${esc(roleLabel(p.role))}</span>` : ''}
+        </div>
+        ${renderVerseChips(p.verses)}
+        ${eventsHtml}
+        ${summaryHtml}
+      </div>`;
+    }).join('');
+
+    const hasRelatives = item.father || item.mother || (item.partners?.length) || (item.children?.length);
+    const backBtn = state.personHistory.length
+      ? `<button style="padding:3px 9px;font-size:12px" onclick="goBackPerson()">← Voltar</button>`
+      : '';
+
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${backBtn} ${esc(item.name)} <span class="chip">${item.verseCount} versículos</span> ${!item.places?.length ? `<span class="chip">Familiar</span>` : ''} ${item.birthYear != null || item.deathYear != null ? `<span class="chip">${item.birthYear ?? '?'} → ${item.deathYear ?? '?'}</span>` : ''}</h2>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6">
+          ID: <code>${esc(item.id)}</code>${item.idViz ? ` · Viz: <code>${esc(item.idViz)}</code>` : ''}
+          ${item.displayTitle && item.displayTitle !== item.name ? ` · Título: <b>${esc(item.displayTitle)}</b>` : ''}
+          ${item.alsoCalled?.length ? `<br/>Também chamado: ${esc(item.alsoCalled.join(', '))}` : ''}
+          ${bpName ? `<br/>Nasceu em: <b>${esc(bpName)}</b>` : ''}
+          ${dpName ? ` · Morreu em: <b>${esc(dpName)}</b>` : ''}
+        </div>
+        ${hasRelatives ? `
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase">Relacionamentos (clique para traduzir)</div>
+            ${item.father ? `<div class="chips" style="align-items:center"><span style="font-size:12px;color:var(--muted);font-weight:600">Pai:</span> ${renderRelativeChips([item.father])}</div>` : ''}
+            ${item.mother ? `<div class="chips" style="align-items:center"><span style="font-size:12px;color:var(--muted);font-weight:600">Mãe:</span> ${renderRelativeChips([item.mother])}</div>` : ''}
+            ${item.partners?.length ? `<div class="chips" style="align-items:center"><span style="font-size:12px;color:var(--muted);font-weight:600">Cônjuge(s):</span> ${renderRelativeChips(item.partners)}</div>` : ''}
+            ${item.children?.length ? `<div class="chips" style="align-items:center"><span style="font-size:12px;color:var(--muted);font-weight:600">Filhos:</span> ${renderRelativeChips(item.children)}</div>` : ''}
+          </div>` : ''}
+      </div>
+
+      <div class="card">
+        <h3>Nome do Personagem (${esc(state.lang)})</h3>
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.name)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução (${esc(state.lang)})</label>
+          <input type="text" id="edPersonName" value="${esc(trName.value)}" placeholder="Digite o nome em português..." />
+        </div>
+        <div class="action-row">
+          <select id="edPersonNameStatus">
+            <option value="reviewed" ${trName.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${trName.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${trName.status === 'machine' ? `<button class="ok" onclick="markReviewed('people', '${esc(item.id)}', 'edPersonName', 'name')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveCurrentPerson()">Salvar (Ctrl+S)</button>
+          <button class="ai" onclick="aiTranslateCurrent('people', 'edPersonName', 'edPersonNameStatus')">Traduzir Nome com IA</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>
+
+      ${item.summary ? `
+      <div class="card">
+        <h3>Biografia (Easton's / Viz.Bible)</h3>
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.summary)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução da Biografia (${esc(state.lang)})</label>
+          <textarea id="edPersonSummary" style="min-height:110px" placeholder="Traduza a biografia...">${esc(trSum.value)}</textarea>
+        </div>
+        <div class="action-row">
+          <select id="edPersonSumStatus">
+            <option value="reviewed" ${trSum.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${trSum.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${trSum.status === 'machine' ? `<button class="ok" onclick="markReviewed('people', '${esc(item.id)}', 'edPersonSummary', 'summary')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveCurrentPerson()">Salvar Nome + Biografia</button>
+          <button class="ai" onclick="aiTranslateItemPayload('summaries', {key: '${esc(item.id)}', source: ${JSON.stringify(item.summary).replace(/"/g,'&quot;')}, person: ${JSON.stringify(item.name).replace(/"/g,'&quot;')}}, 'edPersonSummary', 'edPersonSumStatus')">Traduzir Biografia com IA</button>
+        </div>
+      </div>` : ''}
+
+      ${linkedCards ? `<div class="card"><h3>Contexto nos Locais Vinculados</h3>${linkedCards}</div>` : ''}
+    `;
+    return;
+  }
+
+  if (['events', 'books'].includes(state.tab)) {
+    const tr = getEntry(state.tab, item.key);
+    const roleLabel = r => ({ born: 'nasceu', died: 'morreu', visited: 'visitou' }[r] || r);
+    const placesHtml = (item.places || []).slice(0, 12)
+      .map(p => {
+        const ptP = getEntry('places', p.id).value;
+        const lbl = ptP ? `${ptP} (${p.name})` : p.name;
+        return `<span class="chip">${esc(lbl)}${p.role ? ` · ${esc(roleLabel(p.role))}` : ''}</span>`;
+      }).join('');
+
+    let personContextHtml = '';
+    if (state.tab === 'people') {
+      const bioHtml = item.bio ? `
+        <div class="card">
+          <h3>Dicionário Bíblico (Viz.Bible)${item.displayTitle ? ` — ${esc(item.displayTitle)}` : ''}</h3>
+          <div class="source-box">${esc(item.bio)}</div>
+        </div>` : '';
+
+      const linkedCards = (item.places || []).map(p => {
+        const ptPlace = getEntry('places', p.id).value;
+        const ptSum = getEntry('summaries', p.id).value;
+        const eventsHtml = (p.events || []).length
+          ? `<div style="margin-top:8px">
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Eventos vinculados (${p.events.length})</div>
+              ${p.events.map(evTitle => {
+                const ptEv = getEntry('events', evTitle).value;
+                return `<div class="ctx-block">
+                  <div><b>EN:</b> ${esc(evTitle)}</div>
+                  ${ptEv ? `<div class="ctx-tr"><b>${esc(state.lang.toUpperCase())}:</b> ${esc(ptEv)}</div>` : ''}
+                </div>`;
+              }).join('')}
+            </div>`
+          : '';
+        const summaryHtml = p.summary
+          ? `<div style="margin-top:10px">
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Resumo do local</div>
+              <div class="ctx-block">
+                <div><b>EN:</b> ${esc(p.summary)}</div>
+                ${ptSum ? `<div class="ctx-tr"><b>${esc(state.lang.toUpperCase())}:</b> ${esc(ptSum)}</div>` : ''}
+              </div>
+            </div>`
+          : '';
+        return `<div class="sub-item">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+            <b>${esc(p.name)}</b>
+            ${ptPlace ? `<span class="chip" style="color:var(--ok);font-weight:600">→ ${esc(ptPlace)}</span>` : ''}
+            ${p.role ? `<span class="chip">${esc(roleLabel(p.role))}</span>` : ''}
+          </div>
+          ${renderVerseChips(p.verses)}
+          ${eventsHtml}
+          ${summaryHtml}
+        </div>`;
+      }).join('');
+
+      personContextHtml = `
+        ${bioHtml}
+        ${linkedCards ? `<div class="card"><h3>Contexto nos Locais Vinculados</h3>${linkedCards}</div>` : ''}
+      `;
+    }
+
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(item.key)}</h2>
+        ${item.year != null ? `<p style="font-size:13px;color:var(--muted);margin-top:0">Ano aprox.: ${item.year}</p>` : ''}
+        ${placesHtml ? `<div class="chips" style="margin-bottom:12px">${placesHtml}</div>` : ''}
+        <div class="field-group">
+          <label>Original (EN)</label>
+          <div class="source-box">${esc(item.key)}</div>
+        </div>
+        <div class="field-group">
+          <label>Tradução (${esc(state.lang)})</label>
+          <input type="text" id="edSimpleVal" value="${esc(tr.value)}" />
+        </div>
+        <div class="action-row">
+          <select id="edSimpleStatus">
+            <option value="reviewed" ${tr.status==='reviewed'?'selected':''}>Revisado</option>
+            <option value="machine" ${tr.status==='machine'?'selected':''}>IA/Auto</option>
+          </select>
+          ${tr.status === 'machine' ? `<button class="ok" onclick="markReviewed('${state.tab}', ${JSON.stringify(item.key).replace(/"/g,'&quot;')}, 'edSimpleVal')">✓ Revisado</button>` : ''}
+          <button class="primary" onclick="saveSimple('${state.tab}', ${JSON.stringify(item.key).replace(/"/g,'&quot;')})">Salvar (Ctrl+S)</button>
+          <button class="ai" onclick="aiTranslateCurrent('${state.tab}', 'edSimpleVal', 'edSimpleStatus')">Traduzir com IA</button>
+          <button onclick="goNextPending()">Próximo Pendente (Alt+↓)</button>
+        </div>
+      </div>
+      ${personContextHtml}`;
+    return;
+  }
+
+  if (state.tab === 'eras') {
+    const trEra = state.data.translations.eras?.[item.id] || {};
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(item.name)} <span class="chip">${item.yearStart} → ${item.yearEnd}</span></h2>
+        <div class="field-group">
+          <label>Nome da Era (${esc(state.lang)}) — EN: ${esc(item.name)}</label>
+          <input type="text" id="eraName" value="${esc(trEra.name?.value || '')}" />
+        </div>
+        <div class="field-group">
+          <label>Descrição (${esc(state.lang)}) — EN: ${esc(item.description)}</label>
+          <textarea id="eraDesc" style="min-height:70px">${esc(trEra.description?.value || '')}</textarea>
+        </div>
+        <h3>Impérios / Territórios (${item.polygons.length})</h3>
+        ${item.polygons.map((poly, i) => `
+          <div class="sub-item">
+            <div class="sub-item-grid">
+              <div class="source-box">${esc(poly)}</div>
+              <input type="text" class="eraPolyInput" data-poly="${esc(poly)}" value="${esc(trEra.polygons?.[poly]?.value || '')}" placeholder="Tradução do império..." />
+            </div>
+          </div>
+        `).join('')}
+        <div class="action-row">
+          <button class="primary" onclick="saveEra('${esc(item.id)}')">Salvar Era (Ctrl+S)</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.tab === 'journeys') {
+    const trJ = state.data.translations.journeys?.[item.id] || {};
+    pane.innerHTML = `
+      <div class="card">
+        <h2>${esc(item.name)} <span class="chip">${item.stops.length} paradas</span></h2>
+        <div class="field-group">
+          <label>Título da Jornada (${esc(state.lang)}) — EN: ${esc(item.name)}</label>
+          <input type="text" id="jName" value="${esc(trJ.name?.value || '')}" />
+        </div>
+        <div class="field-group">
+          <label>Descrição (${esc(state.lang)}) — EN: ${esc(item.description)}</label>
+          <textarea id="jDesc" style="min-height:70px">${esc(trJ.description?.value || '')}</textarea>
+        </div>
+        <h3>Paradas</h3>
+        ${item.stops.map(st => {
+          const stTr = trJ.stops?.[st.index] || {};
+          return `<div class="sub-item">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span>#${Number(st.index)+1} · EN: <b>${esc(st.name)}</b></span>
+              ${st.ref ? (state.data?.hasBibleVerses
+                ? `<button type="button" class="chip verse-btn" onclick="openVerseModal(${JSON.stringify(st.ref).replace(/"/g,'&quot;')})">${esc(st.ref)}</button>`
+                : `<span class="chip">${esc(st.ref)}</span>`) : ''}
+            </div>
+            <div class="sub-item-grid">
+              <input type="text" class="jStopName" data-idx="${st.index}" value="${esc(stTr.name?.value || '')}" placeholder="Nome da parada..." />
+              <input type="text" class="jStopNote" data-idx="${st.index}" value="${esc(stTr.note?.value || '')}" placeholder="Nota: ${esc(st.note)}" />
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="action-row">
+          <button class="primary" onclick="saveJourney('${esc(item.id)}')">Salvar Jornada (Ctrl+S)</button>
+        </div>
+      </div>`;
+  }
+}
+
+async function commitEdits(edits) {
+  const res = await api('/api/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang: state.lang, edits }),
+  });
+  // Update local cache
+  for (const ed of edits) {
+    const tr = state.data.translations;
+    if (['places','summaries','events','books','rivers','basemaps'].includes(ed.category)) {
+      tr[ed.category] = tr[ed.category] || {};
+      if (ed.value) tr[ed.category][ed.key] = { value: ed.value, status: ed.status || 'reviewed' };
+      else delete tr[ed.category][ed.key];
+    } else if (ed.category === 'people') {
+      tr.people = tr.people || {};
+      const cur = tr.people[ed.key];
+      const obj = (cur && typeof cur === 'object' && !('value' in cur)) ? cur : (cur?.value ? { name: cur } : {});
+      const field = ed.field || 'name';
+      if (ed.value) obj[field] = { value: ed.value, status: ed.status || 'reviewed' };
+      else delete obj[field];
+      if (Object.keys(obj).length) tr.people[ed.key] = obj;
+      else delete tr.people[ed.key];
+    } else if (ed.category === 'eras') {
+      tr.eras = tr.eras || {};
+      tr.eras[ed.key] = tr.eras[ed.key] || {};
+      if (ed.field === 'polygon') {
+        tr.eras[ed.key].polygons = tr.eras[ed.key].polygons || {};
+        if (ed.value) tr.eras[ed.key].polygons[ed.subkey] = { value: ed.value, status: 'reviewed' };
+        else delete tr.eras[ed.key].polygons[ed.subkey];
+      } else {
+        if (ed.value) tr.eras[ed.key][ed.field] = { value: ed.value, status: 'reviewed' };
+        else delete tr.eras[ed.key][ed.field];
+      }
+    } else if (ed.category === 'journeys') {
+      tr.journeys = tr.journeys || {};
+      tr.journeys[ed.key] = tr.journeys[ed.key] || {};
+      if (ed.field === 'stop_name' || ed.field === 'stop_note') {
+        tr.journeys[ed.key].stops = tr.journeys[ed.key].stops || {};
+        tr.journeys[ed.key].stops[ed.subkey] = tr.journeys[ed.key].stops[ed.subkey] || {};
+        const sf = ed.field === 'stop_name' ? 'name' : 'note';
+        if (ed.value) tr.journeys[ed.key].stops[ed.subkey][sf] = { value: ed.value, status: 'reviewed' };
+        else delete tr.journeys[ed.key].stops[ed.subkey][sf];
+      } else {
+        if (ed.value) tr.journeys[ed.key][ed.field] = { value: ed.value, status: 'reviewed' };
+        else delete tr.journeys[ed.key][ed.field];
+      }
+    }
+  }
+  state.data.stats = res.stats;
+  renderTabs();
+  applyFilterAndRenderList();
+  toast('Salvo em tool/raw_data/l10n/' + state.lang + '/');
+}
+
+async function saveCurrentPlace() {
+  const item = findSelectedItem();
+  if (!item) return;
+  const edits = [{
+    category: 'places',
+    key: item.id,
+    value: document.getElementById('edPlaceName').value.trim(),
+    status: document.getElementById('edPlaceStatus').value,
+  }];
+  const sumEl = document.getElementById('edPlaceSummary');
+  if (sumEl) {
+    edits.push({
+      category: 'summaries',
+      key: item.id,
+      value: sumEl.value.trim(),
+      status: document.getElementById('edSumStatus').value,
+    });
+  }
+  await commitEdits(edits);
+}
+
+async function saveCurrentPerson() {
+  const item = findSelectedItem();
+  if (!item) return;
+  const edits = [{
+    category: 'people',
+    key: item.id,
+    field: 'name',
+    value: document.getElementById('edPersonName').value.trim(),
+    status: document.getElementById('edPersonNameStatus').value,
+  }];
+  const sumEl = document.getElementById('edPersonSummary');
+  if (sumEl) {
+    edits.push({
+      category: 'people',
+      key: item.id,
+      field: 'summary',
+      value: sumEl.value.trim(),
+      status: document.getElementById('edPersonSumStatus').value,
+    });
+  }
+  await commitEdits(edits);
+}
+
+async function markReviewed(category, key, inputId, field) {
+  const el = document.getElementById(inputId);
+  const val = el ? el.value.trim() : '';
+  if (!val) return toast('Preencha a tradução antes de marcar como revisado.');
+  const edit = { category, key, value: val, status: 'reviewed' };
+  if (field) edit.field = field;
+  await commitEdits([edit]);
+  toast('Marcado como Revisado ✓');
+}
+
+async function saveSimple(category, key) {
+  await commitEdits([{
+    category,
+    key,
+    value: document.getElementById('edSimpleVal').value.trim(),
+    status: document.getElementById('edSimpleStatus').value,
+  }]);
+}
+
+async function saveEra(eraId) {
+  const edits = [
+    { category: 'eras', key: eraId, field: 'name', value: document.getElementById('eraName').value.trim() },
+    { category: 'eras', key: eraId, field: 'description', value: document.getElementById('eraDesc').value.trim() },
+  ];
+  document.querySelectorAll('.eraPolyInput').forEach(inp => {
+    edits.push({ category: 'eras', key: eraId, field: 'polygon', subkey: inp.dataset.poly, value: inp.value.trim() });
+  });
+  await commitEdits(edits);
+}
+
+async function saveJourney(jId) {
+  const edits = [
+    { category: 'journeys', key: jId, field: 'name', value: document.getElementById('jName').value.trim() },
+    { category: 'journeys', key: jId, field: 'description', value: document.getElementById('jDesc').value.trim() },
+  ];
+  document.querySelectorAll('.jStopName').forEach(inp => {
+    edits.push({ category: 'journeys', key: jId, field: 'stop_name', subkey: inp.dataset.idx, value: inp.value.trim() });
+  });
+  document.querySelectorAll('.jStopNote').forEach(inp => {
+    edits.push({ category: 'journeys', key: jId, field: 'stop_note', subkey: inp.dataset.idx, value: inp.value.trim() });
+  });
+  await commitEdits(edits);
+}
+
+function goNextPending() {
+  const list = state.filtered;
+  const idx = list.findIndex(it => getItemKey(state.tab, it) === state.selectedKey);
+  for (let i = idx + 1; i < list.length; i++) {
+    if (getItemStatus(state.tab, list[i]) === 'pending') {
+      selectItem(getItemKey(state.tab, list[i]));
+      return;
+    }
+  }
+  toast('Nenhum próximo item pendente nesta lista.');
+}
+
+async function publishLanguage() {
+  try {
+    const res = await api('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: state.lang }),
+    });
+    const c = res.counts;
+    toast(`Publicado em ${res.outputDir} (${c.places} locais, ${c.summaries} resumos, ${c.events} eventos)`, 4500);
+  } catch (e) {
+    toast('Erro ao publicar: ' + e.message, 4500);
+  }
+}
+
+// --- Modals ---
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openNewLangModal() { openModal('newLangModal'); }
+
+async function createLanguage() {
+  const code = document.getElementById('newLangCode').value.trim().toLowerCase();
+  const name = document.getElementById('newLangName').value.trim();
+  if (!code) return toast('Informe o código ISO do idioma.');
+  try {
+    await api('/api/languages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: code, name: name || code }),
+    });
+    state.lang = code;
+    closeModal('newLangModal');
+    await loadLanguages();
+    await loadData();
+    toast(`Idioma ${code} criado!`);
+  } catch (e) {
+    toast('Erro: ' + e.message, 4000);
+  }
+}
+
+// --- API Config (localStorage only) ---
+function getApiConfig() {
+  try { return JSON.parse(localStorage.getItem('atlas_l10n_api') || '{}'); }
+  catch { return {}; }
+}
+function openApiModal() {
+  const cfg = getApiConfig();
+  document.getElementById('apiProvider').value = cfg.provider || 'gemini';
+  document.getElementById('apiKey').value = cfg.apiKey || '';
+  document.getElementById('apiModel').value = cfg.model || 'gemini-2.5-flash';
+  document.getElementById('apiBaseUrl').value = cfg.baseUrl || '';
+  onProviderChange();
+  openModal('apiModal');
+}
+function onProviderChange() {
+  const p = document.getElementById('apiProvider').value;
+  document.getElementById('apiModelGroup').style.display = p === 'deepl' ? 'none' : 'flex';
+  document.getElementById('apiBaseUrlGroup').style.display = (p === 'openai_compat' || p === 'deepl') ? 'flex' : 'none';
+}
+function saveApiConfig() {
+  localStorage.setItem('atlas_l10n_api', JSON.stringify({
+    provider: document.getElementById('apiProvider').value,
+    apiKey: document.getElementById('apiKey').value.trim(),
+    model: document.getElementById('apiModel').value.trim(),
+    baseUrl: document.getElementById('apiBaseUrl').value.trim(),
+  }));
+  closeModal('apiModal');
+  toast('Configuração de API salva no navegador.');
+}
+
+async function aiTranslateCurrent(category, inputId, statusId) {
+  const item = findSelectedItem();
+  if (!item) return;
+  const payloadItem = buildAiItemPayload(category, item);
+  return aiTranslateItemPayload(category, payloadItem, inputId, statusId);
+}
+
+async function aiTranslateSingle(category, key, source, inputId, statusId) {
+  const item = findSelectedItem();
+  const payloadItem = (item && getItemKey(category, item) === key)
+    ? buildAiItemPayload(category, item)
+    : { key, source };
+  return aiTranslateItemPayload(category, payloadItem, inputId, statusId);
+}
+
+async function aiTranslateItemPayload(category, payloadItem, inputId, statusId) {
+  const cfg = getApiConfig();
+  if (!cfg.apiKey && cfg.provider !== 'openai_compat') {
+    openApiModal();
+    return toast('Configure sua API Key primeiro.');
+  }
+  toast('Traduzindo via API com contexto...');
+  try {
+    const res = await api('/api/ai/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...cfg,
+        lang: state.lang,
+        langName: state.langName,
+        category,
+        items: [payloadItem],
+      }),
+    });
+    const translated = res.translations?.[payloadItem.key];
+    if (translated) {
+      document.getElementById(inputId).value = translated;
+      if (statusId) document.getElementById(statusId).value = 'machine';
+      toast('Tradução preenchida! Revise e salve (Ctrl+S).');
+    } else {
+      toast('A API não retornou tradução para este item.');
+    }
+  } catch (e) {
+    toast('Erro na API: ' + e.message, 5000);
+  }
+}
+
+async function aiTranslateBatch(countArg) {
+  if (!['places', 'summaries', 'events', 'people', 'rivers'].includes(state.tab)) {
+    return toast('Tradução em lote por IA disponível em Locais, Resumos, Eventos, Personagens e Rios.');
+  }
+  const cfg = getApiConfig();
+  if (!cfg.apiKey && cfg.provider !== 'openai_compat') {
+    openApiModal();
+    return toast('Configure sua API Key primeiro.');
+  }
+  const count = countArg || Number(document.getElementById('aiBatchSize')?.value) || 10;
+  const pending = state.filtered.filter(it => getItemStatus(state.tab, it) === 'pending').slice(0, count);
+  if (!pending.length) return toast('Nenhum item pendente nesta aba!');
+
+  const items = pending.map(it => buildAiItemPayload(state.tab, it));
+  toast(`Traduzindo ${items.length} itens via ${cfg.provider || 'gemini'}...`, 15000);
+  try {
+    const res = await api('/api/ai/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...cfg,
+        lang: state.lang,
+        langName: state.langName,
+        category: state.tab,
+        items,
+      }),
+    });
+    const edits = Object.entries(res.translations || {}).map(([k, v]) => ({
+      category: state.tab, key: k, value: v, status: 'machine',
+    }));
+    if (edits.length) {
+      await commitEdits(edits);
+      toast(`${edits.length} itens traduzidos e salvos como IA/Auto!`, 4000);
+    }
+  } catch (e) {
+    toast('Erro na API: ' + e.message, 5000);
+  }
+}
+
+// --- Batch Export / Import ---
+let lastBatch = null;
+function openBatchModal() {
+  document.getElementById('batchCatLabel').textContent = state.tab;
+  openModal('batchModal');
+}
+async function generateBatchExport() {
+  const limit = Number(document.getElementById('batchLimit').value) || 50;
+  try {
+    lastBatch = await api('/api/batch/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: state.lang, category: state.tab, limit, onlyPending: true }),
+    });
+    document.getElementById('batchOut').value = JSON.stringify(lastBatch.items, null, 2);
+    toast(`Lote gerado com ${lastBatch.count} itens pendentes.`);
+  } catch (e) {
+    toast('Erro: ' + e.message, 4000);
+  }
+}
+async function copyBatchPrompt() {
+  if (!lastBatch) await generateBatchExport();
+  if (!lastBatch) return;
+  const full = `${lastBatch.prompt}\n\n${JSON.stringify(lastBatch.items, null, 2)}`;
+  await navigator.clipboard.writeText(full);
+  toast('Prompt + JSON copiados para a área de transferência!');
+}
+async function importBatchJson() {
+  const raw = document.getElementById('batchIn').value.trim();
+  if (!raw) return toast('Cole o JSON traduzido primeiro.');
+  try {
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    const mapping = JSON.parse(cleaned);
+    const status = document.getElementById('batchImportStatus').value;
+    const res = await api('/api/batch/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: state.lang, category: state.tab, status, mapping }),
+    });
+    closeModal('batchModal');
+    document.getElementById('batchIn').value = '';
+    await loadData();
+    toast(`${res.applied} traduções importadas com sucesso!`, 4000);
+  } catch (e) {
+    toast('JSON inválido: ' + e.message, 4500);
+  }
+}
+
+// --- Batch size selector persistence ---
+const aiBatchSizeEl = document.getElementById('aiBatchSize');
+const aiBatchBtnEl = document.getElementById('aiBatchBtn');
+function syncBatchBtnLabel() {
+  aiBatchBtnEl.textContent = `IA: Próx. ${aiBatchSizeEl.value}`;
+}
+const savedBatchSize = localStorage.getItem('atlas_l10n_batch_size');
+if (savedBatchSize && ['10', '25', '50'].includes(savedBatchSize)) {
+  aiBatchSizeEl.value = savedBatchSize;
+}
+syncBatchBtnLabel();
+aiBatchSizeEl.addEventListener('change', () => {
+  localStorage.setItem('atlas_l10n_batch_size', aiBatchSizeEl.value);
+  syncBatchBtnLabel();
+});
+
+// --- Events & Shortcuts ---
+document.getElementById('langSelect').addEventListener('change', e => {
+  state.lang = e.target.value;
+  state.selectedKey = null;
+  loadData();
+});
+document.getElementById('searchInput').addEventListener('input', e => {
+  state.search = e.target.value;
+  applyFilterAndRenderList();
+});
+document.querySelectorAll('#statusPills .pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#statusPills .pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.statusFilter = btn.dataset.status;
+    applyFilterAndRenderList();
+  });
+});
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    const item = findSelectedItem();
+    if (!item) return;
+    if (state.tab === 'places') saveCurrentPlace();
+    else if (state.tab === 'people') saveCurrentPerson();
+    else if (state.tab === 'eras') saveEra(item.id);
+    else if (state.tab === 'journeys') saveJourney(item.id);
+    else saveSimple(state.tab, getItemKey(state.tab, item));
+  } else if (e.altKey && e.key === 'ArrowDown') {
+    e.preventDefault();
+    goNextPending();
+  }
+});
+
+(async () => {
+  await loadLanguages();
+  await loadData();
+})();
+</script>
+</body>
+</html>

@@ -1,9 +1,19 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/atlas_models.dart';
+
+/// Top-level JSON parser for `roads_world.json` (1+ MB) so `compute()` can
+/// decode it in a background isolate on Mobile/Desktop without janking the UI.
+List<AtlasRoad> _parseRoadsJson(String raw) {
+  final map = jsonDecode(raw) as Map<String, dynamic>;
+  return (map['roads'] as List<dynamic>)
+      .map((e) => AtlasRoad.fromJson(e as Map<String, dynamic>))
+      .toList(growable: false);
+}
 
 /// Pluggable data source contract for [AletheiaAtlas].
 ///
@@ -31,6 +41,8 @@ abstract interface class AtlasDataSource {
     int? targetWidth,
   });
   Future<List<AtlasPlace>> loadPlaces();
+  Future<Map<String, AtlasPerson>> loadPeople();
+  Future<AtlasLocaleBundle> loadLocaleBundle(ui.Locale locale);
   Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale);
   /// Full untruncated verse index keyed by USFM book -> chapter -> verse -> placeIds.
   Future<Map<String, Map<String, Map<String, List<String>>>>> loadVerseIndex();
@@ -38,6 +50,7 @@ abstract interface class AtlasDataSource {
   Future<List<AtlasRoad>> loadRoads({required String basemapId});
   Future<List<AtlasEra>> loadEras();
   Future<List<AtlasJourney>> loadJourneys();
+  Future<List<AtlasTimelineEvent>> loadTimelineEvents();
 
   /// Loads enriched details for a selected place (descriptions, events, people,
   /// books written, ancient names, Pleiades link, verse texts, user notes).
@@ -61,12 +74,17 @@ class AssetAtlasDataSource implements AtlasDataSource {
 
   List<AtlasBasemap>? _basemapsCache;
   List<AtlasPlace>? _placesCache;
+  Map<String, List<AtlasPlacePhoto>>? _placePhotosCache;
+  Map<String, List<AtlasBattle>>? _battlesByPlaceCache;
+  Map<String, List<AtlasAncientSource>>? _ancientSourcesCache;
+  Map<String, AtlasPerson>? _peopleCache;
   Map<String, Map<String, Map<String, List<String>>>>? _verseIndexCache;
   List<AtlasRiver>? _riversCache;
   List<AtlasEra>? _erasCache;
   List<AtlasJourney>? _journeysCache;
-  final Map<String, Map<String, String>> _translationsCache = {};
-  final Map<String, Map<String, dynamic>> _knowledgeCache = {};
+  List<AtlasTimelineEvent>? _timelineEventsCache;
+  final Map<String, AtlasLocaleBundle> _localeBundleCache = {};
+  Map<String, dynamic>? _baseKnowledgeCache;
   final Map<String, List<AtlasRoad>> _roadsCache = {};
 
   String _resolvePath(String relativePath) {
@@ -182,23 +200,16 @@ class AssetAtlasDataSource implements AtlasDataSource {
     final raw = await _loadStringWithFallback('assets/data/places.json');
     final map = jsonDecode(raw) as Map<String, dynamic>;
 
-    // Hydrate deduplicated multi-photo lists from place_photos.json
-    final photosByPlace = await _loadPlacePhotosMap();
-
-    final list = (map['places'] as List<dynamic>).map((e) {
-      final place = AtlasPlace.fromJson(e as Map<String, dynamic>);
-      final extraPhotos = photosByPlace[place.id];
-      if (extraPhotos != null && extraPhotos.isNotEmpty) {
-        return place.copyWith(photos: extraPhotos);
-      }
-      return place;
-    }).toList(growable: false);
+    final list = (map['places'] as List<dynamic>)
+        .map((e) => AtlasPlace.fromJson(e as Map<String, dynamic>))
+        .toList(growable: false);
 
     _placesCache = list;
     return list;
   }
 
   Future<Map<String, List<AtlasPlacePhoto>>> _loadPlacePhotosMap() async {
+    if (_placePhotosCache != null) return _placePhotosCache!;
     try {
       final raw = await _loadStringWithFallback('assets/data/place_photos.json');
       final map = jsonDecode(raw) as Map<String, dynamic>;
@@ -228,30 +239,170 @@ class AssetAtlasDataSource implements AtlasDataSource {
           result[entry.key] = List.unmodifiable(photos);
         }
       }
+      _placePhotosCache = result;
       return result;
     } catch (_) {
       return const {};
     }
   }
 
-  @override
-  Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale) async {
-    final lang = locale.languageCode.toLowerCase();
-    if (lang != 'pt') return const {};
-    final cached = _translationsCache[lang];
-    if (cached != null) return cached;
+  Future<Map<String, dynamic>?> _tryLoadJson(String relativePath) async {
     try {
-      final raw = await _loadStringWithFallback('assets/data/l10n_$lang.json');
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      final placesMap = (map['places'] as Map<String, dynamic>?)?.map(
-            (k, v) => MapEntry(k, v as String),
+      final raw = await _loadStringWithFallback(relativePath);
+      final decoded = jsonDecode(raw);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<String, AtlasPerson>> loadPeople() async {
+    if (_peopleCache != null) return _peopleCache!;
+    final map = await _tryLoadJson('assets/data/people.json');
+    final raw = map?['people'] as Map<String, dynamic>? ?? const {};
+    final parsed = <String, AtlasPerson>{
+      for (final e in raw.entries)
+        if (e.value is Map<String, dynamic>)
+          e.key: AtlasPerson.fromJson(e.value as Map<String, dynamic>),
+    };
+    _peopleCache = parsed;
+    return parsed;
+  }
+
+  @override
+  Future<AtlasLocaleBundle> loadLocaleBundle(ui.Locale locale) async {
+    final lang = locale.languageCode.toLowerCase();
+    final country = locale.countryCode?.toLowerCase();
+    final cacheKey = (country != null && country.isNotEmpty)
+        ? '${lang}_$country'
+        : lang;
+
+    final cached = _localeBundleCache[cacheKey];
+    if (cached != null) return cached;
+
+    if (lang == 'en') {
+      const empty = AtlasLocaleBundle.empty('en');
+      _localeBundleCache[cacheKey] = empty;
+      return empty;
+    }
+
+    // Fallback chain: <lang>_<country> -> <lang> -> empty (English base).
+    final candidates = <String>[
+      if (country != null && country.isNotEmpty) '${lang}_$country',
+      lang,
+    ];
+
+    for (final code in candidates) {
+      final base = 'assets/data/l10n/$code';
+      final files = await Future.wait([
+        _tryLoadJson('$base/places.json'),
+        _tryLoadJson('$base/knowledge.json'),
+        _tryLoadJson('$base/eras.json'),
+        _tryLoadJson('$base/journeys.json'),
+        _tryLoadJson('$base/rivers.json'),
+        _tryLoadJson('$base/basemaps.json'),
+        _tryLoadJson('$base/people.json'),
+        _tryLoadJson('$base/battles.json'),
+        _tryLoadJson('$base/ancient_sources.json'),
+        _tryLoadJson('$base/timeline_events.json'),
+      ]);
+
+      if (files.every((f) => f == null)) continue;
+
+      final placesMap = (files[0]?['places'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v.toString()),
           ) ??
           const <String, String>{};
-      _translationsCache[lang] = placesMap;
-      return placesMap;
-    } catch (_) {
-      return const {};
+
+      final knowledge = files[1] != null
+          ? AtlasKnowledgeL10n.fromJson(files[1]!)
+          : const AtlasKnowledgeL10n.empty();
+
+      final erasRaw = files[2]?['eras'] as Map<String, dynamic>? ?? const {};
+      final erasMap = <String, AtlasEraL10n>{
+        for (final e in erasRaw.entries)
+          if (e.value is Map<String, dynamic>)
+            e.key: AtlasEraL10n.fromJson(e.value as Map<String, dynamic>),
+      };
+
+      final journeysRaw =
+          files[3]?['journeys'] as Map<String, dynamic>? ?? const {};
+      final journeysMap = <String, AtlasJourneyL10n>{
+        for (final e in journeysRaw.entries)
+          if (e.value is Map<String, dynamic>)
+            e.key: AtlasJourneyL10n.fromJson(e.value as Map<String, dynamic>),
+      };
+
+      final riversMap = (files[4]?['rivers'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v.toString()),
+          ) ??
+          const <String, String>{};
+
+      final basemapsMap = (files[5]?['basemaps'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v.toString()),
+          ) ??
+          const <String, String>{};
+
+      final peopleRaw =
+          files[6]?['people'] as Map<String, dynamic>? ?? const {};
+      final peopleMap = <String, AtlasPersonL10n>{
+        for (final e in peopleRaw.entries)
+          if (e.value is Map<String, dynamic>)
+            e.key: AtlasPersonL10n.fromJson(e.value as Map<String, dynamic>),
+      };
+
+      final battlesRaw =
+          files[7]?['battles'] as Map<String, dynamic>? ?? const {};
+      final battlesMap = <String, AtlasBattleL10n>{
+        for (final e in battlesRaw.entries)
+          if (e.value is Map<String, dynamic>)
+            e.key: AtlasBattleL10n.fromJson(e.value as Map<String, dynamic>),
+      };
+
+      final ancientRaw =
+          files[8]?['places'] as Map<String, dynamic>? ?? const {};
+      final ancientMap = <String, List<AtlasAncientSource>>{
+        for (final e in ancientRaw.entries)
+          if (e.value is List<dynamic>)
+            e.key: (e.value as List<dynamic>)
+                .whereType<Map<String, dynamic>>()
+                .map(AtlasAncientSource.fromJson)
+                .toList(growable: false),
+      };
+
+      final timelineEventsMap =
+          (files[9]?['events'] as Map<String, dynamic>?)?.map(
+                (k, v) => MapEntry(k, v.toString()),
+              ) ??
+              const <String, String>{};
+
+      final bundle = AtlasLocaleBundle(
+        languageCode: code,
+        places: placesMap,
+        knowledge: knowledge,
+        people: peopleMap,
+        battles: battlesMap,
+        ancientSources: ancientMap,
+        timelineEvents: timelineEventsMap,
+        eras: erasMap,
+        journeys: journeysMap,
+        rivers: riversMap,
+        basemaps: basemapsMap,
+      );
+      _localeBundleCache[cacheKey] = bundle;
+      return bundle;
     }
+
+    final empty = AtlasLocaleBundle.empty(lang);
+    _localeBundleCache[cacheKey] = empty;
+    return empty;
+  }
+
+  @override
+  Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale) async {
+    final bundle = await loadLocaleBundle(locale);
+    return bundle.places;
   }
 
   @override
@@ -300,10 +451,7 @@ class AssetAtlasDataSource implements AtlasDataSource {
     final cached = _roadsCache[basemapId];
     if (cached != null) return cached;
     final raw = await _loadStringWithFallback('assets/data/roads_world.json');
-    final map = jsonDecode(raw) as Map<String, dynamic>;
-    final list = (map['roads'] as List<dynamic>)
-        .map((e) => AtlasRoad.fromJson(e as Map<String, dynamic>))
-        .toList(growable: false);
+    final list = await compute(_parseRoadsJson, raw);
     _roadsCache[basemapId] = list;
     return list;
   }
@@ -332,21 +480,56 @@ class AssetAtlasDataSource implements AtlasDataSource {
     return list;
   }
 
-  Future<Map<String, dynamic>> _loadKnowledgeMap(ui.Locale? locale) async {
-    final lang = locale?.languageCode.toLowerCase() == 'pt' ? 'pt' : 'en';
-    final cached = _knowledgeCache[lang];
-    if (cached != null) return cached;
-    try {
-      final raw = await _loadStringWithFallback(
-        'assets/data/place_knowledge_$lang.json',
-      );
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      final placesMap = map['places'] as Map<String, dynamic>? ?? const {};
-      _knowledgeCache[lang] = placesMap;
-      return placesMap;
-    } catch (_) {
-      return const {};
+  @override
+  Future<List<AtlasTimelineEvent>> loadTimelineEvents() async {
+    if (_timelineEventsCache != null) return _timelineEventsCache!;
+    final map = await _tryLoadJson('assets/data/timeline_events.json');
+    final raw = map?['events'] as List<dynamic>? ?? const [];
+    final list = raw
+        .whereType<Map<String, dynamic>>()
+        .map(AtlasTimelineEvent.fromJson)
+        .toList(growable: false);
+    _timelineEventsCache = list;
+    return list;
+  }
+
+  Future<Map<String, dynamic>> _loadBaseKnowledgeMap() async {
+    if (_baseKnowledgeCache != null) return _baseKnowledgeCache!;
+    final map = await _tryLoadJson('assets/data/place_knowledge_en.json');
+    final placesMap = map?['places'] as Map<String, dynamic>? ?? const {};
+    _baseKnowledgeCache = placesMap;
+    return placesMap;
+  }
+
+  Future<Map<String, List<AtlasBattle>>> _loadBattlesByPlaceMap() async {
+    if (_battlesByPlaceCache != null) return _battlesByPlaceCache!;
+    final map = await _tryLoadJson('assets/data/battles.json');
+    final raw = map?['battles'] as List<dynamic>? ?? const [];
+    final grouped = <String, List<AtlasBattle>>{};
+    for (final item in raw) {
+      if (item is! Map<String, dynamic>) continue;
+      final battle = AtlasBattle.fromJson(item);
+      if (battle.placeId.isEmpty) continue;
+      grouped.putIfAbsent(battle.placeId, () => []).add(battle);
     }
+    _battlesByPlaceCache = grouped;
+    return grouped;
+  }
+
+  Future<Map<String, List<AtlasAncientSource>>> _loadAncientSourcesMap() async {
+    if (_ancientSourcesCache != null) return _ancientSourcesCache!;
+    final map = await _tryLoadJson('assets/data/ancient_sources.json');
+    final raw = map?['places'] as Map<String, dynamic>? ?? const {};
+    final parsed = <String, List<AtlasAncientSource>>{
+      for (final e in raw.entries)
+        if (e.value is List<dynamic>)
+          e.key: (e.value as List<dynamic>)
+              .whereType<Map<String, dynamic>>()
+              .map(AtlasAncientSource.fromJson)
+              .toList(growable: false),
+    };
+    _ancientSourcesCache = parsed;
+    return parsed;
   }
 
   @override
@@ -354,33 +537,118 @@ class AssetAtlasDataSource implements AtlasDataSource {
     AtlasPlace place, {
     ui.Locale? locale,
   }) async {
-    final knowledge = await _loadKnowledgeMap(locale);
-    final entry = knowledge[place.id] as Map<String, dynamic>?;
+    final fetched = await Future.wait<Object?>([
+      _loadBaseKnowledgeMap(),
+      loadPeople(),
+      _loadPlacePhotosMap(),
+      _loadBattlesByPlaceMap(),
+      _loadAncientSourcesMap(),
+      locale != null
+          ? loadLocaleBundle(locale)
+          : Future<AtlasLocaleBundle>.value(const AtlasLocaleBundle.empty()),
+    ]);
+    final baseKnowledge = fetched[0] as Map<String, dynamic>;
+    final peopleMap = fetched[1] as Map<String, AtlasPerson>;
+    final photosByPlace = fetched[2] as Map<String, List<AtlasPlacePhoto>>;
+    final battlesByPlace = fetched[3] as Map<String, List<AtlasBattle>>;
+    final ancientByPlace = fetched[4] as Map<String, List<AtlasAncientSource>>;
+    final bundle = fetched[5] as AtlasLocaleBundle;
+    final entry = baseKnowledge[place.id] as Map<String, dynamic>?;
+    final l10n = bundle.knowledge;
+
+    final rawBattles = battlesByPlace[place.id] ?? const <AtlasBattle>[];
+    final localizedBattles = rawBattles.map((b) {
+      final ov = bundle.battles[b.id];
+      if (ov == null) return b;
+      return AtlasBattle(
+        id: b.id,
+        placeId: b.placeId,
+        title: ov.title ?? b.title,
+        year: b.year,
+        sides: ov.sides ?? b.sides,
+        outcome: ov.outcome ?? b.outcome,
+        ref: b.ref,
+      );
+    }).toList(growable: false);
+
+    final baseAncient = ancientByPlace[place.id] ?? const <AtlasAncientSource>[];
+    final locAncient = bundle.ancientSources[place.id];
+    final localizedAncient = <AtlasAncientSource>[
+      for (var i = 0; i < baseAncient.length; i++)
+        if (locAncient != null && i < locAncient.length)
+          AtlasAncientSource(
+            author: locAncient[i].author.isNotEmpty
+                ? locAncient[i].author
+                : baseAncient[i].author,
+            work: locAncient[i].work.isNotEmpty
+                ? locAncient[i].work
+                : baseAncient[i].work,
+            summary: locAncient[i].summary.isNotEmpty
+                ? locAncient[i].summary
+                : baseAncient[i].summary,
+            passage: baseAncient[i].passage,
+            url: baseAncient[i].url,
+          )
+        else
+          baseAncient[i],
+    ];
+
+    final summary =
+        l10n.summaries[place.id] ?? entry?['summary'] as String?;
 
     final events = (entry?['events'] as List<dynamic>?)
-            ?.map((e) => AtlasPlaceEvent.fromJson(e as Map<String, dynamic>))
+            ?.map((e) {
+              final ev = AtlasPlaceEvent.fromJson(e as Map<String, dynamic>);
+              final translated = l10n.events[ev.title];
+              return translated != null && translated.isNotEmpty
+                  ? AtlasPlaceEvent(title: translated, year: ev.year)
+                  : ev;
+            })
             .toList(growable: false) ??
         const <AtlasPlaceEvent>[];
 
+    List<String> readIds(String key) {
+      return (entry?[key] as List<dynamic>?)?.cast<String>() ?? const [];
+    }
+
+    List<String> resolvePersonNames(List<String> ids) {
+      if (ids.isEmpty) return const [];
+      return ids.map((id) {
+        final localized = bundle.personName(id);
+        if (localized != null && localized.isNotEmpty) return localized;
+        return peopleMap[id]?.name ?? id;
+      }).toList(growable: false);
+    }
+
+    List<String> mapList(String key, Map<String, String> overlay) {
+      final raw = (entry?[key] as List<dynamic>?)?.cast<String>();
+      if (raw == null || raw.isEmpty) return const [];
+      if (overlay.isEmpty) return raw;
+      return raw.map((item) => overlay[item] ?? item).toList(growable: false);
+    }
+
+    final bornIds = readIds('peopleBorn');
+    final diedIds = readIds('peopleDied');
+    final visitedIds = readIds('peopleVisited');
     final pleiadesRaw = entry?['pleiadesUrl'] as String?;
 
     return AtlasPlaceDetail(
       place: place,
-      description: entry?['summary'] as String?,
+      description: summary,
       events: events,
-      peopleBorn:
-          (entry?['peopleBorn'] as List<dynamic>?)?.cast<String>() ?? const [],
-      peopleDied:
-          (entry?['peopleDied'] as List<dynamic>?)?.cast<String>() ?? const [],
-      peopleVisited:
-          (entry?['peopleVisited'] as List<dynamic>?)?.cast<String>() ??
-              const [],
-      booksWritten:
-          (entry?['booksWritten'] as List<dynamic>?)?.cast<String>() ??
-              const [],
+      battles: localizedBattles,
+      ancientSources: localizedAncient,
+      peopleBorn: resolvePersonNames(bornIds),
+      peopleDied: resolvePersonNames(diedIds),
+      peopleVisited: resolvePersonNames(visitedIds),
+      peopleBornIds: bornIds,
+      peopleDiedIds: diedIds,
+      peopleVisitedIds: visitedIds,
+      booksWritten: mapList('booksWritten', l10n.books),
       ancientNames:
           (entry?['ancientNames'] as List<dynamic>?)?.cast<String>() ??
               const [],
+      photos: photosByPlace[place.id] ?? place.photos,
       pleiadesUrl: pleiadesRaw != null && pleiadesRaw.isNotEmpty
           ? Uri.tryParse(pleiadesRaw)
           : null,
@@ -434,6 +702,13 @@ class DelegatingAtlasDataSource implements AtlasDataSource {
   Future<List<AtlasPlace>> loadPlaces() => delegate.loadPlaces();
 
   @override
+  Future<Map<String, AtlasPerson>> loadPeople() => delegate.loadPeople();
+
+  @override
+  Future<AtlasLocaleBundle> loadLocaleBundle(ui.Locale locale) =>
+      delegate.loadLocaleBundle(locale);
+
+  @override
   Future<Map<String, String>> loadPlaceTranslations(ui.Locale locale) =>
       delegate.loadPlaceTranslations(locale);
 
@@ -453,6 +728,10 @@ class DelegatingAtlasDataSource implements AtlasDataSource {
 
   @override
   Future<List<AtlasJourney>> loadJourneys() => delegate.loadJourneys();
+
+  @override
+  Future<List<AtlasTimelineEvent>> loadTimelineEvents() =>
+      delegate.loadTimelineEvents();
 
   @override
   Future<AtlasPlaceDetail?> loadPlaceDetail(

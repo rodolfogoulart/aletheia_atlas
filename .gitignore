@@ -14,3 +14,6 @@ example/web/
 tool/raw_data/natural_earth/gray_10m/GRAY_HR_SR_OB_DR.tif
 tool/raw_data/natural_earth/gray_50m/GRAY_50M_SR_OB.tif
 tool/raw_data/srtm_z*
+tool/translation/bible_verses.json
+tool/__pycache__/
+tool/translation/__pycache__/

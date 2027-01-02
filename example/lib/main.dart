@@ -50,9 +50,7 @@ class _AtlasHomePageState extends State<AtlasHomePage> {
           TextButton.icon(
             onPressed: () {
               setState(() {
-                _locale = isPt
-                    ? const Locale('en')
-                    : const Locale('pt', 'BR');
+                _locale = isPt ? const Locale('en') : const Locale('pt', 'BR');
               });
             },
             icon: const Icon(Icons.translate),
@@ -76,15 +74,86 @@ class _AtlasHomePageState extends State<AtlasHomePage> {
         uiConfig: _minimalUi
             ? const AtlasUiConfig.minimal()
             : const AtlasUiConfig.full(),
-        onVerseReferenceTap: (osisRef) {
+        onVerseReferenceTap: (usfmRef) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Scripture reference: $osisRef')),
+            SnackBar(content: Text('Scripture reference (USFM): $usfmRef')),
           );
         },
         onOpenLink: (uri) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Open external link: $uri')),
           );
+        },
+        // Add the translation needed
+        //this is the portuguese bible translation
+        // look for [scripture_ref.dart] [canonicalUsfmBooks] to see the bookNames structure
+        bookNames: {
+          'GEN': 'Gn',
+          'EXO': 'Êx',
+          'LEV': 'Lv',
+          'NUM': 'Nm',
+          'DEU': 'Dt',
+          'JOS': 'Js',
+          'JDG': 'Jz',
+          'RUT': 'Rt',
+          '1SA': '1 Sm',
+          '2SA': '2 Sm',
+          '1KI': '1 Rs',
+          '2KI': '2 Rs',
+          '1CH': '1 Cr',
+          '2CH': '2 Cr',
+          'EZR': 'Ed',
+          'NEH': 'Ne',
+          'EST': 'Et',
+          'JOB': 'Jó',
+          'PSA': 'Sl',
+          'PRO': 'Pv',
+          'ECC': 'Ec',
+          'SNG': 'Ct',
+          'ISA': 'Is',
+          'JER': 'Jr',
+          'LAM': 'Lm',
+          'EZK': 'Ez',
+          'DAN': 'Dn',
+          'HOS': 'Os',
+          'JOL': 'Jl',
+          'AMO': 'Am',
+          'OBA': 'Ob',
+          'JON': 'Jn',
+          'MIC': 'Mq',
+          'NAM': 'Na',
+          'HAB': 'Hc',
+          'ZEP': 'Sf',
+          'HAG': 'Ag',
+          'ZEC': 'Zc',
+          'MAL': 'Ml',
+          'MAT': 'Mt',
+          'MRK': 'Mc',
+          'LUK': 'Lc',
+          'JHN': 'Jo',
+          'ACT': 'At',
+          'ROM': 'Rm',
+          '1CO': '1 Co',
+          '2CO': '2 Co',
+          'GAL': 'Gl',
+          'EPH': 'Ef',
+          'PHP': 'Fp',
+          'COL': 'Cl',
+          '1TH': '1 Ts',
+          '2TH': '2 Ts',
+          '1TI': '1 Tm',
+          '2TI': '2 Tm',
+          'TIT': 'Tt',
+          'PHM': 'Fm',
+          'HEB': 'Hb',
+          'JAS': 'Tg',
+          '1PE': '1 Pe',
+          '2PE': '2 Pe',
+          '1JN': '1 Jo',
+          '2JN': '2 Jo',
+          '3JN': '3 Jo',
+          'JUD': 'Jd',
+          'REV': 'Ap',
         },
       ),
     );

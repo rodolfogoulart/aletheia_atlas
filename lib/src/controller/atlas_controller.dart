@@ -71,12 +71,16 @@ class AtlasController extends ChangeNotifier {
     AtlasDataSource? dataSource,
     this.initialBasemapId = 'biblical_world',
     Locale locale = const Locale('en'),
+    Map<String, String>? bookNames,
+    String Function(AtlasScriptureRef ref)? scriptureReferenceFormatter,
     this.minScaleFactor = 0.85,
     this.maxScale = 14.0,
     this.maxCachedLevel1Tiles = 16,
     this.maxCachedLevel2Tiles = 12,
   })  : dataSource = dataSource ?? AssetAtlasDataSource(),
-        _locale = locale;
+        _locale = locale,
+        _bookNames = bookNames,
+        _scriptureReferenceFormatter = scriptureReferenceFormatter;
 
   final AtlasDataSource dataSource;
   final String initialBasemapId;
@@ -178,7 +182,9 @@ class AtlasController extends ChangeNotifier {
 
   // --- Localization ---
   Locale _locale;
-  Map<String, String> _placeTranslations = const {};
+  AtlasLocaleBundle _localeBundle = const AtlasLocaleBundle.empty();
+  Map<String, String>? _bookNames;
+  String Function(AtlasScriptureRef ref)? _scriptureReferenceFormatter;
 
   // --- Data state ---
   bool _isLoading = true;
@@ -195,12 +201,14 @@ class AtlasController extends ChangeNotifier {
 
   List<AtlasPlace> _places = const [];
   Map<String, AtlasPlace> _placesById = const {};
+  Map<String, AtlasPerson> _peopleById = const {};
   Map<String, Map<String, Map<String, List<String>>>> _verseIndex = const {};
   List<AtlasRiver> _rivers = const [];
   List<AtlasRoad> _roads = const [];
   bool _isLoadingRoads = false;
   List<AtlasEra> _eras = const [];
   List<AtlasJourney> _journeys = const [];
+  List<AtlasTimelineEvent> _timelineEvents = const [];
 
   // --- Camera state ---
   Size _viewportSize = Size.zero;
@@ -220,6 +228,8 @@ class AtlasController extends ChangeNotifier {
   AtlasJourney? _activeJourney;
   AtlasScriptureRef? _activeReference;
   Set<String> _activeReferencePlaceIds = const {};
+  AtlasPerson? _activePersonFilter;
+  Set<String> _activePersonPlaceIds = const {};
   String? _bookFilter;
   String _searchQuery = '';
   AtlasPlace? _selectedPlace;
@@ -257,6 +267,54 @@ class AtlasController extends ChangeNotifier {
   bool get isLoadingRoads => _isLoadingRoads;
   List<AtlasEra> get eras => _eras;
   List<AtlasJourney> get journeys => _journeys;
+  List<AtlasTimelineEvent> get timelineEvents => _timelineEvents;
+
+  String timelineEventTitle(AtlasTimelineEvent ev) =>
+      _localeBundle.timelineEvents[ev.id] ?? ev.title;
+
+  /// Returns the closest dated [AtlasTimelineEvent] near [year] (within [maxDiff] years).
+  AtlasTimelineEvent? nearestTimelineEvent(int year, {int maxDiff = 35}) {
+    AtlasTimelineEvent? best;
+    var bestDiff = maxDiff + 1;
+    for (final ev in _timelineEvents) {
+      final d = (ev.year - year).abs();
+      if (d < bestDiff) {
+        bestDiff = d;
+        best = ev;
+      }
+    }
+    return best;
+  }
+
+  /// Finds the historical [AtlasEra] containing [year] (or closest to it).
+  AtlasEra? eraForYear(int year) {
+    if (_eras.isEmpty) return null;
+    for (final e in _eras) {
+      if (year >= e.yearStart && year <= e.yearEnd) return e;
+    }
+    AtlasEra best = _eras.first;
+    var bestDist = ((best.yearStart + best.yearEnd) / 2 - year).abs();
+    for (final e in _eras.skip(1)) {
+      final d = ((e.yearStart + e.yearEnd) / 2 - year).abs();
+      if (d < bestDist) {
+        bestDist = d;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  /// Steps forward (+1) or backward (-1) across [eras].
+  void stepEra(int delta) {
+    if (_eras.isEmpty) return;
+    if (_activeEra == null) {
+      setActiveEra(delta >= 0 ? _eras.first : _eras.last);
+      return;
+    }
+    final idx = _eras.indexWhere((e) => e.id == _activeEra!.id);
+    final nextIdx = (idx + delta).clamp(0, _eras.length - 1);
+    setActiveEra(_eras[nextIdx]);
+  }
 
   Size get viewportSize => _viewportSize;
   AtlasCameraState get camera => _camera;
@@ -281,6 +339,8 @@ class AtlasController extends ChangeNotifier {
   AtlasJourney? get activeJourney => _activeJourney;
   AtlasScriptureRef? get activeReference => _activeReference;
   Set<String> get activeReferencePlaceIds => _activeReferencePlaceIds;
+  AtlasPerson? get activePersonFilter => _activePersonFilter;
+  Set<String> get activePersonPlaceIds => _activePersonPlaceIds;
   Set<String> get activeJourneyPlaceIds =>
       _activeJourney?.stops.map((s) => s.placeId).toSet() ?? const {};
   String? get bookFilter => _bookFilter;
@@ -309,12 +369,109 @@ class AtlasController extends ChangeNotifier {
 
   static final RegExp _trailingDisambig = RegExp(r'\s+\d+$');
 
+  /// Optional custom book names/abbreviations keyed by canonical 3-letter USFM code
+  /// (https://ubsicap.github.io/usfm/identification/books.html).
+  Map<String, String>? get bookNames => _bookNames;
+
+  /// Updates the optional custom USFM book names map (e.g. `{'GEN': 'Gn'}`).
+  void setBookNames(Map<String, String>? bookNames) {
+    if (identical(_bookNames, bookNames)) return;
+    _bookNames = bookNames;
+    notifyListeners();
+  }
+
+  /// Updates the optional custom scripture reference formatter.
+  void setScriptureReferenceFormatter(
+    String Function(AtlasScriptureRef ref)? formatter,
+  ) {
+    if (_scriptureReferenceFormatter == formatter) return;
+    _scriptureReferenceFormatter = formatter;
+    notifyListeners();
+  }
+
+  /// Parses a USFM, OSIS, or localized scripture reference string using any
+  /// custom [bookNames] configured on this controller.
+  AtlasScriptureRef? parseReference(String input) =>
+      AtlasScriptureRef.tryParse(input, bookNames: _bookNames);
+
+  /// Formats a parsed [AtlasScriptureRef] for UI display using:
+  /// 1. [scriptureReferenceFormatter] (if provided),
+  /// 2. [bookNames] keyed by USFM 3-letter code (if provided),
+  /// 3. Built-in locale abbreviations (`pt` -> `Gn`, `Jz`, `Rt`; `en` -> `Gen`, `Judg`, `Ruth`).
+  String formatReference(AtlasScriptureRef ref) {
+    final custom = _scriptureReferenceFormatter;
+    if (custom != null) return custom(ref);
+    return ref.format(
+      bookNames: _bookNames,
+      fallbackBookNames: AtlasScriptureRef.defaultBookNamesForLocale(_locale),
+    );
+  }
+
+  /// Formats a raw scripture reference string (OSIS or USFM, e.g. `'Judg.17.7'`
+  /// or `'JDG 17:7'`) for UI display.
+  String formatReferenceString(String rawRef) {
+    final parsed = parseReference(rawRef);
+    if (parsed == null) return rawRef.replaceAll('.', ' ');
+    return formatReference(parsed);
+  }
+
+  /// Active multi-language overlay bundle for [locale].
+  AtlasLocaleBundle get localeBundle => _localeBundle;
+
   /// Localized display name for a place according to the active [locale],
   /// stripping technical OpenBible disambiguation numbers (e.g. `Gilead 1` -> `Gilead`).
   String placeName(AtlasPlace place) {
-    final raw = _placeTranslations[place.id] ?? place.name;
+    final raw = _localeBundle.places[place.id] ?? place.name;
     return raw.replaceFirst(_trailingDisambig, '');
   }
+
+  String eraName(AtlasEra era) =>
+      _localeBundle.eraName(era.id) ?? era.localizedName(_locale);
+
+  String eraDescription(AtlasEra era) =>
+      _localeBundle.eraDescription(era.id) ?? era.localizedDescription(_locale);
+
+  String eraPolygonLabel(AtlasEra era, AtlasEraPolygon poly) =>
+      _localeBundle.eraPolygonLabel(era.id, poly.label) ??
+      poly.localizedLabel(_locale);
+
+  String journeyName(AtlasJourney journey) =>
+      _localeBundle.journeyName(journey.id) ?? journey.localizedName(_locale);
+
+  String journeyDescription(AtlasJourney journey) =>
+      _localeBundle.journeyDescription(journey.id) ??
+      journey.localizedDescription(_locale);
+
+  String journeyStopName(
+    AtlasJourney journey,
+    int stopIndex,
+    AtlasJourneyStop stop,
+  ) =>
+      _localeBundle.journeyStopName(journey.id, stopIndex) ??
+      stop.localizedName(_locale);
+
+  String journeyStopNote(
+    AtlasJourney journey,
+    int stopIndex,
+    AtlasJourneyStop stop,
+  ) =>
+      _localeBundle.journeyStopNote(journey.id, stopIndex) ??
+      stop.localizedNote(_locale);
+
+  String riverName(AtlasRiver river) =>
+      _localeBundle.riverName(river.name) ?? river.localizedName(_locale);
+
+  Map<String, AtlasPerson> get peopleById => _peopleById;
+
+  AtlasPerson? personById(String id) => _peopleById[id];
+
+  AtlasPlace? placeById(String id) => _placesById[id];
+
+  String personName(AtlasPerson person) =>
+      _localeBundle.personName(person.id) ?? person.name;
+
+  String? personSummary(AtlasPerson person) =>
+      _localeBundle.personSummary(person.id) ?? person.summary;
 
   /// Minimum scale that fits the active basemap nicely inside the viewport.
   double get minScale {
@@ -340,6 +497,8 @@ class AtlasController extends ChangeNotifier {
 
       if (refFilter != null) {
         if (!_activeReferencePlaceIds.contains(p.id)) return false;
+      } else if (_activePersonFilter != null) {
+        if (!_activePersonPlaceIds.contains(p.id)) return false;
       } else {
         final isJourneyStop = journeyIds.contains(p.id);
         if (!isJourneyStop) {
@@ -351,7 +510,7 @@ class AtlasController extends ChangeNotifier {
         }
       }
 
-      if (q.isNotEmpty && AtlasScriptureRef.tryParse(_searchQuery) == null) {
+      if (q.isNotEmpty && parseReference(_searchQuery) == null) {
         final localized = normalizeForSearch(placeName(p));
         final orig = normalizeForSearch(p.name);
         final matchAlt =
@@ -368,14 +527,14 @@ class AtlasController extends ChangeNotifier {
     }).toList(growable: false);
   }
 
-  /// Updates the active [Locale] and loads place name translations on demand.
+  /// Updates the active [Locale] and loads the language overlay bundle on demand.
   Future<void> setLocale(Locale locale) async {
     if (_locale.languageCode == locale.languageCode &&
         _locale.countryCode == locale.countryCode) {
       return;
     }
     _locale = locale;
-    _placeTranslations = await dataSource.loadPlaceTranslations(locale);
+    _localeBundle = await dataSource.loadLocaleBundle(locale);
     final selected = _selectedPlace;
     if (selected != null) {
       _selectedPlaceDetail =
@@ -396,8 +555,9 @@ class AtlasController extends ChangeNotifier {
         dataSource.loadRivers(),
         dataSource.loadEras(),
         dataSource.loadJourneys(),
-        dataSource.loadPlaceTranslations(_locale),
+        dataSource.loadLocaleBundle(_locale),
         dataSource.loadVerseIndex(),
+        dataSource.loadTimelineEvents(),
       ]);
       _basemaps = results[0] as List<AtlasBasemap>;
       _places = results[1] as List<AtlasPlace>;
@@ -405,9 +565,10 @@ class AtlasController extends ChangeNotifier {
       _rivers = results[2] as List<AtlasRiver>;
       _eras = results[3] as List<AtlasEra>;
       _journeys = results[4] as List<AtlasJourney>;
-      _placeTranslations = results[5] as Map<String, String>;
+      _localeBundle = results[5] as AtlasLocaleBundle;
       _verseIndex =
           results[6] as Map<String, Map<String, Map<String, List<String>>>>;
+      _timelineEvents = results[7] as List<AtlasTimelineEvent>;
 
       final initial = _basemaps.firstWhere(
         (b) => b.id == initialBasemapId,
@@ -1012,22 +1173,23 @@ class AtlasController extends ChangeNotifier {
     return _resolvePlaceIds(ids);
   }
 
-  /// Parses a USFM or OSIS string (e.g. `'GEN 12:10'`, `'Gen.12'`, `'ACT 16'`)
-  /// and returns all matching biblical places.
+  /// Parses a USFM, OSIS, or localized string (e.g. `'GEN 12:10'`, `'Gen.12'`,
+  /// `'Gn 12:10'`, `'Gênesis 12'`) and returns all matching biblical places.
   List<AtlasPlace> placesForReference(String reference) {
-    final ref = AtlasScriptureRef.tryParse(reference);
+    final ref = parseReference(reference);
     if (ref == null) return const [];
     return placesForRef(ref);
   }
 
-  /// Filters the map to show only places attested in [reference] (USFM or OSIS),
-  /// selects the matching era if applicable, and frames all matching places.
+  /// Filters the map to show only places attested in [reference] (USFM, OSIS,
+  /// or localized book name), selects the matching era if applicable, and frames
+  /// all matching places.
   Future<List<AtlasPlace>> focusOnReference(
     String reference, {
     bool syncEra = true,
     bool animate = true,
   }) async {
-    final ref = AtlasScriptureRef.tryParse(reference);
+    final ref = parseReference(reference);
     if (ref == null) return const [];
     return focusOnRef(ref, syncEra: syncEra, animate: animate);
   }
@@ -1064,6 +1226,130 @@ class AtlasController extends ChangeNotifier {
     }
     notifyListeners();
     return matches;
+  }
+
+  /// Returns the historical timeline of empires/polities that ruled over [place]
+  /// by checking point-in-polygon containment across all [eras].
+  List<AtlasPlaceRuler> rulersForPlace(AtlasPlace place) {
+    final result = <AtlasPlaceRuler>[];
+    for (final era in _eras) {
+      for (final poly in era.polygons) {
+        if (poly.points.length >= 3 &&
+            _pointInPolygon(place.location, poly.points)) {
+          result.add(
+            AtlasPlaceRuler(
+              era: era,
+              empireLabel: eraPolygonLabel(era, poly),
+              color: poly.color,
+            ),
+          );
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
+  static bool _pointInPolygon(GeoPoint pt, List<GeoPoint> poly) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      final yi = poly[i].lat;
+      final xi = poly[i].lon;
+      final yj = poly[j].lat;
+      final xj = poly[j].lon;
+      final intersect = ((yi > pt.lat) != (yj > pt.lat)) &&
+          (pt.lon <
+              (xj - xi) * (pt.lat - yi) / ((yj - yi) == 0 ? 1e-12 : (yj - yi)) +
+                  xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  /// Returns curated journeys associated with [person] (by name or stop overlap).
+  List<AtlasJourney> journeysForPerson(AtlasPerson person) {
+    final enLower = person.name.toLowerCase();
+    final locLower = personName(person).toLowerCase();
+    final personPlaces = {
+      ...person.placeIds,
+      if (person.birthPlaceId != null) person.birthPlaceId!,
+      if (person.deathPlaceId != null) person.deathPlaceId!,
+    };
+    final matches = <AtlasJourney>[];
+    for (final j in _journeys) {
+      final jEn = j.name.toLowerCase();
+      final jLoc = journeyName(j).toLowerCase();
+      if (jEn.contains(enLower) ||
+          jLoc.contains(locLower) ||
+          (enLower == 'moses' && j.id == 'the_exodus') ||
+          (enLower == 'jesus' &&
+              (j.id == 'passion_week' || j.id == 'flight_to_egypt'))) {
+        matches.add(j);
+        continue;
+      }
+      if (personPlaces.length >= 2) {
+        final overlap =
+            j.stops.where((st) => personPlaces.contains(st.placeId)).length;
+        if (overlap >= 3) matches.add(j);
+      }
+    }
+    return matches;
+  }
+
+  /// Highlights and frames all places where [person] was born, died, or acted,
+  /// and automatically switches the map timeline to the historical era when
+  /// [person] lived.
+  Future<List<AtlasPlace>> focusOnPerson(
+    AtlasPerson person, {
+    bool syncEra = true,
+    bool animate = true,
+  }) async {
+    final ids = <String>{
+      if (person.birthPlaceId != null) person.birthPlaceId!,
+      if (person.deathPlaceId != null) person.deathPlaceId!,
+      for (final lp in person.livedPlaces) lp.placeId,
+      ...person.placeIds,
+    };
+    final matches = ids.map(placeById).whereType<AtlasPlace>().toList();
+    if (matches.isEmpty) return const [];
+
+    if (syncEra && (person.birthYear != null || person.deathYear != null)) {
+      final midYear = (person.birthYear != null && person.deathYear != null)
+          ? ((person.birthYear! + person.deathYear!) ~/ 2)
+          : (person.birthYear ?? person.deathYear!);
+      final targetEra = eraForYear(midYear);
+      if (targetEra != null) {
+        setActiveEra(targetEra);
+      }
+    }
+
+    _activeReference = null;
+    _activeReferencePlaceIds = const {};
+    _activePersonFilter = person;
+    _activePersonPlaceIds = matches.map((p) => p.id).toSet();
+    _showPlaces = true;
+    notifyListeners();
+
+    if (matches.length == 1) {
+      await selectPlace(matches.first, fly: true);
+    } else {
+      _selectedPlace = null;
+      _selectedPlaceDetail = null;
+      fitPoints(
+        matches.map((p) => p.location).toList(growable: false),
+        animate: animate,
+      );
+      notifyListeners();
+    }
+    return matches;
+  }
+
+  /// Clears any active person places filter.
+  void clearPersonFilter() {
+    if (_activePersonFilter == null) return;
+    _activePersonFilter = null;
+    _activePersonPlaceIds = const {};
+    notifyListeners();
   }
 
   /// Clears any active verse/chapter/book reference filter.
@@ -1182,7 +1468,14 @@ class AtlasController extends ChangeNotifier {
       await flyTo(place.location);
     }
     try {
-      final detail = await dataSource.loadPlaceDetail(place, locale: _locale);
+      final results = await Future.wait<Object?>([
+        dataSource.loadPlaceDetail(place, locale: _locale),
+        if (_peopleById.isEmpty) dataSource.loadPeople(),
+      ]);
+      if (_peopleById.isEmpty && results.length > 1) {
+        _peopleById = results[1] as Map<String, AtlasPerson>;
+      }
+      final detail = results[0] as AtlasPlaceDetail?;
       if (_selectedPlace?.id == place.id) {
         _selectedPlaceDetail = detail;
       }

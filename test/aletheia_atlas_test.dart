@@ -94,24 +94,24 @@ void main() {
       expect(places.any((p) => p.slug.startsWith('sheba')), isTrue);
       expect(places.any((p) => p.slug == 'india'), isTrue);
       expect(places.any((p) => p.slug == 'spain'), isTrue);
-      expect(ptLabels.length, greaterThan(200));
+      expect(ptLabels.length, greaterThan(1200));
       expect(rivers.length, greaterThan(50));
       expect(roads.length, greaterThan(5000));
       expect(eras.length, 14);
-      expect(journeys.length, 13);
+      expect(journeys.length, greaterThanOrEqualTo(70));
 
-      // Verify Portuguese localization, chronological year ranges, subtype, and Wikimedia photos
+      final timelineEvents = await dataSource.loadTimelineEvents();
+      expect(timelineEvents.length, greaterThan(200));
+
+      // Verify Portuguese localization, chronological year ranges, subtype, and BibleMapper link
       final jerusalem = places.firstWhere((p) => p.slug == 'jerusalem');
       expect(ptLabels[jerusalem.id], 'Jerusalém');
       expect(jerusalem.yearStart, isNotNull);
       expect(jerusalem.yearEnd, isNotNull);
       expect(jerusalem.subtype, 'settlement');
       expect(jerusalem.isMajorCity, isTrue);
-      expect(jerusalem.photos, isNotEmpty);
-      expect(jerusalem.photos.first.url, startsWith('https://upload.wikimedia.org/'));
-      expect(jerusalem.photos.first.url, isNot(contains('/thumb/')));
-      expect(places.where((p) => p.photos.isNotEmpty).length, greaterThan(1000));
-      expect(places.where((p) => p.photos.length > 1).length, greaterThan(800));
+      // Photos are now lazy-loaded in loadPlaceDetail (not hydrated on startup)
+      expect(jerusalem.photos, isEmpty);
       expect(places.where((p) => p.bibleMapperLocId != null).length, greaterThan(400));
       final abana = places.firstWhere((p) => p.slug == 'abana');
       expect(abana.bibleMapperLocId, 1015);
@@ -120,17 +120,59 @@ void main() {
         contains('locid=1015'),
       );
 
-      // Verify Viz.Bible + Pleiades enriched detail loading (EN & PT)
+      // Verify multi-language overlay bundle (assets/data/l10n/pt/)
+      final bundlePt = await dataSource.loadLocaleBundle(const Locale('pt', 'BR'));
+      expect(bundlePt.eraName(eras.first.id), 'Os Patriarcas');
+      final romeJourney =
+          journeys.firstWhere((j) => j.name == 'Journey to Rome');
+      expect(bundlePt.journeyName(romeJourney.id), 'Viagem a Roma');
+      expect(bundlePt.journeyName('hg_david'), 'A vida de Davi');
+      expect(bundlePt.riverName('Jordan'), 'Jordão');
+      expect(bundlePt.knowledge.books['Ephesians'], 'Efésios');
+
+      // Verify rich biblical people dataset (assets/data/people.json + PT overlay)
+      final people = await dataSource.loadPeople();
+      expect(people.length, greaterThanOrEqualTo(480));
+      final david = people['david_994'];
+      expect(david, isNotNull);
+      expect(david!.partners.length, greaterThanOrEqualTo(8));
+      expect(david.children.length, greaterThanOrEqualTo(20));
+      expect(david.lineage, isNotEmpty);
+      expect(david.lineageSkipped, greaterThan(20));
+      expect(david.livedPlaces.length, greaterThanOrEqualTo(10));
+      final moses = people['moses_2108'];
+      expect(moses, isNotNull);
+      expect(moses!.idViz, startsWith('rec'));
+      expect(moses.birthYear, -1570);
+      expect(moses.deathYear, -1450);
+      expect(moses.birthPlaceId, isNotNull);
+      expect(moses.summary, isNotEmpty);
+      expect(bundlePt.personName('moses_2108'), 'Moisés');
+      // 1-hop relative (Bathsheba, mother of Solomon) is included & localized
+      final solomon = people['solomon_2762'];
+      expect(solomon?.mother?.id, isNotNull);
+      expect(people[solomon!.mother!.id], isNotNull);
+
+      // Verify Viz.Bible + Pleiades + lazy Wikimedia photos in loadPlaceDetail (EN & PT)
       final detailPt = await dataSource.loadPlaceDetail(
         jerusalem,
         locale: const Locale('pt', 'BR'),
       );
       expect(detailPt, isNotNull);
-      expect(detailPt!.description, isNotEmpty);
+      expect(detailPt!.photos, isNotEmpty);
+      expect(detailPt.photos.first.url, startsWith('https://upload.wikimedia.org/'));
+      expect(detailPt.photos.first.url, isNot(contains('/thumb/')));
+      expect(detailPt.description, isNotEmpty);
       expect(detailPt.events, isNotEmpty);
+      expect(detailPt.battles, isNotEmpty);
+      expect(detailPt.ancientSources, isNotEmpty);
       expect(detailPt.hasPeople, isTrue);
-      expect(eras.first.localizedName(const Locale('pt')), 'Os Patriarcas');
-      expect(journeys.last.localizedName(const Locale('pt')), 'Viagem a Roma');
+      expect(
+        detailPt.peopleBornIds.length +
+            detailPt.peopleDiedIds.length +
+            detailPt.peopleVisitedIds.length,
+        greaterThan(0),
+      );
     });
   });
 
@@ -209,6 +251,33 @@ void main() {
 
       expect(AtlasScriptureRef.tryParse('2Kgs.5.12')?.bookUsfm, '2KI');
       expect(AtlasScriptureRef.tryParse('ACT 16')?.formatted, 'ACT 16');
+
+      // Accent-safe & multi-word localized book parsing (PT-BR built-in + custom USFM map)
+      expect(AtlasScriptureRef.tryParse('Gênesis 12:10')?.formatted, 'GEN 12:10');
+      expect(AtlasScriptureRef.tryParse('1 Reis 6:1')?.formatted, '1KI 6:1');
+      expect(AtlasScriptureRef.tryParse('Jz 17:7')?.formatted, 'JDG 17:7');
+
+      final esNames = {'GEN': 'Génesis', 'JDG': 'Jueces'};
+      final parsedEs = AtlasScriptureRef.tryParse('Jueces 17:7', bookNames: esNames);
+      expect(parsedEs?.formatted, 'JDG 17:7');
+      expect(parsedEs?.format(bookNames: esNames), 'Jueces 17:7');
+    });
+
+    test('controller formats references with locale abbreviations and custom USFM bookNames', () {
+      final controller = AtlasController(
+        dataSource: AssetAtlasDataSource(packageName: null),
+        locale: const Locale('pt', 'BR'),
+      );
+      expect(controller.formatReferenceString('Gen.35.19'), 'Gn 35:19');
+      expect(controller.formatReferenceString('Judg.17.7'), 'Jz 17:7');
+      expect(controller.formatReferenceString('Ruth.1.1'), 'Rt 1:1');
+
+      controller.setBookNames(const {'GEN': 'Gênesis', 'JDG': 'Juízes'});
+      expect(controller.formatReferenceString('Gen.35.19'), 'Gênesis 35:19');
+      expect(controller.formatReferenceString('Judg.17.7'), 'Juízes 17:7');
+      // Unspecified books fall back to locale default abbreviations
+      expect(controller.formatReferenceString('Ruth.1.1'), 'Rt 1:1');
+      controller.dispose();
     });
 
     test('controller queries and focuses on verses and chapters without truncation', () async {

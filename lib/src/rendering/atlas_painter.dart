@@ -284,7 +284,14 @@ class AtlasMapPainter extends CustomPainter {
     final renderedTargets = <AtlasRenderedHitTarget>[];
 
     if (journey != null && journey.stops.isNotEmpty) {
-      _paintJourneyStops(canvas, size, projection, journey, placedRects);
+      _paintJourneyStops(
+        canvas,
+        size,
+        projection,
+        journey,
+        placedRects,
+        renderedTargets,
+      );
     }
 
     if (controller.showPlaces) {
@@ -381,11 +388,14 @@ class AtlasMapPainter extends CustomPainter {
   }
 
   void _paintEmpireLabels(Canvas canvas, Size size, List<Rect> placedRects) {
+    final activeEra = controller.activeEra;
+    if (activeEra == null) return;
     final lang = controller.locale.languageCode;
     final viewport = Rect.fromLTWH(-40, -20, size.width + 80, size.height + 40);
 
     for (final item in vectorCache.eraPolygons) {
-      final label = item.poly.localizedLabel(controller.locale).toUpperCase();
+      final label =
+          controller.eraPolygonLabel(activeEra, item.poly).toUpperCase();
       if (label.isEmpty) continue;
       final pos = controller.mapToScreen(item.centroid);
       if (!viewport.contains(pos)) continue;
@@ -507,13 +517,18 @@ class AtlasMapPainter extends CustomPainter {
     AtlasProjection projection,
     AtlasJourney journey,
     List<Rect> placedRects,
+    List<AtlasRenderedHitTarget> renderedTargets,
   ) {
     final badgeFill = Paint()..color = journey.color;
     final badgeStroke = Paint()
       ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8;
+    final lang = controller.locale.languageCode;
+    final seenLabelsAtPos = <String>{};
 
+    // Pass 1: Draw all numbered badges first so labels never cover a badge
+    final stopPositions = <Offset?>[];
     for (var i = 0; i < journey.stops.length; i++) {
       final stop = journey.stops[i];
       final pos = controller.mapToScreen(projection.project(stop.location));
@@ -521,8 +536,10 @@ class AtlasMapPainter extends CustomPainter {
           pos.dx > size.width + 30 ||
           pos.dy < -30 ||
           pos.dy > size.height + 30) {
+        stopPositions.add(null);
         continue;
       }
+      stopPositions.add(pos);
 
       canvas.drawCircle(pos, 9.0, badgeFill);
       canvas.drawCircle(pos, 9.0, badgeStroke);
@@ -538,6 +555,89 @@ class AtlasMapPainter extends CustomPainter {
         ),
       );
       tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
+    }
+
+    // Pass 2: Draw crisp, collision-avoided localized stop names & hit targets
+    for (var i = 0; i < journey.stops.length; i++) {
+      final pos = stopPositions[i];
+      if (pos == null) continue;
+      final stop = journey.stops[i];
+      final name = controller.journeyStopName(journey, i, stop).trim();
+      final linkedPlace = stop.placeId.isNotEmpty
+          ? controller.placeById(stop.placeId)
+          : null;
+
+      Rect? placedBox;
+      final dedupeKey = '${stop.placeId}_${name.toLowerCase()}';
+      if (name.isNotEmpty && seenLabelsAtPos.add(dedupeKey)) {
+        final labelTp = _getTextPainter(
+          key: 'jlabel_${lang}_${journey.id}_${i}_$name',
+          text: name,
+          style: TextStyle(
+            fontFamily: theme.fontFamily,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: theme.hudForegroundColor,
+          ),
+        );
+
+        const gap = 12.0;
+        const padH = 5.0;
+        const padV = 2.0;
+        final w = labelTp.width + padH * 2;
+        final h = labelTp.height + padV * 2;
+
+        final candidates = <Offset>[
+          Offset(pos.dx + gap, pos.dy - h / 2), // right
+          Offset(pos.dx - gap - w, pos.dy - h / 2), // left
+          Offset(pos.dx - w / 2, pos.dy - gap - h), // above
+          Offset(pos.dx - w / 2, pos.dy + gap), // below
+        ];
+
+        Offset? chosen;
+        for (final cand in candidates) {
+          final rect = Rect.fromLTWH(cand.dx, cand.dy, w, h);
+          if (rect.left < 4 ||
+              rect.right > size.width - 4 ||
+              rect.top < 4 ||
+              rect.bottom > size.height - 4) {
+            continue;
+          }
+          if (!placedRects.any((r) => r.overlaps(rect))) {
+            chosen = cand;
+            placedBox = rect;
+            break;
+          }
+        }
+
+        if (chosen != null && placedBox != null) {
+          placedRects.add(placedBox);
+          final rrect =
+              RRect.fromRectAndRadius(placedBox, const Radius.circular(4));
+          canvas.drawRRect(
+            rrect,
+            Paint()..color = theme.labelHaloColor.withValues(alpha: 0.90),
+          );
+          canvas.drawRRect(
+            rrect,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.9
+              ..color = journey.color.withValues(alpha: 0.55),
+          );
+          labelTp.paint(canvas, Offset(chosen.dx + padH, chosen.dy + padV));
+        }
+      }
+
+      if (linkedPlace != null) {
+        renderedTargets.add(
+          AtlasRenderedHitTarget(
+            place: linkedPlace,
+            markerPos: pos,
+            labelRect: placedBox,
+          ),
+        );
+      }
     }
   }
 

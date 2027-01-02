@@ -348,8 +348,104 @@ class AtlasPlaceEvent {
   }
 }
 
+/// A historical battle or siege linked to a biblical place (from History Globe, CC BY 4.0).
+@immutable
+class AtlasBattle {
+  const AtlasBattle({
+    required this.id,
+    required this.placeId,
+    required this.title,
+    this.year,
+    this.sides,
+    this.outcome,
+    this.ref,
+  });
+
+  final String id;
+  final String placeId;
+  final String title;
+  final int? year;
+  final String? sides;
+  final String? outcome;
+  final String? ref;
+
+  factory AtlasBattle.fromJson(Map<String, dynamic> json) {
+    return AtlasBattle(
+      id: json['id'] as String,
+      placeId: json['placeId'] as String? ?? '',
+      title: json['title'] as String? ?? '',
+      year: (json['year'] as num?)?.toInt(),
+      sides: json['sides'] as String?,
+      outcome: json['outcome'] as String?,
+      ref: json['ref'] as String?,
+    );
+  }
+}
+
+/// Extra-biblical ancient author citation for a place (Josephus, Tacitus,
+/// Herodotus, Strabo, etc., from History Globe, CC BY 4.0).
+@immutable
+class AtlasAncientSource {
+  const AtlasAncientSource({
+    required this.author,
+    required this.work,
+    required this.summary,
+    this.passage,
+    this.url,
+  });
+
+  final String author;
+  final String work;
+  final String summary;
+  final String? passage;
+  final Uri? url;
+
+  factory AtlasAncientSource.fromJson(Map<String, dynamic> json) {
+    final rawUrl = json['url'] as String?;
+    return AtlasAncientSource(
+      author: json['author'] as String? ?? '',
+      work: json['work'] as String? ?? '',
+      summary: json['summary'] as String? ?? '',
+      passage: json['passage'] as String?,
+      url: rawUrl != null && rawUrl.isNotEmpty ? Uri.tryParse(rawUrl) : null,
+    );
+  }
+}
+
+/// Historical polity/empire that ruled over a place during a specific [AtlasEra].
+@immutable
+class AtlasPlaceRuler {
+  const AtlasPlaceRuler({
+    required this.era,
+    required this.empireLabel,
+    required this.color,
+  });
+
+  final AtlasEra era;
+  final String empireLabel;
+  final Color color;
+}
+
+/// Localized overlay for a single [AtlasBattle].
+@immutable
+class AtlasBattleL10n {
+  const AtlasBattleL10n({this.title, this.sides, this.outcome});
+
+  final String? title;
+  final String? sides;
+  final String? outcome;
+
+  factory AtlasBattleL10n.fromJson(Map<String, dynamic> json) {
+    return AtlasBattleL10n(
+      title: json['title'] as String?,
+      sides: json['sides'] as String?,
+      outcome: json['outcome'] as String?,
+    );
+  }
+}
+
 /// Enriched place details loaded on demand when a user selects a place
-/// (combining Viz.Bible, Easton's Bible Dictionary, Pleiades, or host app DB).
+/// (combining Viz.Bible, Easton's Bible Dictionary, Pleiades, History Globe, or host app DB).
 @immutable
 class AtlasPlaceDetail {
   const AtlasPlaceDetail({
@@ -357,11 +453,17 @@ class AtlasPlaceDetail {
     this.description,
     this.verseExcerpts = const [],
     this.events = const [],
+    this.battles = const [],
+    this.ancientSources = const [],
     this.peopleBorn = const [],
     this.peopleDied = const [],
     this.peopleVisited = const [],
+    this.peopleBornIds = const [],
+    this.peopleDiedIds = const [],
+    this.peopleVisitedIds = const [],
     this.booksWritten = const [],
     this.ancientNames = const [],
+    this.photos = const [],
     this.pleiadesUrl,
     this.imageUrl,
     this.imageCredit,
@@ -372,20 +474,194 @@ class AtlasPlaceDetail {
   final String? description;
   final List<AtlasVerseExcerpt> verseExcerpts;
   final List<AtlasPlaceEvent> events;
+  final List<AtlasBattle> battles;
+  final List<AtlasAncientSource> ancientSources;
   final List<String> peopleBorn;
   final List<String> peopleDied;
   final List<String> peopleVisited;
+  final List<String> peopleBornIds;
+  final List<String> peopleDiedIds;
+  final List<String> peopleVisitedIds;
   final List<String> booksWritten;
   final List<String> ancientNames;
+  final List<AtlasPlacePhoto> photos;
   final Uri? pleiadesUrl;
   final String? imageUrl;
   final String? imageCredit;
   final Map<String, dynamic> extra;
 
+  bool get hasTimeline => events.isNotEmpty || battles.isNotEmpty;
+
   bool get hasPeople =>
       peopleBorn.isNotEmpty ||
       peopleDied.isNotEmpty ||
-      peopleVisited.isNotEmpty;
+      peopleVisited.isNotEmpty ||
+      peopleBornIds.isNotEmpty ||
+      peopleDiedIds.isNotEmpty ||
+      peopleVisitedIds.isNotEmpty;
+}
+
+/// Reference to a family relative of an [AtlasPerson], optionally linked by [id].
+@immutable
+class AtlasPersonRelative {
+  const AtlasPersonRelative({required this.name, this.id});
+
+  final String name;
+  final String? id;
+
+  factory AtlasPersonRelative.fromJson(Map<String, dynamic> json) {
+    return AtlasPersonRelative(
+      name: json['name'] as String? ?? '',
+      id: json['id'] as String?,
+    );
+  }
+}
+
+/// A dated historical event or battle rendered as a tick on the Timeline bar.
+@immutable
+class AtlasTimelineEvent {
+  const AtlasTimelineEvent({
+    required this.id,
+    required this.year,
+    required this.title,
+    this.isBattle = false,
+    this.placeId,
+  });
+
+  final String id;
+  final int year;
+  final String title;
+  final bool isBattle;
+  final String? placeId;
+
+  factory AtlasTimelineEvent.fromJson(Map<String, dynamic> json) {
+    return AtlasTimelineEvent(
+      id: json['id'] as String,
+      year: (json['year'] as num).toInt(),
+      title: json['title'] as String? ?? '',
+      isBattle: json['isBattle'] as bool? ?? false,
+      placeId: json['placeId'] as String?,
+    );
+  }
+}
+
+/// A place where a biblical person lived or acted, paired with its first
+/// canonical USFM scripture reference (e.g. `1SA 16:1`).
+@immutable
+class AtlasPersonPlaceRef {
+  const AtlasPersonPlaceRef({required this.placeId, this.ref});
+
+  final String placeId;
+  final String? ref;
+
+  factory AtlasPersonPlaceRef.fromJson(Map<String, dynamic> json) {
+    return AtlasPersonPlaceRef(
+      placeId: json['placeId'] as String? ?? '',
+      ref: json['ref'] as String?,
+    );
+  }
+}
+
+/// Rich biblical person record linked to atlas places (from Viz.Bible / Easton's / History Globe).
+@immutable
+class AtlasPerson {
+  const AtlasPerson({
+    required this.id,
+    this.idViz,
+    required this.name,
+    this.displayTitle,
+    this.alsoCalled = const [],
+    this.gender,
+    this.verseCount = 0,
+    this.birthYear,
+    this.deathYear,
+    this.birthPlaceId,
+    this.deathPlaceId,
+    this.father,
+    this.mother,
+    this.partners = const [],
+    this.children = const [],
+    this.lineage = const [],
+    this.lineageSkipped = 0,
+    this.summary,
+    this.placeIds = const [],
+    this.livedPlaces = const [],
+  });
+
+  final String id;
+  final String? idViz;
+  final String name;
+  final String? displayTitle;
+  final List<String> alsoCalled;
+  final String? gender;
+  final int verseCount;
+  final int? birthYear;
+  final int? deathYear;
+  final String? birthPlaceId;
+  final String? deathPlaceId;
+  final AtlasPersonRelative? father;
+  final AtlasPersonRelative? mother;
+  final List<AtlasPersonRelative> partners;
+  final List<AtlasPersonRelative> children;
+  final List<AtlasPersonRelative> lineage;
+  final int lineageSkipped;
+  final String? summary;
+  final List<String> placeIds;
+  final List<AtlasPersonPlaceRef> livedPlaces;
+
+  bool get hasFamily =>
+      father != null ||
+      mother != null ||
+      partners.isNotEmpty ||
+      children.isNotEmpty ||
+      lineage.isNotEmpty;
+
+  factory AtlasPerson.fromJson(Map<String, dynamic> json) {
+    List<AtlasPersonRelative> parseRelList(String key) {
+      final raw = json[key] as List<dynamic>?;
+      if (raw == null) return const [];
+      return raw
+          .whereType<Map<String, dynamic>>()
+          .map(AtlasPersonRelative.fromJson)
+          .toList(growable: false);
+    }
+
+    AtlasPersonRelative? parseRel(String key) {
+      final raw = json[key];
+      return raw is Map<String, dynamic>
+          ? AtlasPersonRelative.fromJson(raw)
+          : null;
+    }
+
+    return AtlasPerson(
+      id: json['id'] as String,
+      idViz: json['id_viz'] as String?,
+      name: json['name'] as String,
+      displayTitle: json['displayTitle'] as String?,
+      alsoCalled:
+          (json['alsoCalled'] as List<dynamic>?)?.cast<String>() ?? const [],
+      gender: json['gender'] as String?,
+      verseCount: (json['verseCount'] as num?)?.toInt() ?? 0,
+      birthYear: (json['birthYear'] as num?)?.toInt(),
+      deathYear: (json['deathYear'] as num?)?.toInt(),
+      birthPlaceId: json['birthPlaceId'] as String?,
+      deathPlaceId: json['deathPlaceId'] as String?,
+      father: parseRel('father'),
+      mother: parseRel('mother'),
+      partners: parseRelList('partners'),
+      children: parseRelList('children'),
+      lineage: parseRelList('lineage'),
+      lineageSkipped: (json['lineageSkipped'] as num?)?.toInt() ?? 0,
+      summary: json['summary'] as String?,
+      placeIds:
+          (json['placeIds'] as List<dynamic>?)?.cast<String>() ?? const [],
+      livedPlaces: (json['livedPlaces'] as List<dynamic>?)
+              ?.whereType<Map<String, dynamic>>()
+              .map(AtlasPersonPlaceRef.fromJson)
+              .toList(growable: false) ??
+          const [],
+    );
+  }
 }
 
 enum AtlasRoadType { main, secondary }
@@ -634,4 +910,198 @@ Color _parseHexColor(String hex) {
       ) ??
       0xFF8C6350;
   return Color(value);
+}
+
+/// Localized overlay for a single [AtlasEra] loaded from `assets/data/l10n/<lang>/eras.json`.
+@immutable
+class AtlasEraL10n {
+  const AtlasEraL10n({
+    this.name,
+    this.description,
+    this.polygons = const {},
+  });
+
+  final String? name;
+  final String? description;
+
+  /// Map of English polygon label -> localized polygon label.
+  final Map<String, String> polygons;
+
+  factory AtlasEraL10n.fromJson(Map<String, dynamic> json) {
+    final polys = (json['polygons'] as Map<String, dynamic>?)?.map(
+          (k, v) => MapEntry(k, v.toString()),
+        ) ??
+        const <String, String>{};
+    return AtlasEraL10n(
+      name: json['name'] as String?,
+      description: json['description'] as String?,
+      polygons: polys,
+    );
+  }
+}
+
+/// Localized overlay for a single [AtlasJourneyStop].
+@immutable
+class AtlasJourneyStopL10n {
+  const AtlasJourneyStopL10n({this.name, this.note});
+
+  final String? name;
+  final String? note;
+
+  factory AtlasJourneyStopL10n.fromJson(Map<String, dynamic> json) {
+    return AtlasJourneyStopL10n(
+      name: json['name'] as String?,
+      note: json['note'] as String?,
+    );
+  }
+}
+
+/// Localized overlay for a single [AtlasJourney] loaded from `assets/data/l10n/<lang>/journeys.json`.
+@immutable
+class AtlasJourneyL10n {
+  const AtlasJourneyL10n({
+    this.name,
+    this.description,
+    this.stops = const {},
+  });
+
+  final String? name;
+  final String? description;
+
+  /// Map of stop index (0-based) -> localized stop name/note.
+  final Map<int, AtlasJourneyStopL10n> stops;
+
+  factory AtlasJourneyL10n.fromJson(Map<String, dynamic> json) {
+    final rawStops = json['stops'] as Map<String, dynamic>? ?? const {};
+    final parsedStops = <int, AtlasJourneyStopL10n>{};
+    for (final entry in rawStops.entries) {
+      final idx = int.tryParse(entry.key);
+      if (idx != null && entry.value is Map<String, dynamic>) {
+        parsedStops[idx] =
+            AtlasJourneyStopL10n.fromJson(entry.value as Map<String, dynamic>);
+      }
+    }
+    return AtlasJourneyL10n(
+      name: json['name'] as String?,
+      description: json['description'] as String?,
+      stops: parsedStops,
+    );
+  }
+}
+
+/// Localized overlay for place knowledge (`summary`, deduplicated `events`,
+/// `people`, and `books`) loaded from `assets/data/l10n/<lang>/knowledge.json`.
+@immutable
+class AtlasKnowledgeL10n {
+  const AtlasKnowledgeL10n({
+    this.summaries = const {},
+    this.events = const {},
+    this.people = const {},
+    this.books = const {},
+  });
+
+  const AtlasKnowledgeL10n.empty()
+      : summaries = const {},
+        events = const {},
+        people = const {},
+        books = const {};
+
+  final Map<String, String> summaries;
+  final Map<String, String> events;
+  final Map<String, String> people;
+  final Map<String, String> books;
+
+  factory AtlasKnowledgeL10n.fromJson(Map<String, dynamic> json) {
+    Map<String, String> readStrMap(String key) {
+      final raw = json[key] as Map<String, dynamic>?;
+      if (raw == null) return const {};
+      return raw.map((k, v) => MapEntry(k, v.toString()));
+    }
+
+    return AtlasKnowledgeL10n(
+      summaries: readStrMap('summaries'),
+      events: readStrMap('events'),
+      people: readStrMap('people'),
+      books: readStrMap('books'),
+    );
+  }
+}
+
+/// Localized overlay for a single [AtlasPerson] (`name` and `summary`).
+@immutable
+class AtlasPersonL10n {
+  const AtlasPersonL10n({this.name, this.summary});
+
+  final String? name;
+  final String? summary;
+
+  factory AtlasPersonL10n.fromJson(Map<String, dynamic> json) {
+    return AtlasPersonL10n(
+      name: json['name'] as String?,
+      summary: json['summary'] as String?,
+    );
+  }
+}
+
+/// Complete multi-language overlay bundle for a given [Locale], loaded on demand
+/// from `assets/data/l10n/<lang>/`. Any missing entry falls back to English.
+@immutable
+class AtlasLocaleBundle {
+  const AtlasLocaleBundle({
+    required this.languageCode,
+    this.places = const {},
+    this.knowledge = const AtlasKnowledgeL10n.empty(),
+    this.people = const {},
+    this.battles = const {},
+    this.ancientSources = const {},
+    this.timelineEvents = const {},
+    this.eras = const {},
+    this.journeys = const {},
+    this.rivers = const {},
+    this.basemaps = const {},
+  });
+
+  const AtlasLocaleBundle.empty([this.languageCode = 'en'])
+      : places = const {},
+        knowledge = const AtlasKnowledgeL10n.empty(),
+        people = const {},
+        battles = const {},
+        ancientSources = const {},
+        timelineEvents = const {},
+        eras = const {},
+        journeys = const {},
+        rivers = const {},
+        basemaps = const {};
+
+  final String languageCode;
+  final Map<String, String> places;
+  final AtlasKnowledgeL10n knowledge;
+  final Map<String, AtlasPersonL10n> people;
+  final Map<String, AtlasBattleL10n> battles;
+  final Map<String, List<AtlasAncientSource>> ancientSources;
+  final Map<String, String> timelineEvents;
+  final Map<String, AtlasEraL10n> eras;
+  final Map<String, AtlasJourneyL10n> journeys;
+  final Map<String, String> rivers;
+  final Map<String, String> basemaps;
+
+  String? personName(String personId) =>
+      people[personId]?.name ?? knowledge.people[personId];
+  String? personSummary(String personId) => people[personId]?.summary;
+
+  String? eraName(String eraId) => eras[eraId]?.name;
+  String? eraDescription(String eraId) => eras[eraId]?.description;
+  String? eraPolygonLabel(String eraId, String enLabel) =>
+      eras[eraId]?.polygons[enLabel];
+
+  String? journeyName(String journeyId) => journeys[journeyId]?.name;
+  String? journeyDescription(String journeyId) =>
+      journeys[journeyId]?.description;
+  String? journeyStopName(String journeyId, int stopIndex) =>
+      journeys[journeyId]?.stops[stopIndex]?.name;
+  String? journeyStopNote(String journeyId, int stopIndex) =>
+      journeys[journeyId]?.stops[stopIndex]?.note;
+
+  String? riverName(String enName) => rivers[enName];
+  String? basemapName(String basemapId) => basemaps[basemapId];
 }

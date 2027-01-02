@@ -44,6 +44,33 @@ class AtlasStrings {
     required this.peopleLinked,
     required this.booksWrittenHere,
     required this.ancientNames,
+    required this.bornHere,
+    required this.diedHere,
+    required this.eventHere,
+    required this.bornIn,
+    required this.diedIn,
+    required this.alsoCalled,
+    required this.father,
+    required this.mother,
+    required this.spouse,
+    required this.children,
+    required this.relatedPlaces,
+    required this.clickForDetails,
+    required this.tabOverview,
+    required this.tabTimeline,
+    required this.tabPeople,
+    required this.tabAncient,
+    required this.tabVerses,
+    required this.whoRuledHere,
+    required this.battleTag,
+    required this.ancientWriters,
+    required this.viewPlacesOnMap,
+    required this.lineage,
+    required this.journeysLinked,
+    required this.whereLivedAndActed,
+    required this.showLess,
+    required this.playTimeline,
+    required this.pauseTimeline,
   });
 
   final bool isPortuguese;
@@ -83,6 +110,38 @@ class AtlasStrings {
   final String peopleLinked;
   final String booksWrittenHere;
   final String ancientNames;
+  final String bornHere;
+  final String diedHere;
+  final String eventHere;
+  final String bornIn;
+  final String diedIn;
+  final String alsoCalled;
+  final String father;
+  final String mother;
+  final String spouse;
+  final String children;
+  final String relatedPlaces;
+  final String clickForDetails;
+  final String tabOverview;
+  final String tabTimeline;
+  final String tabPeople;
+  final String tabAncient;
+  final String tabVerses;
+  final String whoRuledHere;
+  final String battleTag;
+  final String ancientWriters;
+  final String viewPlacesOnMap;
+  final String lineage;
+  final String journeysLinked;
+  final String whereLivedAndActed;
+  final String showLess;
+  final String playTimeline;
+  final String pauseTimeline;
+
+  String moreCount(int n) => isPortuguese ? 'mais $n' : '+$n more';
+  String moreGenerations(int n) =>
+      isPortuguese ? 'mais $n gerações' : '$n more generations';
+  String stopsCount(int n) => isPortuguese ? '$n paradas' : '$n stops';
 
   String viewPhotosLabel(int count) {
     if (count <= 1) return viewPhoto;
@@ -127,6 +186,33 @@ class AtlasStrings {
     peopleLinked: 'People',
     booksWrittenHere: 'Books written here',
     ancientNames: 'Ancient names',
+    bornHere: 'Born here',
+    diedHere: 'Died here',
+    eventHere: 'Events here',
+    bornIn: 'Born in',
+    diedIn: 'Died in',
+    alsoCalled: 'Also called',
+    father: 'Father',
+    mother: 'Mother',
+    spouse: 'Spouse',
+    children: 'Children',
+    relatedPlaces: 'Related places',
+    clickForDetails: 'Click for details',
+    tabOverview: 'Overview',
+    tabTimeline: 'Timeline',
+    tabPeople: 'People',
+    tabAncient: 'Ancient',
+    tabVerses: 'Verses',
+    whoRuledHere: 'Who ruled here',
+    battleTag: 'Battle',
+    ancientWriters: 'Ancient writers',
+    viewPlacesOnMap: 'Show places on map',
+    lineage: 'Lineage',
+    journeysLinked: 'Tours',
+    whereLivedAndActed: 'Where they lived and acted',
+    showLess: 'Show less',
+    playTimeline: 'Play timeline',
+    pauseTimeline: 'Pause timeline',
   );
 
   static const pt = AtlasStrings._(
@@ -167,6 +253,33 @@ class AtlasStrings {
     peopleLinked: 'Personagens',
     booksWrittenHere: 'Livros escritos aqui',
     ancientNames: 'Nomes antigos',
+    bornHere: 'Nasceu aqui',
+    diedHere: 'Morreu aqui',
+    eventHere: 'Atuou em eventos aqui',
+    bornIn: 'Nasceu em',
+    diedIn: 'Morreu em',
+    alsoCalled: 'Também chamado',
+    father: 'Pai',
+    mother: 'Mãe',
+    spouse: 'Cônjuge',
+    children: 'Filhos',
+    relatedPlaces: 'Locais relacionados',
+    clickForDetails: 'Clique para detalhes',
+    tabOverview: 'Resumo',
+    tabTimeline: 'Linha do Tempo',
+    tabPeople: 'Personagens',
+    tabAncient: 'Fontes',
+    tabVerses: 'Versículos',
+    whoRuledHere: 'Quem governou aqui',
+    battleTag: 'Batalha',
+    ancientWriters: 'Escritores antigos',
+    viewPlacesOnMap: 'Ver locais no mapa',
+    lineage: 'Linhagem',
+    journeysLinked: 'Roteiros',
+    whereLivedAndActed: 'Onde viveu e atuou',
+    showLess: 'Mostrar menos',
+    playTimeline: 'Reproduzir linha do tempo',
+    pauseTimeline: 'Pausar linha do tempo',
   );
 
   static AtlasStrings of(Locale? locale) {
